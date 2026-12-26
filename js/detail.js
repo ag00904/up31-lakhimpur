@@ -4,8 +4,10 @@ import { hash } from './util.js';
 
 export const LOD = 125; // metres
 const frac = v => v - Math.floor(v), PIPE = ['#c9ccce', '#7d8489', '#4a3f38'], CLOTH = ['#c4391d', '#e8b530', '#2d86b8', '#f2efe6', '#7b3a86', '#2f7d4f', '#e76a8a'];
+/** how weathered a building is, 0 new to 1 very old; the old bazaar around Sadar Chauraha has more of the old ones. Invented house by house */
+export const ageOf = b => { const a = hash(b.i * 7.7 + 3.1), d = Math.hypot(b.x - 250, b.z + 313); return d < 700 ? 1 - (1 - a) ** 1.35 : a; };
 /** the painted cell on the upper floors of a front, same rule as the shader in world.js: 0 window, 1 balcony door, 2 pair of windows, 11 glass, -1 bare */
-export function cellOf(b) { if (b.kind === 2) return 7; if (b.kind === 3) return 5; const s = hash(b.i); if (b.kind === 1 && b.fl > 2 && frac(s * 91) < .45) return 11; const q = frac(s * 37); return q < .42 ? 0 : q < .72 ? 1 : 2; }
+export function cellOf(b) { if (b.kind === 2) return 7; if (b.kind === 3) return 5; const s = hash(b.i); if (b.kind === 1 && b.fl > 2 && frac(s * 91) < .45) return 11; const a = ageOf(b); if (a > .84) return frac(s * 53) < .5 ? 12 : 13; if (a < .24) return frac(s * 53) < .6 ? 14 : 15; const q = frac(s * 37); return q < .42 ? 0 : q < .72 ? 1 : 2; }
 export function dress(p, b, bal) {
   if (b.part || b.w < 2.4) return; p.at(b.x, 0, b.z, b.th); const z = b.d / 2, H = k => hash(b.i * 1.13 + k * 7.9), cell = cellOf(b), n = Math.max(1, Math.floor(b.w / 3.3 + .5)), bw = b.w / n, top = b.h - .75, light = H(1) < .5 ? '#d8d2c4' : '#bdb5a6';
   const slab = (x, y, w, out = .5) => { p.quad([x - w / 2, y, z + out], [x + w / 2, y, z + out], [x + w / 2, y + .08, z + out], [x - w / 2, y + .08, z + out], light); p.quad([x - w / 2, y + .08, z + out], [x + w / 2, y + .08, z + out], [x + w / 2, y + .14, z], [x - w / 2, y + .14, z], light); p.quad([x - w / 2, y, z], [x + w / 2, y, z], [x + w / 2, y, z + out], [x - w / 2, y, z + out], '#8f8878'); };
@@ -16,6 +18,17 @@ export function dress(p, b, bal) {
       if (c === 0) { slab(x, y + b.fh * .742, bw * .5); if (H(i + f * 9) < .3) { const w = bw * .2, a = y + b.fh * .3, t = y + b.fh * .72, o = z + .22; for (let k = 0; k <= 5; k++) { const X = x - w + 2 * w * k / 5; p.quad([X - .012, a, o], [X + .012, a, o], [X + .012, t, o], [X - .012, t, o], '#3a4248'); } for (const Y of [a, (a + t) / 2, t]) { p.quad([x - w, Y, o], [x + w, Y, o], [x + w, Y + .03, o], [x - w, Y + .03, o], '#3a4248'); for (const s of [-1, 1]) p.quad([x + s * w, Y, z], [x + s * w, Y, o], [x + s * w, Y + .03, o], [x + s * w, Y + .03, z], '#3a4248'); } } }
       else if (c === 2) for (const u of [-.207, .207]) slab(x + u * bw, y + b.fh * .71, bw * .36, .38);
       if (f && c !== 11 && H(i * 3 + f * 17 + 5) < .13) { const X = x + bw * .36, Y = y + b.fh * .3; p.box(.78, .54, .3, X, Y, z + .19, '#e4e4df', { bottom: true }); for (let k = 0; k < 8; k++) { const a = k * .785, e = a + .785; p.tri([X - .12, Y + .27, z + .35], [X - .12 + Math.cos(a) * .2, Y + .27 + Math.sin(a) * .2, z + .35], [X - .12 + Math.cos(e) * .2, Y + .27 + Math.sin(e) * .2, z + .35], k % 2 ? '#3b4146' : '#50575c'); } } } }
+  const age = ageOf(b);
+  if (cell === 12 || cell === 13) { // old house: brick pilasters and a stepped cornice, tufts of grass in the cracks
+    const f0 = b.kind === 1 ? b.fh : 0; if (cell === 12 && top > f0 + 1) for (let i = 0; i <= n; i++) p.box(.3, top - f0, .12, Math.max(-b.w / 2 + .15, Math.min(b.w / 2 - .15, (i - n / 2) * bw)), f0, z + .04, '#a5734a', { bottom: true });
+    for (const [y, o, h] of [[0, .34, .1], [-.14, .22, .13], [-.3, .12, .1]]) p.box(b.w + o * .6, h, o, 0, top + .12 + y, z + o / 2 - .04, ['#8d7c5f', '#a08a64', '#7f6f56'][-y * 6 | 0], { bottom: true });
+    for (let i = 0; i < 7; i++) { const x = (H(200 + i) - .5) * b.w, y = i % 2 ? top + .22 : b.h, s = .14 + H(210 + i) * .2; for (const q of [-.6, 0, .6]) p.tri([x + q * s - .05, y, z + .1], [x + q * s + .05, y, z + .1], [x + q * s * 2.2, y + s * 1.7, z + .14], i % 3 ? '#6d8a3a' : '#8d9a4a'); }
+    if (H(220) < .42) creeper(p, H, b.w, top, z); }
+  if (cell === 14) for (let f = b.kind === 1 ? 1 : 0; f < Math.min(b.fl, 5); f++) for (let i = 0; i < n; i++) { const door = !f && b.kind !== 1 && i === Math.floor(n / 2); if (!door) p.box(bw * .66, .1, .46, (i + .5 - n / 2) * bw + bw * .117, f * b.fh + b.fh * .75, z + .22, '#565b5f', { bottom: true }); }
+  if (cell === 14 || cell === 15) { const c = '#c9d0d3', y = b.h + .02; for (const h of [.28, .55]) p.box(b.w, .04, .04, 0, y + h, z - .1, c, { bottom: true }); for (let i = 0, m = Math.max(2, Math.round(b.w / 1.3)); i <= m; i++) p.box(.045, .56, .045, (i / m - .5) * (b.w - .06), y, z - .1, c); // steel rail on the parapet
+    if (b.kind === 0 && H(230) < .5) { p.box(Math.min(b.w * .7, 4.4), .16, 1.5, 0, b.fh * .93, z + .75, '#5c6166', { bottom: true }); for (const s of [-1, 1]) p.box(.18, b.fh * .93, .18, s * Math.min(b.w * .33, 2.05), 0, z + 1.36, '#8a6a50'); } } // porch
+  // torn posters low on the wall
+  if (b.kind === 0 && age > .4 && H(240) < .45) for (let i = 0; i < 3 + H(241) * 4; i++) { const s = H(242) < .5 ? -1 : 1, X = s * (b.w / 2 - .45 - (i % 3) * .5), Y = 1.15 + (i / 3 | 0) * .62 + H(243 + i) * .1, h = .5; if (Math.abs(X) < bw * .5 && n % 2) continue; const o = z + .03, c = ['#e8dfc6', '#d9b13a', '#c9473a', '#dfe6ea', '#d98a3a', '#7fa9c4'][H(250 + i) * 6 | 0]; p.quad([X - .2, Y, o], [X + .2, Y + .02, o], [X + .2, Y + h, o], [X - .2, Y + h, o], c); p.quad([X - .15, Y + .3, o + .004], [X + .15, Y + .3, o + .004], [X + .15, Y + .4, o + .004], [X - .15, Y + .4, o + .004], '#5a2a22'); }
   // rain pipe down one corner, a second thin one with a bend
   { const s = H(2) < .5 ? -1 : 1, x = s * (b.w / 2 - .16), c = PIPE[H(3) * 3 | 0]; p.box(.1, top, .1, x, 0, z + .07, c); if (H(4) < .5) p.box(.05, top * .7, .05, x - s * .2, top * .3, z + .04, '#d9dcdd'); }
   if (b.kind === 0) { p.box(b.w + .04, .4, .06, 0, 0, z + .02, ['#8b5a44', '#7d7468', '#6d3f36'][H(6) * 3 | 0]); if (H(7) < .4) { p.box(.34, .5, .14, -b.w / 2 + .5, 1.3, z + .08, '#5d656b'); p.box(.03, 1.4, .03, -b.w / 2 + .5, 1.8, z + .04, '#1c1c1e'); } }
@@ -31,6 +44,12 @@ export function dress(p, b, bal) {
   if (bal && H(60) < .3) for (let i = 0; i < 5; i++) { const X = (i + .5) / 5 * b.w * .8 - b.w * .4, Y = b.fh + 1; p.cyl(.09, .12, .18, X, Y, z + .9, '#b5593a', { seg: 6 }); p.tri([X - .16, Y + .16, z + .9], [X + .16, Y + .16, z + .94], [X, Y + .52, z + .9], '#5f9a3d'); p.tri([X, Y + .16, z + .78], [X, Y + .16, z + 1.04], [X + .05, Y + .46, z + .92], '#4f8a35'); }
   // washing on the roof edge or on the balcony
   if (H(8) < .24 && b.w > 3.6) { const y = bal && b.fl > 1 ? b.fh + .75 : b.h + .05, o = bal && b.fl > 1 ? z + .98 : z + .12, m = 2 + (H(9) * 4 | 0); for (let i = 0; i < m; i++) { const x = (i + .5 - m / 2) * .78, w = .3 + H(i + 20) * .1, l = .55 + H(i + 30) * .75, c = CLOTH[H(i + 40) * 7 | 0]; p.quad([x - w, y - l, o + .06], [x + w, y - l + .06, o + .03], [x + w, y, o], [x - w, y, o], c); } }
+}
+/** a creeper hanging in ropes from the parapet of an old house (after a photo of one near Baksa Market) */
+function creeper(p, H, w, top, z) {
+  const G = ['#3d6a2a', '#4f7f33', '#2f5524', '#628f3c'], leaf = (x, y, s, i) => { const o = z + .12 + H(i + 300) * .22; p.tri([x - s, y + s * .3, o], [x, y - s, o + .04], [x + s, y + s * .5, o - .02], G[i % 4]); };
+  let k = 0; const c = (H(221) - .5) * w * .5, W = w * (.3 + H(222) * .2); for (let i = 0; i < 46; i++) leaf(c + (H(i + 340) - .5) * 2 * W, top + .25 - H(i + 400) * .75, .2 + H(i + 460) * .16, k++);
+  for (let r = 0; r < 5; r++) { const x = c + (H(r + 520) - .5) * 1.8 * W, L = (.25 + H(r + 530) * .6) * (top - .6); for (let y = 0; y < L; y += .2) leaf(x + (H(k + 540) - .5) * .5, top - .4 - y, .13 + H(k + 700) * .13, k++); }
 }
 const WALL = ['#d9cdb4', '#c9bfa9', '#e6d9a8', '#bcd0cc', '#dcb7a0', '#b8b2a4', '#e9e3d4', '#c6d3b0'], GATE = ['#2b4d5f', '#6b2f25', '#1f4a3a', '#3a3f45', '#8a6a2a', '#24427a'];
 /** a plot wall along a lane with its gate; +z is the lane. The wall itself is seen from far, the rest only close by */

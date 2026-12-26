@@ -24,8 +24,9 @@ export class Batch {
   quad(a, b, c, d, col, p, g) { this.tri(a, b, c, col, p, g); this.tri(a, c, d, col, p, g); }
   /** box centred on x,z standing on y; top can be narrowed by tx,tz and shifted by sz */
   box(w, h, d, x, y, z, col, o = {}) {
-    const { paint = 0, glow = 0, tx = 1, tz = 1, sz = 0, bottom = false } = o; const a = w / 2, b = d / 2, A = a * tx, B = b * tz;
+    const { paint = 0, glow = 0, tx = 1, tz = 1, sz = 0, bottom = false, ry = 0 } = o; const a = w / 2, b = d / 2, A = a * tx, B = b * tz;
     const p = [[x - a, y, z - b], [x + a, y, z - b], [x + a, y, z + b], [x - a, y, z + b], [x - A, y + h, z - B + sz], [x + A, y + h, z - B + sz], [x + A, y + h, z + B + sz], [x - A, y + h, z + B + sz]];
+    if (ry) { const c = Math.cos(ry), s = Math.sin(ry); for (const q of p) { const u = q[0] - x, v = q[2] - z; q[0] = x + u * c + v * s; q[2] = z - u * s + v * c; } }
     this.quad(p[7], p[6], p[5], p[4], col, paint, glow); this.quad(p[3], p[2], p[6], p[7], col, paint, glow); this.quad(p[1], p[0], p[4], p[5], col, paint, glow);
     this.quad(p[2], p[1], p[5], p[6], col, paint, glow); this.quad(p[0], p[3], p[7], p[4], col, paint, glow); if (bottom) this.quad(p[0], p[1], p[2], p[3], col, paint, glow);
   }

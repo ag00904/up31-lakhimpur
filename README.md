@@ -55,6 +55,9 @@ The models in `js/places.js` are original geometry. Photographs were only looked
 | Rajapur flyover | Amar Ujala photographs of June 2026: pale blue concrete, wide pier caps with upright ends, girders, wind screen, black and white barriers, service road on each side. The paper gives about 700 m | Exact ends of the ramps, number of piers |
 | LRP and Chhauchh flyovers | The paper says they were built together with the one at Rajapur, 2022 to 2023 | Their look is copied from Rajapur |
 | Rajapur crossing to the canal bridge | Amar Ujala photograph of March 2026: plain concrete divider. The text gives 930 m and 14 m | Lamps, openings |
+| Kalam Dawat Chauraha | Nothing yet: news reports name the pen and inkpot statue at Shahpura Kothi | Its shape, size and corner |
+| Ashok pillar | The municipal drawing printed by Amar Ujala in July 2026 | Its exact spot near Gandhi Vidyalaya; the planned relief wall is left out |
+| Chakbandi office, tyre shops, Hidayat Nagar rubbish plots | Amar Ujala photographs of 2026 | The exact spots |
 | Seth Ghat | Amar Ujala photographs of November 2026: grassy bank, yellow and white building on a red foot, steps with steel rails, whitewashed trees, lights along the water | Where it is: a lane in the open map ends at the river there. The temple's shape |
 | Mukti Dham gate | Amar Ujala photograph of February 2026 | Where it is: the photo of the road shows the river bridge next to it. The sheds behind |
 | V-Mart building, Mela Road | Amar Ujala photograph of June 2026, on its outline from the building data | Sides, back, ground floor |
