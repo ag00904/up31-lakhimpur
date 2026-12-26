@@ -1,4 +1,5 @@
 import { PLACES } from './places.js';
+import { bosco, mandi, MANDI } from './campus.js';
 import * as THREE from 'three';
 import { Batch, fxMaterial, uniforms, hash, rng, clamp, canvas, TAU } from './util.js';
 import { bridgePiece, galiDress } from './streets.js';
@@ -113,8 +114,8 @@ export async function loadWorld(scene, opt, progress) {
   // sort static content into chunks
   const C = (x, z) => { const k = key(Math.floor((x - x0) / CH), Math.floor((z - z0) / CH)); let c = W.chunks.get(k); if (!c) { const i = k / 4096 | 0, j = k % 4096; W.chunks.set(k, c = { x: x0 + (i + .5) * CH, z: z0 + (j + .5) * CH, b: [], e: [], t: [], f: [], tw: [], group: null }); } return c; };
   for (const b of W.buildings) C(b.x, b.z).b.push(b); for (const e of W.edges) { const m = along(e, e.len / 2); C(m.x, m.z).e.push(e); }
-  for (const [x, z, t] of trees) { const X = x / 10, Z = z / 10; if (W.keep.some(k => Math.hypot(k.x - X, k.z - Z) < k.r) || nearBridge(X, Z, 8.5)) continue; C(X, Z).t.push([X, Z, t]); addSolid(X, Z, .7, .7, 0, 4); }
-  for (const f of map.fields) if (!W.keep.some(k => Math.hypot(k.x - f[0], k.z - f[1]) < k.r + 24)) C(f[0], f[1]).f.push(f); for (const t of map.towers) { C(...t).tw.push(t); addSolid(t[0], t[1], 5, 5, 0, 20); }
+  for (const [x, z, t] of trees) { const X = x / 10, Z = z / 10; if (W.keep.some(k => Math.hypot(k.x - X, k.z - Z) < k.r) || W.lots?.some(f => f(X, Z)) || nearBridge(X, Z, 8.5)) continue; C(X, Z).t.push([X, Z, t]); addSolid(X, Z, .7, .7, 0, 4); }
+  for (const f of map.fields) if (!W.lots?.some(q => { for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) if (q(f[0] + i / 6 * f[2], f[1] + j / 6 * f[3])) return true; return false; }) && !W.keep.some(k => Math.hypot(k.x - f[0], k.z - f[1]) < k.r + 24)) C(f[0], f[1]).f.push(f); for (const t of map.towers) { C(...t).tw.push(t); addSolid(t[0], t[1], 5, 5, 0, 20); }
 }
 /** Find the bridge in the map and move the service lanes beside it clear of its walls. Returns the shift for the points of a road. */
 function layBridge(map) {
@@ -291,17 +292,18 @@ function buildChunk(c) {
 /** Build what is near, hide what is far, throw away what is very far. budget = chunks built per call */
 export function streamWorld(x, z, budget = 1) {
   const todo = []; for (const c of W.chunks.values()) { const d = Math.max(0, Math.hypot(c.x - x, c.z - z) - CH * .6); if (d < W.view) { if (!c.group) todo.push([d, c]); else c.group.visible = true; if (c.lights) c.lights.visible = uniforms.uNight.value > .05; } else if (c.group) { c.group.visible = false; if (d > W.view * 2.4) { c.group.traverse(o => { if (o.isInstancedMesh) o.dispose(); if (o.geometry) { if (o.isInstancedMesh) { o.geometry.deleteAttribute('position'); o.geometry.deleteAttribute('normal'); o.geometry.deleteAttribute('uv'); o.geometry.index = null; } o.geometry.dispose(); } }); W.scene.remove(c.group); c.group = c.lights = null; } } }
-  todo.sort((a, b) => a[0] - b[0]); for (const [, c] of todo.slice(0, budget)) buildChunk(c); M.glow.opacity = uniforms.uNight.value * .55; for (const l of W.landmarkMeshes) l.visible = Math.hypot(l.userData.x - x, l.userData.z - z) < W.view + 150; return todo.length - budget;
+  todo.sort((a, b) => a[0] - b[0]); for (const [, c] of todo.slice(0, budget)) buildChunk(c); M.glow.opacity = uniforms.uNight.value * .55; for (const l of W.landmarkMeshes) l.visible = Math.hypot(l.userData.x - x, l.userData.z - z) < W.view + (l.userData.r || 150); return todo.length - budget;
 }
 
 /* ---------- hand-built landmarks ---------- */
 async function landmarks() {
   W.keep = []; W.landmarkMeshes = []; const L = W.map.landmarks, S = W.sites;
-  const place = (s, draw, sign) => { const b = new Batch(), o = newFlat(); b.at(0, 0, 0, 0); draw(b, (k, x, y, z, w, th = 0, h = w / 4) => signQuad(o, TX.landmarkIndex[k] ?? TX.useSigns[k.slice(0, -1)][0], x, y, z, th, w, h, .06)); const G = new THREE.Group(), m = new THREE.Mesh(b.build(), M.fx); m.castShadow = m.receiveShadow = true; G.add(m); if (o.pos.length) G.add(new THREE.Mesh(flat(o), M.sign)); G.position.set(s.x, .03, s.z); G.rotation.y = s.h; G.userData = { x: s.x, z: s.z }; W.scene.add(G); W.landmarkMeshes.push(G); return G; };
-  const solid = (s, x, z, w, d, h) => { const c = Math.cos(s.h), q = Math.sin(s.h); addSolid(s.x + x * c + z * q, s.z - x * q + z * c, w, d, s.h, h); };
-  const put = k => { const s = S[k], c = Math.cos(s.h), q = Math.sin(s.h); // any house whose footprint touches the model makes way
-    W.buildings = W.buildings.filter(o => { if (Math.hypot(o.x - s.x, o.z - s.z) > 110) return true; const C = Math.cos(o.th), Q = Math.sin(o.th); for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) { const u = i / 6 * o.w, v = j / 6 * o.d, dx = o.x + u * C + v * Q - s.x, dz = o.z - u * Q + v * C - s.z, x = dx * c - dz * q, z = dx * q + dz * c; if (PLACES[k].solids.some(r => Math.abs(x - r[0]) < r[2] / 2 + 1 && Math.abs(z - r[1]) < r[3] / 2 + 1)) return false; } return true; });
-    place(s, PLACES[k]); for (const q of PLACES[k].solids) solid(S[k], ...q); for (const [x, z, w, d, h0, h1, ax] of PLACES[k].floors || []) PLATES.push({ x: s.x + x * c + z * q, z: s.z - x * q + z * c, c, s: q, hw: w / 2, hd: d / 2, R: (w * w + d * d) / 4, h0, h1, ax }); };
+  const place = (s, draw, sign) => { const b = new Batch(), o = newFlat(); b.at(0, 0, 0, 0); draw(b, (k, x, y, z, w, th = 0, h = w / 4) => signQuad(o, TX.landmarkIndex[k] ?? TX.useSigns[k.slice(0, -1)][0], x, y, z, th, w, h, .06)); const G = new THREE.Group(), m = new THREE.Mesh(b.build(), M.fx); m.castShadow = m.receiveShadow = true; G.add(m); if (o.pos.length) G.add(new THREE.Mesh(flat(o), M.sign)); G.position.set(s.x, .03, s.z); G.rotation.y = s.h; G.userData = { x: s.x, z: s.z, r: 100 + s.r }; W.scene.add(G); W.landmarkMeshes.push(G); return G; };
+  const solid = (s, x, z, w, d, h, b = -9, th = 0) => { const c = Math.cos(s.h), q = Math.sin(s.h); addSolid(s.x + x * c + z * q, s.z - x * q + z * c, w, d, s.h + th, h, b); };
+  const put = (k, D = PLACES[k], reach = 110) => { const s = S[k], area = D.clear || D.solids.map(r => [r[0], r[1], r[2] + 2, r[3] + 2, r[6]]), c = Math.cos(s.h), q = Math.sin(s.h); // any house whose footprint touches the model makes way
+    const hits = (x, z) => area.some(r => { const a = r[4] || 0, C = Math.cos(a), Q = Math.sin(a), X = x - r[0], Z = z - r[1]; return Math.abs(X * C - Z * Q) < r[2] / 2 && Math.abs(X * Q + Z * C) < r[3] / 2; }); if (D.clear) (W.lots ||= []).push((x, z) => { const X = x - s.x, Z = z - s.z; return hits(X * c - Z * q, X * q + Z * c); });
+    W.buildings = W.buildings.filter(o => { if (Math.hypot(o.x - s.x, o.z - s.z) > reach) return true; const C = Math.cos(o.th), Q = Math.sin(o.th); for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) { const u = i / 6 * o.w, v = j / 6 * o.d, dx = o.x + u * C + v * Q - s.x, dz = o.z - u * Q + v * C - s.z, x = dx * c - dz * q, z = dx * q + dz * c; if (hits(x, z)) return false; } return true; });
+    place(s, D); for (const q of D.solids) solid(S[k], ...q); for (const [x, z, w, d, h0, h1, ax, th = 0] of D.floors || []) PLATES.push({ x: s.x + x * c + z * q, z: s.z - x * q + z * c, c: Math.cos(s.h + th), s: Math.sin(s.h + th), hw: w / 2, hd: d / 2, R: (w * w + d * d) / 4, h0, h1, ax }); };
   const arches = (b, n, w, x0, z, y, h, col, dark = '#3f352b') => { for (let i = 0; i < n; i++) { const x = x0 + (i + .5 - n / 2) * w; b.box(w * .66, h * .78, .06, x, y, z, dark); b.box(w * .5, h * .14, .06, x, y + h * .78, z, dark, { tx: .55 }); } };
   // Railway station: beside the longest line, long building with platform and yellow name boards
   const rail = [...W.rails].sort((a, b) => b.length - a.length)[0]; W.mainRail = W.rails.reduce((a, r) => { const l = r.reduce((s, p, i) => i ? s + Math.hypot(p[0] - r[i - 1][0], p[1] - r[i - 1][1]) : 0, 0); return !a || l > a.l ? { r, l } : a; }, null).r;
@@ -314,6 +316,8 @@ async function landmarks() {
   S.hospital = site(...L.hospital, 22); put('hospital');
   S.police = site(...L.policeline, 25); put('police');
   S.tulsi = site(-1142, 590, 15, 3); put('tulsi'); S.ragghu = site(-981, 469, 17, 1, 110); put('ragghu');
+  { const r = nearestRoad(1066, 1246, 2, 60, 0); S.bosco = { x: 1020, z: 1279.5, h: 2.336, r: 40, road: { x: r.x, z: r.z, h: r.h, w: r.e.w } }; put('bosco', bosco, 160); }
+  { const r = nearestRoad(1307, 1868, 2, 60, 0); S.mandi = { x: MANDI[0], z: MANDI[1], h: 0, r: 90, road: { x: r.x, z: r.z, h: r.h, w: r.e.w } }; put('mandi', mandi, 260); }
   S.court = site(...L.court, 18); put('court');
   S.church = site(...L.church, 12); put('church');
   // Pappan Motors respray garage, by the bazaar

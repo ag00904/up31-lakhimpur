@@ -55,7 +55,7 @@ export class People {
   draw(p) {
     const s = this.sets[p.look.kind]; if (s.n >= s.cap) return; const i = s.n++, l = p.look, f = p.fall || 0, z = l.size || 1;
     if (!l.rs) { l.rs = col(l.shirt); l.rp = col(l.pant); l.rk = col(l.skin); } this.e.set(-f * 1.5, p.h, p.lean || 0); const back = f * .9;
-    s.me.setMatrixAt(i, this.m.compose(this.v.set(p.x + Math.sin(p.h) * back, (p.y || 0) + f * .14 + .05, p.z + Math.cos(p.h) * back), this.q.setFromEuler(this.e), this.s.set(z, z, z)));
+    s.me.setMatrixAt(i, this.m.compose(this.v.set(p.x + Math.sin(p.h) * back, (p.y || 0) + (p.lift || 0) + f * .14 + .05, p.z + Math.cos(p.h) * back), this.q.setFromEuler(this.e), this.s.set(z, z, z)));
     const a = s.at; a.iPose.setXYZW(i, p.phase || 0, p.stride || 0, p.mode || 0, p.punch || 0); a.iShirt.setXYZW(i, ...l.rs, l.hat || 0); a.iPant.setXYZ(i, ...l.rp); a.iSkin.setXYZ(i, ...l.rk);
   }
   end() { for (const s of this.sets) { s.me.count = s.n; s.me.instanceMatrix.needsUpdate = true; for (const k in s.at) s.at[k].needsUpdate = true; } }

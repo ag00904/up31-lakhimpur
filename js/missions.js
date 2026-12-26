@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { W, nearestRoad, route, along, inWater } from './world.js';
+import * as DO from './doing.js';
 import { G, makeVehicle, makePed, removeVehicle, setStars, enterCar, leaveCar, teleport, randomLook, pursue, crime } from './sim.js';
 import { dist, rand, pick, rng, clamp } from './util.js';
 /* A mission is a list of steps. A step has: text, at() target, enter(), tick(dt) -> true when finished. */
@@ -40,7 +41,7 @@ export const save = () => ({ done: J.done, got: [...J.got], money: Math.round(G.
 const giver = () => { const m = MISSIONS[J.done]; if (!m) return null; const s = S()[m.at]; return { ...spot2(s), m }; };
 export function markers() { // everything that gets a light column and a map blip
   const out = []; if (J.cur) { const t = J.step?.at?.(); if (t) out.push({ x: t.x, z: t.z, c: '#ffd23c', main: true, r: J.cur.id === 'race' && D.go ? 6 : 2.4 }); if (J.cur.id === 'race' && D.go && D.cp[D.i + 1]) out.push({ ...D.cp[D.i + 1], c: '#ff9b3c', r: 4 }); } else if (J.fare) out.push({ ...(J.fare.on ? J.fare.to : J.fare.p), c: '#4fe08a', main: true, r: 2.4 }); else { const g = giver(); if (g) out.push({ x: g.x, z: g.z, c: '#ffd23c', main: true, r: 1.6, giver: true }); }
-  if (G.stars && J.cur?.id !== 'steal' || G.player.car && G.player.car.hp < G.player.car.T.hp * .5) out.push({ ...spot(S().garage), c: '#38d0c0', r: 2.4, label: 'Respray' }); if (G.way) out.push({ x: G.way.x, y: G.way.y, z: G.way.z, c: '#ff5fb2', r: 2.4, way: true }); return out;
+  if (G.stars && J.cur?.id !== 'steal' || G.player.car && G.player.car.hp < G.player.car.T.hp * .5) out.push({ ...spot(S().garage), c: '#38d0c0', r: 2.4, label: 'Respray' }); { const t = DO.target(); if (t) out.push(t); } if (G.way) out.push({ x: G.way.x, y: G.way.y, z: G.way.z, c: '#ff5fb2', r: 2.4, way: true }); return out;
 }
 function start(m) { D = {}; J.cur = m; G.meter = null; G.limit = undefined; if (G.stars) setStars(0); m.start(); go(0); G.hooks.title(m.name); }
 function go(i) { J.i = i; J.step = J.cur.steps[i]; J.step.enter?.(); G.hooks.route?.(); }
@@ -51,7 +52,7 @@ export const objective = () => J.step ? typeof J.step.text === 'function' ? J.st
 
 /* ---------- passenger fares, open any time in an auto or e-rickshaw ---------- */
 export function toggleFare() { if (J.fare) { endFare(); G.hooks.toast('Meter off'); return; } const c = P().car; if (!c?.T.taxi || J.cur) return; let n = null; for (let k = 0; k < 30 && !n; k++) { const q = nearestRoad(P().x + rand(-190, 190), P().z + rand(-190, 190), 1, 60, 0); if (q && dist(q, P()) > 60) n = q; } if (!n) return; const o = n.e.w / 2 + .5, x = n.x + Math.cos(n.h) * o, z = n.z - Math.sin(n.h) * o; J.fare = { v: c, p: makePed(x, z, n.h - Math.PI / 2, { keep: true, safe: true, mode: 4 }), name: pick(['Mishra ji', 'Salma aapa', 'Verma ji', 'Gurpreet', 'Bittu', 'Dadi ji', 'Farhan', 'Sunita didi', 'Master saab']) }; G.hooks.toast('Meter on. A passenger is waving nearby.'); G.hooks.route?.(); }
-const NAMES = { station: 'the railway station', mandir: 'Sankata Devi Mandir', hospital: 'the district hospital', court: 'the court', gic: 'GIC maidan', church: 'Christ Church', raniganj: 'Raniganj gali', ragghu: 'Ragghu Mandir', tulsi: 'Tulsi Hospital', hall: 'the Memorial Hall', bazaar: 'the main bazaar', pump: 'the petrol pump', garage: 'Pappan Motors', lake: 'the lake' };
+const NAMES = { station: 'the railway station', mandir: 'Sankata Devi Mandir', hospital: 'the district hospital', court: 'the court', gic: 'GIC maidan', church: 'Christ Church', raniganj: 'Raniganj gali', bosco: 'Don Bosco School', mandi: 'Rajapur Mandi', ragghu: 'Ragghu Mandir', tulsi: 'Tulsi Hospital', hall: 'the Memorial Hall', bazaar: 'the main bazaar', pump: 'the petrol pump', garage: 'Pappan Motors', lake: 'the lake' };
 function endFare() { const f = J.fare; if (f) { f.p.keep = false; f.p.safe = false; if (f.v) f.v.pax = null; } J.fare = null; }
 function fareTick(dt) { const f = J.fare; if (f.v.dead || P().car !== f.v && dist(f.v, P()) > 40) { endFare(); G.hooks.toast('The passenger found another ride'); return; } if (!f.on) { if (P().car === f.v && stopAt(f.p, 7.5)) { f.on = true; f.p.gone = true; f.v.pax = f.p.look; const o = Object.keys(NAMES).map(k => ({ ...spot(S()[k]), name: NAMES[k] })).filter(s => dist(s, P()) > 280); f.to = pick(o); f.d = dist(f.to, P()); f.t = 0; f.hp = f.v.hp; G.hooks.sfx('door'); G.hooks.route?.(); } } else { f.t += dt; if (P().car === f.v && stopAt(f.to, 11)) { const base = Math.round(f.d * .09 / 5) * 5 + 20, tip = f.t < f.d / 6 ? 30 : 0, cut = Math.min(base * .5, Math.round((f.hp - f.v.hp) * .5)); const pay = Math.max(10, base + tip - Math.max(0, cut)); G.money += pay; G.stats.fares++; G.hooks.sfx('cash'); G.hooks.toast(`₹${pay} fare${tip ? ', quick-ride tip included' : ''}. Press the meter for another.`); endFare(); G.hooks.save(); } } }
 
