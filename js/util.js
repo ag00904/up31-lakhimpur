@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { MAT, GRAIN, GRAIN_N, grainUniforms, guess } from './grain.js';
 export const TAU = Math.PI * 2;
 export const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 export const lerp = (a, b, t) => a + (b - a) * t;
@@ -15,13 +16,16 @@ const _c = new THREE.Color(), _m = new THREE.Matrix4(), _n = new THREE.Matrix3()
 /** Collects coloured primitives into one flat-shaded mesh. Extra attribute aFx = (paint mask, glow at night). */
 export class Batch {
   THREE = THREE;
-  constructor() { this.pos = []; this.nor = []; this.col = []; this.fx = []; this.base = new THREE.Matrix4(); }
+  constructor() { this.pos = []; this.nor = []; this.col = []; this.fx = []; this.mt = []; this.mat = 1; this.base = new THREE.Matrix4(); }
   tri(a, b, c, col, paint = 0, glow = 0) {
     const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
     let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz) || 1;
     _c.set(col); _n.getNormalMatrix(this.base); _v.set(nx / l, ny / l, nz / l).applyMatrix3(_n).normalize(); nx = _v.x; ny = _v.y; nz = _v.z;
     for (const p of [a, b, c]) { _v.set(p[0], p[1], p[2]).applyMatrix4(this.base); this.pos.push(_v.x, _v.y, _v.z); this.nor.push(nx, ny, nz); this.col.push(_c.r, _c.g, _c.b); this.fx.push(paint, glow); }
+    this.mt.push(this.mat);
   }
+  /** everything drawn inside f is made of the named surface: see MAT in grain.js */
+  of(name, f) { const k = this.mat; this.mat = MAT[name]; f(); this.mat = k; return this; }
   quad(a, b, c, d, col, p, g) { this.tri(a, b, c, col, p, g); this.tri(a, c, d, col, p, g); }
   /** box centred on x,z standing on y; top can be narrowed by tx,tz and shifted by sz */
   box(w, h, d, x, y, z, col, o = {}) {
@@ -41,11 +45,11 @@ export class Batch {
   }
   geo(g, col, o = {}) {
     const { x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1, sx = s, sy = s, sz = s, paint = 0, glow = 0 } = o;
-    const q = g.index ? g.toNonIndexed() : g, a = q.attributes.position.array, keep = this.base;
+    const q = g.index ? g.toNonIndexed() : g, a = q.attributes.position.array, keep = this.base, was = this.mat, G = g.parameters; if (was === 1 && g.type === 'ConeGeometry' && G.radius * sx > .9 && G.height * sy < G.radius * sx) this.mat = MAT.cloth; // umbrellas
     _m.compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(sx, sy, sz));
     this.base = keep.clone().multiply(_m); const f = typeof col === 'function' ? col : () => col;
     for (let i = 0; i < a.length; i += 9) this.tri([a[i], a[i + 1], a[i + 2]], [a[i + 3], a[i + 4], a[i + 5]], [a[i + 6], a[i + 7], a[i + 8]], f((a[i + 1] + a[i + 4] + a[i + 7]) / 3), paint, glow);
-    this.base = keep;
+    this.base = keep; this.mat = was;
   }
   cyl(r0, r1, h, x, y, z, col, o = {}) { this.geo(new THREE.CylinderGeometry(r1, r0, h, o.seg || 7), col, { x, y: y + h / 2, z, ...o }); }
   /** draw something in a frame moved and turned against the present one */
@@ -58,21 +62,33 @@ export class Batch {
       const X = t.pos[i] * sx, Z = t.pos[i + 2] * sx; this.pos.push(x + X * c + Z * s, y + t.pos[i + 1] * sy, z - X * s + Z * c);
       this.nor.push(t.nor[i] * c + t.nor[i + 2] * s, t.nor[i + 1], -t.nor[i] * s + t.nor[i + 2] * c); this.col.push(t.col[i] * tint, t.col[i + 1] * tint, t.col[i + 2] * tint);
     }
-    for (let i = 0; i < t.fx.length; i++) this.fx.push(t.fx[i]);
+    for (let i = 0; i < t.fx.length; i++) this.fx.push(t.fx[i]); for (let i = 0; i < t.mt.length; i++) this.mt.push(t.mt[i]);
   }
-  pack() { return { pos: new Float32Array(this.pos), nor: new Float32Array(this.nor), col: new Float32Array(this.col), fx: new Float32Array(this.fx) }; }
+  pack() { return { pos: new Float32Array(this.pos), nor: new Float32Array(this.nor), col: new Float32Array(this.col), fx: new Float32Array(this.fx), mt: Uint8Array.from(this.mt) }; }
   build() {
     const g = new THREE.BufferGeometry(), f = (n, a, k) => g.setAttribute(n, new THREE.BufferAttribute(new Float32Array(a), k));
     f('position', this.pos, 3); f('color', this.col, 3);
     // normals and the two effect values fit in bytes, padded to four for the graphics card
     const n = this.pos.length / 3, nor = new Int8Array(n * 4), fx = new Uint8Array(n * 4); for (let i = 0; i < n; i++) { for (let k = 0; k < 3; k++) nor[i * 4 + k] = Math.round(this.nor[i * 3 + k] * 127); fx[i * 4] = this.fx[i * 2] * 255; fx[i * 4 + 1] = Math.min(1, this.fx[i * 2 + 1]) * 255; }
+    surfaces(this, fx);
     g.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true)); g.setAttribute('aFx', new THREE.BufferAttribute(fx, 4, true)); return g;
+  }
+}
+
+/** fills in what every triangle is made of (byte 2) and whether its grain runs up or across (byte 3) */
+function surfaces(b, fx) {
+  const P = b.pos, N = b.nor; for (let t = 0, i = 0; t < b.mt.length; t++, i += 9) {
+    let m = b.mt[t]; const k = t * 3; if (!m || b.fx[k * 2 + 1] > .5) continue;
+    const nx = N[i], ny = N[i + 1], nz = N[i + 2]; let tx = nz, tz = -nx; const l = Math.hypot(tx, tz); if (l < .1) { tx = 1; tz = 0; } else { tx /= l; tz /= l; } const bx = ny * tz, by = nz * tx - nx * tz, bz = -ny * tx;
+    let a0 = 1e9, a1 = -1e9, h0 = 1e9, h1 = -1e9; for (let q = i; q < i + 9; q += 3) { const u = P[q] * tx + P[q + 2] * tz, v = P[q] * bx + P[q + 1] * by + P[q + 2] * bz; if (u < a0) a0 = u; if (u > a1) a1 = u; if (v < h0) h0 = v; if (v > h1) h1 = v; }
+    const a = a1 - a0, h = h1 - h0; if (m === 1) { m = guess(b.col[i], b.col[i + 1], b.col[i + 2], ny, a, h); if (b.floor === 'room' && Math.abs(ny) < .1 && a > .09 && h > .09 && a < .42 && b.fabric) m = MAT.cloth; else if (b.floor === 'room' && Math.abs(ny) < .1 && m !== MAT.wood && a > .09 && h > .12 && a < .42 && h < .45 && Math.max(b.col[i], b.col[i + 1], b.col[i + 2]) > .12) m = MAT.label; if (b.floor && ny > .9 && P[i + 1] < 1.2 && Math.min(a, h) > 1.4 && (m === MAT.cement || m === MAT.plaster || m === MAT.tile)) m = b.floor === 'yard' && Math.min(a, h) > 6 ? MAT.paver : MAT.tile; } // people lay tiles indoors and pavers in a yard
+    const across = m === MAT.wood && a > h * 1.3 ? 255 : 0; for (let q = 0; q < 3; q++) { fx[(k + q) * 4 + 2] = m; fx[(k + q) * 4 + 3] = across; }
   }
 }
 
 export const uniforms = { uNight: { value: 0 }, uTime: { value: 0 } };
 /** Vertex-coloured material where aFx.x takes the instance paint colour and aFx.y glows at night. */
-export function fxMaterial(Base = THREE.MeshLambertMaterial, params = {}) {
+export function fxMaterial(Base = THREE.MeshLambertMaterial, params = {}, close = false) {
   const m = new Base({ vertexColors: true, ...params });
   m.onBeforeCompile = s => {
     s.uniforms.uNight = uniforms.uNight;
@@ -83,6 +99,10 @@ export function fxMaterial(Base = THREE.MeshLambertMaterial, params = {}) {
       #endif`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vGlow; uniform float uNight;')
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += vColor.rgb*vGlow*(0.25+uNight*2.2);');
+    if (close) { grainUniforms(s); // lay the surface texture in metres along the face
+      s.vertexShader = s.vertexShader.replace('attribute vec2 aFx;', 'attribute vec4 aFx; varying vec2 vGm; flat varying int vGl;').replace('#include <begin_vertex>', `#include <begin_vertex>
+        vec3 gt=vec3(normal.z,0.,-normal.x); float gl=length(gt); gt=gl<.1?vec3(1.,0.,0.):gt/gl; vGm=vec2(dot(position,gt),dot(position,cross(normal,gt))); if(aFx.w>.5) vGm=vGm.yx; vGl=int(aFx.z*255.+.5)-2;`);
+      s.fragmentShader = s.fragmentShader.replace('varying float vGlow;', 'varying float vGlow; varying vec2 vGm; flat varying int vGl;' + GRAIN).replace('#include <color_fragment>', '#include <color_fragment>\nif(vGl>=0) diffuseColor.rgb=grainAt(diffuseColor.rgb,vGm,vGl,1.);').replace('#include <normal_fragment_maps>', GRAIN_N); }
   };
   return m;
 }

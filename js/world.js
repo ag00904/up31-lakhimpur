@@ -17,6 +17,7 @@ import { galiHomes, banyan } from './ghar.js';
 import { goodsTexture, brickTexture, goodsOn, brickOn, patch } from './goods.js';
 import { FRONT, FRONT_COLS, FRONT_ROWS, frontAtlas } from './fronts.js';
 import * as TX from './textures.js';
+import { MAT, GRAIN, GRAIN_N, grain, grainTexture, grainUniforms } from './grain.js';
 import { fillCore, yards, loadCore, loadYards } from './core.js';
 export const CH = 200, FLOOR = 3.2;
 const V = THREE.Vector3;
@@ -202,19 +203,22 @@ function materials(opt) {
   M.front = new THREE.MeshLambertMaterial({ map: frontAtlas(a, opt.low) });
   M.goods = new THREE.MeshLambertMaterial({ map: goodsTexture(a), alphaTest: .5, vertexColors: true, side: THREE.DoubleSide }); M.brick = new THREE.MeshLambertMaterial({ map: brickTexture(a), vertexColors: true });
   M.sign.onBeforeCompile = M.names.onBeforeCompile = M.front.onBeforeCompile = M.goods.onBeforeCompile = s => { s.uniforms.uNight = uniforms.uNight; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNight;').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += diffuseColor.rgb*uNight*.55;'); };
-  M.road = new THREE.MeshLambertMaterial({ map: TX.roadTexture(a), vertexColors: true }); M.fx = fxMaterial(THREE.MeshLambertMaterial, { side: THREE.DoubleSide }); M.noise = TX.noiseTexture(); M.age = TX.ageTexture();
+  M.road = new THREE.MeshLambertMaterial({ map: TX.roadTexture(a), vertexColors: true }); grain.uGrain.value = grainTexture(opt.low, a); M.fx = fxMaterial(THREE.MeshLambertMaterial, { side: THREE.DoubleSide }, true); M.noise = TX.noiseTexture(); M.road.onBeforeCompile = s => { grainUniforms(s); // tar, pavers or cast slabs close up, by the strip of the road picture
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vGm;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvGm=position.xz;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vGm;' + GRAIN).replace('#include <map_fragment>', '#include <map_fragment>\nfloat st=vMapUv.x*4.; int gl=st<2.?LAYER_TAR:LAYER_CEMENT; diffuseColor.rgb=grainAt(diffuseColor.rgb,vGm,gl,st>2.&&st<3.?.45:1.);'.replace('LAYER_TAR', MAT.asphalt - 2).replace('LAYER_CEMENT', MAT.cement - 2)).replace('#include <normal_fragment_maps>', GRAIN_N); };
+  M.age = TX.ageTexture();
   M.crop = new THREE.MeshLambertMaterial({ map: TX.cropTexture() }); M.wire = new THREE.LineBasicMaterial({ color: 0x1d1a18 }); M.glow = new THREE.MeshBasicMaterial({ map: TX.glowTexture(), color: 0xffb45a, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
   const m = M.wall = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide });
   m.onBeforeCompile = s => {
-    s.uniforms.uFac = { value: M.facade }; s.uniforms.uAge = { value: M.age }; s.uniforms.uNight = uniforms.uNight;
+    s.uniforms.uFac = { value: M.facade }; s.uniforms.uAge = { value: M.age }; s.uniforms.uNight = uniforms.uNight; grainUniforms(s);
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
       attribute vec4 iDim; attribute vec4 iKind; varying vec2 vUvB; varying vec2 vMet; flat varying vec4 vInfo; flat varying float vBays; flat varying float vAge;`)
       .replace('#include <begin_vertex>', `vec3 transformed=position; vec3 nn=abs(normal); 
-      vBays=1.; vAge=iKind.w; vMet=vec2(0.); if(nn.y>.5){ transformed.y-=.75/iDim.y; vUvB=position.xz*iDim.xz/6.; vInfo=vec4(iKind.x,2.,iDim.w,iKind.y); }
+      vBays=1.; vAge=iKind.w; vMet=vec2(0.); if(nn.y>.5){ transformed.y-=.75/iDim.y; vUvB=position.xz*iDim.xz/6.; vMet=position.xz*iDim.xz; vInfo=vec4(iKind.x,2.,iDim.w,iKind.y); }
       else { float len=nn.x>.5?iDim.z:iDim.x; float t=nn.x>.5?position.z+.5:position.x+.5; float bays=max(1.,floor(len/3.3+.5));
         vUvB=vec2(t*bays, position.y*iDim.y/iKind.z); vBays=bays; vMet=vec2(t*len, position.y*iDim.y); vInfo=vec4(iKind.x, normal.z>.5?1.:0., iDim.w, iKind.y); }`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      precision highp sampler2DArray; uniform sampler2DArray uFac; uniform sampler2D uAge; uniform float uNight; varying vec2 vUvB; varying vec2 vMet; flat varying vec4 vInfo; flat varying float vBays; flat varying float vAge; float gGlow; float gSeed; float gLayer;
+      ${GRAIN} uniform sampler2DArray uFac; uniform sampler2D uAge; uniform float uNight; varying vec2 vUvB; varying vec2 vMet; flat varying vec4 vInfo; flat varying float vBays; flat varying float vAge; float gGlow; float gSeed; float gLayer;
       float h21(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x*7.13); }`)
       .replace('#include <map_fragment>', `
       float seed=fract(vInfo.z)*917.; vec2 cid=floor(vUvB); float hh=h21(cid+seed); float layer; vec3 tint=vColor; gGlow=0.;
@@ -236,7 +240,9 @@ function materials(opt) {
         if(layer!=7.&&layer!=9.&&layer!=12.&&layer!=5.){ float th=mix(1.05,.6,old)-smoothstep(1.5,.0,vMet.y)*.1*old; float k=smoothstep(th,th+.025,ag.r)*wall; vec3 br=texture(uFac,vec3(vMet/3.3,17.)).rgb; diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.35*smoothstep(th-.035,th,ag.r)*(1.-k)*wall),br,k); }
         float st=smoothstep(.42,.85,texture2D(uAge,vec2(m.x/11.,m.y/26.)).g)*smoothstep(4.6,.0,up)*old; diffuseColor.rgb*=mix(vec3(1.),vec3(.4,.4,.37),st*.85);
         float dm=smoothstep(1.5,.1,vMet.y+ag.b*1.1-.35)*old; diffuseColor.rgb*=mix(vec3(1.),vec3(.6,.62,.5),dm*.8); }
-      float on=step(vInfo.x>.5&&vInfo.x<1.5&&cid.y<.5?.12:.52, h21(cid*1.7+seed+5.)); gGlow=clamp((1.-tx.a)*1.1,0.,1.)*on; gSeed=hh; gLayer=layer;`)
+      float on=step(vInfo.x>.5&&vInfo.x<1.5&&cid.y<.5?.12:.52, h21(cid*1.7+seed+5.)); gGlow=clamp((1.-tx.a)*1.1,0.,1.)*on; gSeed=hh; gLayer=layer;
+      if(layer<3.5||layer>4.5) diffuseColor.rgb=grainAt(diffuseColor.rgb,vMet,vInfo.y>1.5||layer==10.?${MAT.cement - 2}:${MAT.plaster - 2},(vInfo.y>1.5?1.:.75)*smoothstep(.6,.95,tx.a)); // the coat itself, close up`)
+      .replace('#include <normal_fragment_maps>', GRAIN_N)
       .replace('#include <color_fragment>', '')
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += mix(vec3(1.,.62,.26),vec3(.75,.9,1.),step(.7,gSeed))*gGlow*uNight*(texture(uFac,vec3(vUvB,floor(gLayer+.5))).rgb*1.5+.16);');
   };
@@ -268,7 +274,11 @@ function ground(map, trees) {
     poly([[800, -603], [822, -655], [838, -690], [900, -688], [962, -672], [972, -640], [958, -606], [880, -596], [812, -588]], '#b5a076', '#c2ad83'); /* the open ground beside the Memorial Hall */ for (const [k, x0, z0, x1, z1] of [['mela', -36, -16, 30, 37], ['bhui', -12, 3, 12, 17]]) { const s = W.sites[k], c = Math.cos(s.h), q = Math.sin(s.h); poly([[x0, z0], [(x0 + x1) / 2, z0 - 3], [x1, z0], [x1 + 3, (z0 + z1) / 2], [x1, z1], [x0, z1], [x0 - 3, (z0 + z1) / 2]].map(([u, v]) => [s.x + u * c + v * q, s.z - u * q + v * c]), '#bfa77c', '#b39c74'); } poly(map.gic, '#9aa058', '#a88f62'); poly(map.ground, '#b39a68', '#c9b68c'); for (const q of map.water) poly(q, '#5d6b4a', '#6d6a48');
   });
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
-  const m = new THREE.MeshLambertMaterial({ map: t }); m.onBeforeCompile = s => { s.uniforms.uN = { value: M.noise }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=position.xz;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uN; varying vec2 vW;').replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb*=texture2D(uN,vW/9.).rgb*texture2D(uN,vW/61.).rgb*1.42;'); };
+  const m = new THREE.MeshLambertMaterial({ map: t }); m.onBeforeCompile = s => { s.uniforms.uN = { value: M.age }; grainUniforms(s);
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=position.xz;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uN; varying vec2 vW;' + GRAIN).replace('#include <map_fragment>', `#include <map_fragment>
+      vec3 q0=texture2D(uN,vW/23.).rgb, q1=texture2D(uN,vW/137.).rgb; diffuseColor.rgb*=.72+q0.r*.3+q1.b*.26; // broad patches, then blades and clods: grass where the picture below is green, bare earth where it is not
+      float green=smoothstep(-.02,.05,diffuseColor.g-diffuseColor.r+(q0.b-.5)*.16); vec3 ea=grainAt(mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.25,1.02,.8),green*.4),vW,${MAT.soil - 2},1.), nE=gN; vec3 gr=grainAt(diffuseColor.rgb,vW,${MAT.grass - 2},1.); diffuseColor.rgb=mix(ea,gr,green); if(green<.5){ gN=nE; gUv=vW*uGi[${MAT.soil - 2}].x; }`).replace('#include <normal_fragment_maps>', GRAIN_N); };
   const g = new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2).translate((x0 + x1) / 2, 0, (z0 + z1) / 2), me = new THREE.Mesh(g, m); me.receiveShadow = true; W.scene.add(me);
   const wm = new THREE.MeshPhongMaterial({ color: 0x5f7a6c, shininess: 90, specular: 0xaaa088 });
   for (const q of map.water) { const s = new THREE.Shape(q.map(p => new THREE.Vector2(p[0], -p[1]))), a = new THREE.Mesh(new THREE.ShapeGeometry(s).rotateX(-Math.PI / 2).translate(0, .025, 0), wm); a.receiveShadow = true; W.scene.add(a); }
@@ -438,7 +448,7 @@ export function streamWorld(x, z, budget = 1) {
 }
 
 /** meshes for a room, from a drawing */
-export function roomMesh(draw, cast) { const b = new Batch(); b.at(0, 0, 0, 0); draw(b); const m = new THREE.Mesh(b.build(), M.fx); m.castShadow = cast; m.receiveShadow = true; m.frustumCulled = false; return m; }
+export function roomMesh(draw, cast) { const b = new Batch(); b.floor = 'room'; b.at(0, 0, 0, 0); draw(b); const m = new THREE.Mesh(b.build(), M.fx); m.castShadow = cast; m.receiveShadow = true; m.frustumCulled = false; return m; }
 /** the open shop front you are standing at: { x, z, th, n: sign number, use, first } */
 export function shopAt(p) {
   let best = null, bd = 2.3; if (!W.shopFronts) W.shopFronts = W.buildings.filter(b => b.kind === 1 || b.names);
@@ -450,7 +460,7 @@ export function shopAt(p) {
 /* ---------- hand-built landmarks ---------- */
 async function landmarks() {
   W.keep = []; W.landmarkMeshes = []; const L = W.map.landmarks, S = W.sites;
-  const place = (s, draw) => { const b = new Batch(), o = newFlat(), wares = newFlat(), walls = newFlat(), nm = newFlat(); b.at(0, 0, 0, 0);
+  const place = (s, draw) => { const b = new Batch(), o = newFlat(), wares = newFlat(), walls = newFlat(), nm = newFlat(); b.floor = 'yard'; b.at(0, 0, 0, 0);
     const sign = (k, x, y, z, w, th = 0, h = w / 4) => b.framed ? patch(o, b, ...boardAt(TX.landmarkIndex[k] ?? TX.useSigns[k.slice(0, -1)][0], x, y, z, w, h, th, TX.SIGN_COLS, TX.SIGN_ROWS)) : signQuad(o, TX.landmarkIndex[k] ?? TX.useSigns[k.slice(0, -1)][0], x, y, z, th, w, h, .06);
     sign.goods = goodsOn(wares, b); sign.brick = brickOn(walls, b); sign.shop = (n, x, y, z, w, h, th = 0, { lean = 0 } = {}) => patch(nm, b, ...boardAt(n, x, y, z, w, h, th, TX.NAME_COLS, Math.max(1, Math.ceil(W.names.length / TX.NAME_COLS)), lean));
     draw(b, sign); (W.models ||= []).push([b, s]); const G = new THREE.Group(), m = new THREE.Mesh(b.build(), M.fx); m.castShadow = m.receiveShadow = true; G.add(m); if (b.leaf) G.add(leafMesh(b.leaf)); if (o.pos.length) G.add(new THREE.Mesh(flat(o), M.sign)); if (nm.pos.length) G.add(new THREE.Mesh(flat(nm), M.names));
