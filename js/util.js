@@ -1,0 +1,82 @@
+import * as THREE from 'three';
+export const TAU = Math.PI * 2;
+export const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+export const lerp = (a, b, t) => a + (b - a) * t;
+export const damp = (a, b, k, dt) => lerp(a, b, 1 - Math.exp(-k * dt));
+export const angDiff = (a, b) => { let d = (b - a) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d; };
+export const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+export const hash = n => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
+export const rand = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a);
+export const pick = a => a[Math.random() * a.length | 0];
+export function rng(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+const _c = new THREE.Color(), _m = new THREE.Matrix4(), _n = new THREE.Matrix3(), _v = new THREE.Vector3();
+
+/** Collects coloured primitives into one flat-shaded mesh. Extra attribute aFx = (paint mask, glow at night). */
+export class Batch {
+  constructor() { this.pos = []; this.nor = []; this.col = []; this.fx = []; this.base = new THREE.Matrix4(); }
+  tri(a, b, c, col, paint = 0, glow = 0) {
+    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+    let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz) || 1;
+    _c.set(col); _n.getNormalMatrix(this.base); _v.set(nx / l, ny / l, nz / l).applyMatrix3(_n).normalize(); nx = _v.x; ny = _v.y; nz = _v.z;
+    for (const p of [a, b, c]) { _v.set(p[0], p[1], p[2]).applyMatrix4(this.base); this.pos.push(_v.x, _v.y, _v.z); this.nor.push(nx, ny, nz); this.col.push(_c.r, _c.g, _c.b); this.fx.push(paint, glow); }
+  }
+  quad(a, b, c, d, col, p, g) { this.tri(a, b, c, col, p, g); this.tri(a, c, d, col, p, g); }
+  /** box centred on x,z standing on y; top can be narrowed by tx,tz and shifted by sz */
+  box(w, h, d, x, y, z, col, o = {}) {
+    const { paint = 0, glow = 0, tx = 1, tz = 1, sz = 0, bottom = false } = o; const a = w / 2, b = d / 2, A = a * tx, B = b * tz;
+    const p = [[x - a, y, z - b], [x + a, y, z - b], [x + a, y, z + b], [x - a, y, z + b], [x - A, y + h, z - B + sz], [x + A, y + h, z - B + sz], [x + A, y + h, z + B + sz], [x - A, y + h, z + B + sz]];
+    this.quad(p[7], p[6], p[5], p[4], col, paint, glow); this.quad(p[3], p[2], p[6], p[7], col, paint, glow); this.quad(p[1], p[0], p[4], p[5], col, paint, glow);
+    this.quad(p[2], p[1], p[5], p[6], col, paint, glow); this.quad(p[0], p[3], p[7], p[4], col, paint, glow); if (bottom) this.quad(p[0], p[1], p[2], p[3], col, paint, glow);
+  }
+  /** side profile [[z,y],...] counter-clockwise seen from +x, extruded across x; width may depend on height */
+  prism(pts, w, col, o = {}) {
+    const { paint = 0, glow = 0, x = 0 } = o, W = typeof w === 'function' ? w : () => w;
+    const P = pts.map(([z, y]) => new THREE.Vector2(z, y)); if (THREE.ShapeUtils.area(P) < 0) P.reverse();
+    const R = P.map(p => [x + W(p.y, p.x) / 2, p.y, p.x]), L = P.map(p => [x - W(p.y, p.x) / 2, p.y, p.x]);
+    for (const [i, j, k] of THREE.ShapeUtils.triangulateShape(P, [])) { this.tri(R[k], R[j], R[i], col, paint, glow); this.tri(L[i], L[j], L[k], col, paint, glow); }
+    for (let i = 0; i < P.length; i++) { const j = (i + 1) % P.length; this.quad(L[j], L[i], R[i], R[j], col, paint, glow); }
+  }
+  geo(g, col, o = {}) {
+    const { x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1, sx = s, sy = s, sz = s, paint = 0, glow = 0 } = o;
+    const q = g.index ? g.toNonIndexed() : g, a = q.attributes.position.array, keep = this.base;
+    _m.compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(sx, sy, sz));
+    this.base = keep.clone().multiply(_m); const f = typeof col === 'function' ? col : () => col;
+    for (let i = 0; i < a.length; i += 9) this.tri([a[i], a[i + 1], a[i + 2]], [a[i + 3], a[i + 4], a[i + 5]], [a[i + 6], a[i + 7], a[i + 8]], f((a[i + 1] + a[i + 4] + a[i + 7]) / 3), paint, glow);
+    this.base = keep;
+  }
+  cyl(r0, r1, h, x, y, z, col, o = {}) { this.geo(new THREE.CylinderGeometry(r1, r0, h, o.seg || 7), col, { x, y: y + h / 2, z, ...o }); }
+  at(x, y, z, ry = 0, s = 1) { this.base = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), ry), new THREE.Vector3(s, s, s)); return this; }
+  /** copy a prebuilt template (typed arrays from pack()) with position/turn/scale; fast path for trees, poles, tanks */
+  stamp(t, x, y, z, ry, sx = 1, sy = sx, tint = 1) {
+    const c = Math.cos(ry), s = Math.sin(ry), n = t.pos.length;
+    for (let i = 0; i < n; i += 3) {
+      const X = t.pos[i] * sx, Z = t.pos[i + 2] * sx; this.pos.push(x + X * c + Z * s, y + t.pos[i + 1] * sy, z - X * s + Z * c);
+      this.nor.push(t.nor[i] * c + t.nor[i + 2] * s, t.nor[i + 1], -t.nor[i] * s + t.nor[i + 2] * c); this.col.push(t.col[i] * tint, t.col[i + 1] * tint, t.col[i + 2] * tint);
+    }
+    for (let i = 0; i < t.fx.length; i++) this.fx.push(t.fx[i]);
+  }
+  pack() { return { pos: new Float32Array(this.pos), nor: new Float32Array(this.nor), col: new Float32Array(this.col), fx: new Float32Array(this.fx) }; }
+  build() {
+    const g = new THREE.BufferGeometry(), f = (n, a, k) => g.setAttribute(n, new THREE.BufferAttribute(new Float32Array(a), k));
+    f('position', this.pos, 3); f('normal', this.nor, 3); f('color', this.col, 3); f('aFx', this.fx, 2); return g;
+  }
+}
+
+export const uniforms = { uNight: { value: 0 }, uTime: { value: 0 } };
+/** Vertex-coloured material where aFx.x takes the instance paint colour and aFx.y glows at night. */
+export function fxMaterial(Base = THREE.MeshLambertMaterial, params = {}) {
+  const m = new Base({ vertexColors: true, ...params });
+  m.onBeforeCompile = s => {
+    s.uniforms.uNight = uniforms.uNight;
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aFx; varying float vGlow;')
+      .replace('#include <color_vertex>', `vGlow=aFx.y; vColor=color;
+      #ifdef USE_INSTANCING_COLOR
+        vColor=mix(color, instanceColor*color, aFx.x);
+      #endif`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vGlow; uniform float uNight;')
+      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += vColor.rgb*vGlow*(0.25+uNight*2.2);');
+  };
+  return m;
+}
+export function canvas(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d', { willReadFrequently: true }), w, h); return c; }
