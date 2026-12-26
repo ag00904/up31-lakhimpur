@@ -106,7 +106,7 @@ export function gandhi(b, sign) {
   b.cyl(2.6, 2.6, .5, 0, 0, -2, '#c0673f', { seg: 18 }); for (let i = 0; i < 44; i++) { const a = i * 2.4, r = Math.sqrt(i / 44) * 2.3; ball(b, ['#e2453c', '#f3b61f', '#e76aa0', '#4f8a35'][i % 4], Math.cos(a) * r, .62, -2 + Math.sin(a) * r, .17, .15); }
   for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + .52; cement(b, Math.sin(a) * 5.4, -2 + Math.cos(a) * 5.4, a + Math.PI, '#7f8f98'); }
   // swings with a green frame and red seats, a slide
-  for (const x of [20, 25]) { for (const s of [-1, 1]) for (const q of [-1, 1]) b.quad([x + s * 1.8 - .05, 0, 6 + q * .9], [x + s * 1.8 + .05, 0, 6 + q * .9], [x + s * 1.8 + .05, 2.7, 6], [x + s * 1.8 - .05, 2.7, 6], '#1f7a45'); b.box(3.7, .1, .1, x, 2.68, 6, '#1f7a45', { bottom: true }); for (const u of [-.8, .8]) { b.box(.62, .05, .24, x + u, .5, 6, '#c4263a', { bottom: true }); for (const q of [-.28, .28]) b.box(.02, 2.15, .02, x + u + q, .53, 6, '#9aa2a6'); } }
+  for (const x of [20, 25]) { for (const s of [-1, 1]) for (const q of [-1, 1]) b.quad([x + s * 1.8 - .05, 0, 6 + q * .9], [x + s * 1.8 + .05, 0, 6 + q * .9], [x + s * 1.8 + .05, 2.7, 6], [x + s * 1.8 - .05, 2.7, 6], '#1f7a45'); b.box(3.7, .1, .1, x, 2.68, 6, '#1f7a45', { bottom: true }); /* the four seats hang from js/park.js */ }
   b.quad([-22.4, 2, 6], [-21.6, 2, 6], [-21.6, .25, 9.6], [-22.4, .25, 9.6], '#e8b530'); for (let i = 0; i < 6; i++) b.box(.8, .05, .22, -22, .3 + i * .32, 4.6 + i * .22, '#2d6fb0', { bottom: true }); for (const s of [-1, 1]) b.box(.07, 2.8, .07, -22 + s * .42, 0, 6, '#2d6fb0');
   TREES.forEach(([x, z], i) => tree(b, x, z, 4.6 + i % 3, 3 + i % 2 * .6, i));
 }

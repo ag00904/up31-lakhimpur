@@ -144,7 +144,7 @@ export function mela(b, sign) {
   // the row of low sheds on the far side
   for (let i = 0; i < 6; i++) { const x = -14 + i * 5.2, c = ['#8f8a7f', '#a89f8c', '#7d8a86'][i % 3]; b.box(5, 2.5, 3.4, x, 0, -13.4, ['#cbbfa6', '#b8b2a4', '#d6c9ae'][i % 3]); b.box(3.6, 2, .06, x, 0, -11.68, i % 3 === 1 ? '#2b2420' : '#6f7a80'); b.quad([x - 2.6, 2.35, -9.9], [x + 2.6, 2.35, -9.9], [x + 2.6, 2.85, -11.8], [x - 2.6, 2.85, -11.8], c); for (const s of [-1, 1]) b.cyl(.04, .04, 2.35, x + s * 2.4, 0, -10, '#6b5a44', { seg: 4 }); }
 }
-const MT = [[-25, -8, 6, 5.4], [-18, -9.6, 5.4, 4.6], [16, -8.4, 6, 5], [23, -10, 5.6, 4.6], [27, 4, 6, 4.6], [-29, 27, 5, 4]];
+const MT = [[-25, -8, 6, 5.4], [-18, -9.6, 5.4, 4.6], [16, -8.4, 6, 5], [22, -10, 5.6, 4.2]];
 const STAR = ['#ff8a2a', '#3fe04a', '#ff3f6a', '#ffd23a', '#ff5a2a'], DARK = ['#141322', '#4a1030', '#0f2a22', '#1a1530'];
 /** panels of coloured paper with a star on each, wrapped round a body of changing width */
 function papered(b, cx, cz, rows, cols, ez = 1) {

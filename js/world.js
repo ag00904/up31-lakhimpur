@@ -12,6 +12,7 @@ import { Batch, fxMaterial, uniforms, hash, rng, clamp, canvas, TAU } from './ut
 import { bridgePiece, flyoverPiece } from './streets.js';
 import { MANDIR, bhuigate } from './mandirs.js';
 import { masjid, arcade, kachehri } from './masjid.js';
+import { fair } from './mela.js';
 import { dharamshala, ashirwad, bank, imli, sabzi, stall, tehsilRow } from './mainroad.js';
 import { solidify } from './solid.js';
 import { GALI, galiDress, phatak, cornerHouse } from './raniganj.js';
@@ -278,7 +279,7 @@ function ground(map, trees) {
     for (const e of W.coreRoads) { g.strokeStyle = 'rgba(158,143,122,.8)'; g.lineWidth = (e.w + 15) * sx; g.beginPath(); e.pts.forEach((p, i) => i ? g.lineTo(X(p.x), Z(p.z)) : g.moveTo(X(p.x), Z(p.z))); g.stroke(); }
     const poly = (P, col, st) => { g.fillStyle = col; g.beginPath(); P.forEach((p, i) => i ? g.lineTo(X(p[0]), Z(p[1])) : g.moveTo(X(p[0]), Z(p[1]))); g.closePath(); g.fill(); if (st) { g.strokeStyle = st; g.lineWidth = 3; g.stroke(); } };
     { const s = W.sites.station, c = Math.cos(s.h), q = Math.sin(s.h), D = Math.hypot(s.road.x - s.x, s.road.z - s.z); poly([[-46, 4], [46, 4], [46, D - 4], [-46, D - 4]].map(([u, v]) => [s.x + u * c + v * q, s.z - u * q + v * c]), '#a8a298'); } // paved forecourt
-    poly([[800, -603], [822, -655], [838, -690], [900, -688], [962, -672], [972, -640], [958, -606], [880, -596], [812, -588]], '#b5a076', '#c2ad83'); /* the open ground beside the Memorial Hall */ for (const [k, x0, z0, x1, z1] of [['mela', -36, -16, 30, 37], ['bhui', -12, 3, 12, 17]]) { const s = W.sites[k], c = Math.cos(s.h), q = Math.sin(s.h); poly([[x0, z0], [(x0 + x1) / 2, z0 - 3], [x1, z0], [x1 + 3, (z0 + z1) / 2], [x1, z1], [x0, z1], [x0 - 3, (z0 + z1) / 2]].map(([u, v]) => [s.x + u * c + v * q, s.z - u * q + v * c]), '#bfa77c', '#b39c74'); } poly(WALL, '#a5957a'); poly(map.gic, '#9aa058', '#a88f62'); poly(map.ground, '#b39a68', '#c9b68c'); for (const q of map.water) poly(q, '#5d6b4a', '#6d6a48');
+    poly([[800, -603], [822, -655], [838, -690], [900, -688], [962, -672], [972, -640], [958, -606], [880, -596], [812, -588]], '#b5a076', '#c2ad83'); /* the open ground beside the Memorial Hall */ for (const [k, x0, z0, x1, z1] of [['mela', -39, -54, 40, 46], ['bhui', -12, 3, 12, 17]]) { const s = W.sites[k], c = Math.cos(s.h), q = Math.sin(s.h); poly([[x0, z0], [(x0 + x1) / 2, z0 - 3], [x1, z0], [x1 + 3, (z0 + z1) / 2], [x1, z1], [x0, z1], [x0 - 3, (z0 + z1) / 2]].map(([u, v]) => [s.x + u * c + v * q, s.z - u * q + v * c]), '#bfa77c', '#b39c74'); } poly(WALL, '#a5957a'); poly(map.gic, '#9aa058', '#a88f62'); poly(map.ground, '#b39a68', '#c9b68c'); for (const q of map.water) poly(q, '#5d6b4a', '#6d6a48');
   });
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   const m = new THREE.MeshLambertMaterial({ map: t }); m.onBeforeCompile = s => { s.uniforms.uN = { value: M.age }; grainUniforms(s);
@@ -508,7 +509,7 @@ async function landmarks() {
   { const fixed = (k, D, x, z, h, r, rx, rz, reach) => { const n = nearestRoad(rx, rz, /^(sethghat|kooda)/.test(k) ? 0 : 2, 60, 0); S[k] = { x, z, h, r, road: { x: n.x, z: n.z, h: n.h, w: n.e.w } }; put(k, D, reach); };
     fixed('lrp', lrp, -571.6, 1059.3, -.752, 33, -581, 1071, 120); fixed('bus', bus, 415, 136, 2.53, 24, 430, 121, 120); fixed('gandhi', gandhi, 727, -505, Math.PI + .188, 38, 722, -530, 120);
     fixed('ggs', ggs, 614.9, 249.4, 0, 9, 626, 262, 60); fixed('citycenter', citycenter, 621.5, 325, 1.854, 10, 636, 322, 60); fixed('gicpark', gicpark, 659, 236, -1.45, 20, 626, 238, 60);
-    fixed('saujanya', saujanya, 856.2, 772.2, 0, 9, 849, 775, 60); fixed('mela', mela, -150, -1365, 2.434, 34, -104, -1396, 90); fixed('bhui', bhui, -93, -1333, 1.19, 14, -78, -1328, 60);
+    fixed('saujanya', saujanya, 856.2, 772.2, 0, 9, 849, 775, 60); fixed('mela', mela, -150, -1365, 2.434, 34, -104, -1396, 90); fixed('fair', fair, -150, -1365, 2.434, 60, -104, -1396, 90); fixed('bhui', bhui, -93, -1333, 1.19, 14, -78, -1328, 60);
     fixed('sethghat', sethghat, 890.4, -2080.3, 2.696, 22, 861, -2085, 60); S.sethghat.road = { x: 861, z: -2084, h: 0, w: 5 }; fixed('muktidham', muktidham, 1365.4, -1903, .934, 20, 1375, -1896, 60);
     fixed('melamart', melamart, -99.2, -610, 1.343, 18, -78, -605, 60); fixed('schoolgate', schoolgate, -15.8, -1047, -1.5, 9, -24, -1047, 60); fixed('aryacorner', aryacorner, 466.5, -523.4, 1.94, 5, 480, -529, 30); fixed('lrpsign', lrpsign, -499, 1119, 2.6, 2, -505, 1125, 20);
     fixed('kalamdawat', kalamdawat, 1143.5, -616, -.566, 3, 1137, -606, 40); fixed('ashok', ashok, 592, 62, 1.5, 9, 609, 62, 60); fixed('tyres1', tyreshop, 1391.2, -365.4, -2.081, 5, 1383, -370, 30); fixed('tyres2', tyreshop, 1399, -422.6, 1.106, 5, 1408, -418, 30); fixed('chakbandi', chakbandi, 1305.5, 2047, 1.604, 14, 1318.5, 2047, 60);

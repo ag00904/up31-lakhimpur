@@ -84,6 +84,7 @@ The models in `js/places.js` are original geometry. Photographs were only looked
 | Mudia Mahant Mandir | One photograph of the street front: long cream arcade, painted gate, veranda, pierced parapet | Sides and back |
 | Durga Mandir, Sikatiha Road | One news photograph: pink shrine, salmon spire, brick-red gate posts, blue door | Inside of the court |
 | Hanumat Sarkar | Three news photographs: orange stepped gate, small yellow temple with gilded ribbed dome, banyan | Where it is: placed near Vikas Bhawan |
+| Dussehra fair, Mela Maidan | News photographs of October and November 2026: swing boat and its towers, toy cars, stalls under sheets, drain, old slat shops, stage | Giant wheel, positions, goods |
 | Kachehri Masjid | One news photograph of the prayer hall: cement walls, brick pillars, curtains, mats | The outside, the plot |
 | Rifaqati Masjid | Photograph of another mosque, in Kheri town: pink arcade, carpet rows | Everything else |
 | Bhuiforwanath street gate | One visitor photograph | Distance to the temple |
