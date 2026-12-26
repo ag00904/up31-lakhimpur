@@ -315,7 +315,7 @@ async function landmarks() {
   S.mandir = site(...L.mandir, 15); put('mandir');
   S.hospital = site(...L.hospital, 22); put('hospital');
   S.police = site(...L.policeline, 25); put('police');
-  S.tulsi = site(-1142, 590, 15, 3); put('tulsi'); S.ragghu = site(-981, 469, 17, 1, 110); put('ragghu');
+  S.tulsi = site(-1142, 590, 15, 3); put('tulsi'); S.ragghu = site(-985, 442, 17, 1, 110); /* open ground beside the address "near Ragghu mandir" in the open places data */ put('ragghu');
   { const r = nearestRoad(1066, 1246, 2, 60, 0); S.bosco = { x: 1020, z: 1279.5, h: 2.336, r: 40, road: { x: r.x, z: r.z, h: r.h, w: r.e.w } }; put('bosco', bosco, 160); }
   { const r = nearestRoad(1307, 1868, 2, 60, 0); S.mandi = { x: MANDI[0], z: MANDI[1], h: 0, r: 90, road: { x: r.x, z: r.z, h: r.h, w: r.e.w } }; put('mandi', mandi, 260); }
   S.court = site(...L.court, 18); put('court');
