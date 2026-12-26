@@ -1,6 +1,7 @@
 import { PLACES } from './places.js';
 import * as THREE from 'three';
 import { Batch, fxMaterial, uniforms, hash, rng, clamp, canvas, TAU } from './util.js';
+import { bridgePiece, galiDress } from './streets.js';
 import * as TX from './textures.js';
 export const CH = 200, FLOOR = 3.2;
 const V = THREE.Vector3;
@@ -9,8 +10,8 @@ const key = (i, j) => i * 4096 + j, cell = 20, ecell = 50, egrid = new Map();
 const put = (map, k, v) => { const a = map.get(k); a ? a.push(v) : map.set(k, [v]); };
 
 /* ---------- solids: oriented boxes in a hash grid ---------- */
-export function addSolid(x, z, w, d, th, h) { // th = three.js rotation.y
-  const s = { x, z, hw: w / 2, hd: d / 2, c: Math.cos(th), s: Math.sin(th), h }; const r = Math.hypot(w, d) / 2;
+export function addSolid(x, z, w, d, th, h, b = -9) { // th = three.js rotation.y, h = top, b = underside
+  const s = { b, x, z, hw: w / 2, hd: d / 2, c: Math.cos(th), s: Math.sin(th), h }; const r = Math.hypot(w, d) / 2;
   for (let i = Math.floor((x - r) / cell); i <= Math.floor((x + r) / cell); i++) for (let j = Math.floor((z - r) / cell); j <= Math.floor((z + r) / cell); j++) put(W.solids, key(i + 2000, j + 2000), s);
   return s;
 }
@@ -23,7 +24,7 @@ export function pushOut(p, r, y = 0) {
     for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
       const L = W.solids.get(key(i + 2000, j + 2000)); if (!L) continue;
       for (const s of L) {
-        if (y > s.h) continue; const [a, b] = local(s, p.x, p.z); if (Math.abs(a) > s.hw + r || Math.abs(b) > s.hd + r) continue;
+        if (y > s.h || y + 1.7 < s.b) continue; const [a, b] = local(s, p.x, p.z); if (Math.abs(a) > s.hw + r || Math.abs(b) > s.hd + r) continue;
         let na, nb, d; const qa = clamp(a, -s.hw, s.hw), qb = clamp(b, -s.hd, s.hd);
         if (qa === a && qb === b) { const ea = s.hw - Math.abs(a), eb = s.hd - Math.abs(b); if (ea < eb) { na = Math.sign(a) || 1; nb = 0; d = ea + r; } else { na = 0; nb = Math.sign(b) || 1; d = eb + r; } }
         else { const l = Math.hypot(a - qa, b - qb); if (l >= r) continue; na = (a - qa) / l; nb = (b - qb) / l; d = r - l; }
@@ -33,15 +34,33 @@ export function pushOut(p, r, y = 0) {
   }
   return hit;
 }
-export function solidAt(x, z, y = 0, pad = 0) { const L = W.solids.get(key(Math.floor(x / cell) + 2000, Math.floor(z / cell) + 2000)); if (L) for (const s of L) if (y < s.h) { const [a, b] = local(s, x, z); if (Math.abs(a) < s.hw + pad && Math.abs(b) < s.hd + pad) return s; } return null; }
-export const lineClear = (a, b, y = 1.5) => { const l = Math.hypot(a.x - b.x, a.z - b.z), n = Math.ceil(l / 2.5); for (let i = 1; i < n; i++) if (solidAt(a.x + (b.x - a.x) * i / n, a.z + (b.z - a.z) * i / n, y)) return false; return true; };
+export function solidAt(x, z, y = 0, pad = 0) { const L = W.solids.get(key(Math.floor(x / cell) + 2000, Math.floor(z / cell) + 2000)); if (L) for (const s of L) if (y < s.h && y >= s.b) { const [a, b] = local(s, x, z); if (Math.abs(a) < s.hw + pad && Math.abs(b) < s.hd + pad) return s; } return null; }
+export const lineClear = (a, b, y = 1.5) => { y += Math.min(a.y || 0, b.y || 0); const l = Math.hypot(a.x - b.x, a.z - b.z), n = Math.ceil(l / 2.5); for (let i = 1; i < n; i++) if (solidAt(a.x + (b.x - a.x) * i / n, a.z + (b.z - a.z) * i / n, y)) return false; return true; };
+
+/* ---------- the railway overbridge: the only road with a height ---------- */
+export const BR = { e: null, w: 8.4, half: 5.1, top: 7 };
+const ease = t => (t = clamp(t, 0, 1), t * t * (3 - 2 * t));
+/** height of the road surface at arc length s of edge e */
+export const lift = (e, s) => e && e === BR.e ? BR.top * Math.min(ease((s - 14) / 150), ease((e.len - 14 - s) / 150)) : 0;
+const airy = s => lift(BR.e, s) > 4.4; // open below, with piers; lower down the ramp stands on earth between walls
+function bridgeAt(x, z) { // nearest point of the bridge line: arc length, distance and side
+  const e = BR.e; if (!e || x < BR.x0 || x > BR.x1 || z < BR.z0 || z > BR.z1) return null; let r = null;
+  for (let k = 0; k < e.pts.length - 1; k++) { const a = e.pts[k], b = e.pts[k + 1], dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz) || 1, t = clamp(((x - a.x) * dx + (z - a.z) * dz) / (l * l), 0, 1), px = x - a.x - dx * t, pz = z - a.z - dz * t, d = Math.hypot(px, pz); if (!r || d < r.d) r = { d, s: e.cum[k] + l * t, l, ux: dz / l, uz: -dx / l, side: px * dz - pz * dx < 0 ? -1 : 1 }; }
+  return r;
+}
+const nearBridge = (x, z, r) => { const q = bridgeAt(x, z); return !!q && q.d < r; };
+/** ground height for something now at height y: the deck if it is on it, else 0 */
+export function floorAt(x, z, y = 0) { const q = bridgeAt(x, z); if (!q || q.d > BR.half + .2) return 0; const H = lift(BR.e, q.s); return H - 1.3 <= y ? H : 0; }
+/** underside of the deck above a point, or Infinity */
+export function ceilAt(x, z, y = 0) { const q = bridgeAt(x, z); if (!q || q.d > BR.half + .6) return Infinity; const H = lift(BR.e, q.s); return H - 1.3 > y ? H - 1.3 : Infinity; }
 
 /* ---------- road graph ---------- */
-export function nearestRoad(x, z, minRank = 0, max = 400) {
+/** y: leave out for any road, or give a height to get only roads on that level */
+export function nearestRoad(x, z, minRank = 0, max = 400, y) {
   let best = null, bd = max; const I = Math.floor(x / ecell), J = Math.floor(z / ecell);
   for (let ring = 0; ring * ecell - ecell < bd && ring < 9; ring++) for (let i = I - ring; i <= I + ring; i++) for (let j = J - ring; j <= J + ring; j++) {
     if (Math.max(Math.abs(i - I), Math.abs(j - J)) !== ring) continue; const L = egrid.get(key(i + 2000, j + 2000)); if (!L) continue;
-    for (const [e, k] of L) { if (e.rank < minRank) continue; const a = e.pts[k], b = e.pts[k + 1], dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz || 1, t = clamp(((x - a.x) * dx + (z - a.z) * dz) / l2, 0, 1), px = a.x + dx * t, pz = a.z + dz * t, d = Math.hypot(px - x, pz - z); if (d < bd) { bd = d; best = { e, x: px, z: pz, d, s: e.cum[k] + Math.sqrt(l2) * t, h: Math.atan2(dx, dz) }; } }
+    for (const [e, k] of L) { if (e.rank < minRank) continue; const a = e.pts[k], b = e.pts[k + 1], dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz || 1, t = clamp(((x - a.x) * dx + (z - a.z) * dz) / l2, 0, 1), px = a.x + dx * t, pz = a.z + dz * t, d = Math.hypot(px - x, pz - z); if (d < bd) { const up = lift(e, e.cum[k] + Math.sqrt(l2) * t); if (y !== undefined && Math.abs(up - y) > 2.6) continue; bd = d; best = { e, y: up, x: px, z: pz, d, s: e.cum[k] + Math.sqrt(l2) * t, h: Math.atan2(dx, dz) }; } }
   }
   return best;
 }
@@ -51,19 +70,20 @@ export function along(e, s) { // point and heading at arc length s
 }
 /** A* between two world points over the street graph; returns [{x,z}] */
 export function route(from, to) {
-  const A = nearestRoad(from.x, from.z), B = nearestRoad(to.x, to.z); if (!A || !B) return null;
-  if (A.e === B.e) return [{ x: A.x, z: A.z }, { x: B.x, z: B.z }];
+  const A = nearestRoad(from.x, from.z, 0, 400, from.y), B = nearestRoad(to.x, to.z, 0, 400, to.y); if (!A || !B) return null;
+  const leg = (e, a, b) => { const q = e.pts.filter((_, i) => e.cum[i] > Math.min(a, b) && e.cum[i] < Math.max(a, b)); return a > b ? q.reverse() : q; }, end0 = { x: A.x, z: A.z }, end1 = { x: B.x, z: B.z }; // bends of an edge between two arc lengths
+  if (A.e === B.e) return [end0, ...leg(A.e, A.s, B.s), end1];
   const N = W.nodes, g = new Map(), prev = new Map(), done = new Set(), heap = [], H = n => Math.hypot(N[n].x - to.x, N[n].z - to.z) * .8;
   const push = (f, n) => { let i = heap.length; heap.push([f, n]); while (i) { const p = i - 1 >> 1; if (heap[p][0] <= heap[i][0]) break;[heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
   const pop = () => { const t = heap[0], l = heap.pop(); if (heap.length) { heap[0] = l; let i = 0; for (; ;) { let c = 2 * i + 1; if (c >= heap.length) break; if (c + 1 < heap.length && heap[c + 1][0] < heap[c][0]) c++; if (heap[i][0] <= heap[c][0]) break;[heap[c], heap[i]] = [heap[i], heap[c]]; i = c; } } return t; };
   g.set(A.e.u, A.s); g.set(A.e.v, Math.min(g.get(A.e.v) ?? 1e9, A.e.len - A.s)); push(g.get(A.e.u) + H(A.e.u), A.e.u); push(g.get(A.e.v) + H(A.e.v), A.e.v);
-  let end = -1; while (heap.length) {
-    const [, n] = pop(); if (done.has(n)) continue; done.add(n); if (n === B.e.u || n === B.e.v) { end = n; break; }
+  let end = -1, total = Infinity; while (heap.length) {
+    const [f, n] = pop(); if (f >= total) break; if (done.has(n)) continue; done.add(n); for (const [m, l] of [[B.e.u, B.s], [B.e.v, B.e.len - B.s]]) if (n === m && g.get(n) + l * .8 < total) { total = g.get(n) + l * .8; end = n; }
     for (const e of W.adj[n]) { const m = e.u === n ? e.v : e.u, c = g.get(n) + e.len * (e.rank >= 3 ? .8 : e.rank < 1 ? 1.6 : 1); if (c < (g.get(m) ?? 1e9)) { g.set(m, c); prev.set(m, [n, e]); push(c + H(m), m); } }
   }
-  if (end < 0) return null; const out = [{ x: B.x, z: B.z }]; let n = end;
+  if (end < 0) return null; const out = [end1, ...leg(B.e, B.s, end === B.e.u ? 0 : B.e.len)]; let n = end;
   while (prev.has(n)) { const [p, e] = prev.get(n), q = e.u === n ? e.pts : [...e.pts].reverse(); for (const a of q) out.push(a); n = p; }
-  out.push({ x: N[n].x, z: N[n].z }, { x: A.x, z: A.z }); return out.reverse();
+  out.push({ x: N[n].x, z: N[n].z }, ...leg(A.e, n === A.e.u ? 0 : A.e.len, A.s), end0); return out.reverse();
 }
 export const inPoly = (P, x, z) => { let r = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < (P[j][0] - P[i][0]) * (z - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) r = !r; return r; };
 export const inWater = (x, z) => W.water.some(w => x > w.x0 && x < w.x1 && z > w.z0 && z < w.z1 && inPoly(w.p, x, z));
@@ -74,28 +94,44 @@ export async function loadWorld(scene, opt, progress) {
   const [map, B, trees] = await Promise.all([get('map', 0, .2), get('buildings', .2, .5), get('trees', .5, .55)]);
   const [x0, z0, x1, z1] = map.bounds; W.bounds = { x0, z0, x1, z1 }; W.map = map;
   W.nodes = map.nodes.map(([x, z]) => ({ x: x / 10, z: z / 10 })); W.adj = W.nodes.map(() => []);
-  for (const [u, v, rank, w, m] of map.edges) {
-    const pts = [W.nodes[u]]; for (let i = 0; i < m.length; i += 2) pts.push({ x: m[i] / 10, z: m[i + 1] / 10 }); pts.push(W.nodes[v]);
+  const moved = layBridge(map);
+  for (const [u, v, rank, w, m, wide = w / 10] of map.edges) {
+    const pts = [W.nodes[u]]; for (let i = 0; i < m.length; i += 2) { const q = { x: m[i] / 10, z: m[i + 1] / 10 }; pts.push(W.edges.length === BR.i ? q : moved(q)); } pts.push(W.nodes[v]);
     const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z));
-    const e = { id: W.edges.length, u, v, rank, w: w / 10, pts, cum, len: cum[cum.length - 1] }; W.edges.push(e); W.adj[u].push(e); if (u !== v) W.adj[v].push(e);
+    const e = { id: W.edges.length, u, v, rank, w: wide, pts, cum, len: cum[cum.length - 1] }; W.edges.push(e); W.adj[u].push(e); if (u !== v) W.adj[v].push(e);
     for (let k = 0; k < pts.length - 1; k++) { const a = pts[k], b = pts[k + 1], n = Math.ceil(Math.hypot(a.x - b.x, a.z - b.z) / 25) || 1, seen = new Set(); for (let i = 0; i <= n; i++) { const q = key(Math.floor((a.x + (b.x - a.x) * i / n) / ecell) + 2000, Math.floor((a.z + (b.z - a.z) * i / n) / ecell) + 2000); if (!seen.has(q)) { seen.add(q); put(egrid, q, [e, k]); } } }
   }
+  BR.e = W.edges[BR.i]; W.gali = W.edges.find(e => e.rank === 1 && Math.hypot(e.pts[0].x - 99, e.pts[0].z + 292) < 3 && Math.hypot(e.pts[e.pts.length - 1].x - 20, e.pts[e.pts.length - 1].z + 341) < 3); W.gali.w = 4.4; W.gali.walk = 1.35;
   W.water = map.water.map(p => ({ p, x0: Math.min(...p.map(a => a[0])), x1: Math.max(...p.map(a => a[0])), z0: Math.min(...p.map(a => a[1])), z1: Math.max(...p.map(a => a[1])) }));
   W.rails = map.rails.filter(r => r.length > 1 && Math.hypot(r[0][0] - r[r.length - 1][0], r[0][1] - r[r.length - 1][1]) > 30);
   W.buildings = B.map(([x, z, w, d, a, fl, kind, fh, use = 0, back = 0], i) => ({ x: x / 10, z: z / 10, w: w / 10, d: d / 10, th: -a * Math.PI / 1800, fl, kind, fh: fh / 10, use, part: back > 0, i: i - back, h: fl * fh / 10 + .75 })); // storeys and heights are measured estimates
-  materials(opt); await landmarks(opt); progress(.7);
+  clearBridge(); materials(opt); await landmarks(opt); progress(.7);
   for (const b of W.buildings) addSolid(b.x, b.z, b.w, b.d, b.th, b.h);
   ground(map, trees); progress(.85);
   // sort static content into chunks
   const C = (x, z) => { const k = key(Math.floor((x - x0) / CH), Math.floor((z - z0) / CH)); let c = W.chunks.get(k); if (!c) { const i = k / 4096 | 0, j = k % 4096; W.chunks.set(k, c = { x: x0 + (i + .5) * CH, z: z0 + (j + .5) * CH, b: [], e: [], t: [], f: [], tw: [], group: null }); } return c; };
   for (const b of W.buildings) C(b.x, b.z).b.push(b); for (const e of W.edges) { const m = along(e, e.len / 2); C(m.x, m.z).e.push(e); }
-  for (const [x, z, t] of trees) { const X = x / 10, Z = z / 10; if (W.keep.some(k => Math.hypot(k.x - X, k.z - Z) < k.r)) continue; C(X, Z).t.push([X, Z, t]); addSolid(X, Z, .7, .7, 0, 4); }
+  for (const [x, z, t] of trees) { const X = x / 10, Z = z / 10; if (W.keep.some(k => Math.hypot(k.x - X, k.z - Z) < k.r) || nearBridge(X, Z, 8.5)) continue; C(X, Z).t.push([X, Z, t]); addSolid(X, Z, .7, .7, 0, 4); }
   for (const f of map.fields) if (!W.keep.some(k => Math.hypot(k.x - f[0], k.z - f[1]) < k.r + 24)) C(f[0], f[1]).f.push(f); for (const t of map.towers) { C(...t).tw.push(t); addSolid(t[0], t[1], 5, 5, 0, 20); }
+}
+/** Find the bridge in the map and move the service lanes beside it clear of its walls. Returns the shift for the points of a road. */
+function layBridge(map) {
+  let i = -1, L = 0; map.edges.forEach(([u, v, rank], k) => { const a = W.nodes[u], b = W.nodes[v]; if (rank === 5 && Math.min(Math.hypot(a.x + 4, a.z + 293), Math.hypot(b.x + 4, b.z + 293)) < 4 && Math.max(Math.hypot(a.x + 4, a.z + 293), Math.hypot(b.x + 4, b.z + 293)) > L) { L = Math.max(Math.hypot(a.x + 4, a.z + 293), Math.hypot(b.x + 4, b.z + 293)); i = k; } });
+  BR.i = i; const E = map.edges[i], [u, v, , , m] = E; E[5] = BR.w; const pts = [W.nodes[u]]; for (let k = 0; k < m.length; k += 2) pts.push({ x: m[k] / 10, z: m[k + 1] / 10 }); pts.push(W.nodes[v]); const cum = [0]; for (let k = 1; k < pts.length; k++) cum.push(cum[k - 1] + Math.hypot(pts[k].x - pts[k - 1].x, pts[k].z - pts[k - 1].z));
+  BR.e = { pts, cum, len: cum[cum.length - 1] }; for (const [k, f] of [['x', Math.min], ['z', Math.min]]) BR[k + 0] = f(...pts.map(p => p[k])) - 30; for (const k of ['x', 'z']) BR[k + 1] = Math.max(...pts.map(p => p[k])) + 30;
+  const LANE = 6.4, off = BR.half + .4 + LANE / 2 + .5, near = (x, z) => { const q = bridgeAt(x, z); return q && q.d < off + .3 && q.s > 6 && q.s < BR.e.len - 6; };
+  const moved = p => { const q = bridgeAt(p.x, p.z); if (!q || q.d >= off || q.s < 6 || q.s > BR.e.len - 6) return p; const f = q.side * (off - q.d); return { x: p.x + q.ux * f, z: p.z + q.uz * f }; };
+  map.edges.forEach((e, k) => { if (k === i) return; let n = 0; const P = [W.nodes[e[0]]]; for (let j = 0; j < e[4].length; j += 2) P.push({ x: e[4][j] / 10, z: e[4][j + 1] / 10 }); P.push(W.nodes[e[1]]); for (let j = 1; j < P.length; j++) for (let t = 0; t <= 1; t += .1) if (near(P[j - 1].x + (P[j].x - P[j - 1].x) * t, P[j - 1].z + (P[j].z - P[j - 1].z) * t)) n++; if (n > 6) { const D = []; for (let j = 1; j < P.length; j++) { const a = P[j - 1], c = P[j], N = Math.ceil(Math.hypot(a.x - c.x, a.z - c.z) / 6) || 1; for (let t = 1; t <= N; t++) if (t < N || j < P.length - 1) D.push((a.x + (c.x - a.x) * t / N) * 10, (a.z + (c.z - a.z) * t / N) * 10); } e[4] = D; e[5] = Math.min(e[3] / 10, LANE); BR.lanes = (BR.lanes || new Set()).add(k); } });
+  W.nodes.forEach((p, k) => { if (k !== u && k !== v) Object.assign(p, moved(p)); }); return moved;
+}
+/** Houses that stand under the bridge or on the lanes beside it make way. */
+function clearBridge() {
+  const lanes = [...BR.lanes].map(k => W.edges[k]); W.buildings = W.buildings.filter(b => { if (!nearBridge(b.x, b.z, 30)) return true; const c = Math.cos(b.th), q = Math.sin(b.th); for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) { const u = i / 6 * b.w, v = j / 6 * b.d, x = b.x + u * c + v * q, z = b.z - u * q + v * c; if (nearBridge(x, z, 6.6)) return false; for (const e of lanes) for (let k = 1; k < e.pts.length; k++) if (segDist([e.pts[k - 1].x, e.pts[k - 1].z], [e.pts[k].x, e.pts[k].z], x, z) < e.w / 2 + .3) return false; } return true; });
 }
 /** Find open ground of radius r near an anchor, clear the houses on it and turn it to face the street. */
 function site(ax, az, r, minRank = 1, reach = 160, must = false) {
-  let best = null; for (let k = 0; k < 420; k++) { const R = Math.sqrt(k / 420) * reach, a = k * 2.4, x = ax + Math.cos(a) * R, z = az + Math.sin(a) * R, n = nearestRoad(x, z, 0, 90); if (!n) continue; const q = nearestRoad(x, z, minRank, 90); if (!q || q.d < q.e.w / 2 + r * .82 || n.d < n.e.w / 2 + r * .82) continue; if (W.keep.some(o => Math.hypot(o.x - x, o.z - z) < o.r + r) || W.rails.some(L => L.some((p, i) => i && segDist(L[i - 1], p, x, z) < r + 5)) || inWater(x, z)) continue; const c = R + Math.max(0, q.d - r - 8) * 2.5; if (!best || c < best.c) best = { x, z, c, q }; }
-  if (!best && must) return null; if (!best) best = { x: ax, z: az, q: nearestRoad(ax, az, minRank) }; const s = { x: best.x, z: best.z, r, h: Math.atan2(best.q.x - best.x, best.q.z - best.z), road: { x: best.q.x, z: best.q.z, h: best.q.h, w: best.q.e.w } }; claim(s.x, s.z, r); return s;
+  let best = null; for (let k = 0; k < 420; k++) { const R = Math.sqrt(k / 420) * reach, a = k * 2.4, x = ax + Math.cos(a) * R, z = az + Math.sin(a) * R, n = nearestRoad(x, z, 0, 90); if (!n) continue; const q = nearestRoad(x, z, minRank, 90, 0); if (!q || q.d < q.e.w / 2 + r * .82 || n.d < n.e.w / 2 + r * .82) continue; if (W.keep.some(o => Math.hypot(o.x - x, o.z - z) < o.r + r) || W.rails.some(L => L.some((p, i) => i && segDist(L[i - 1], p, x, z) < r + 5)) || inWater(x, z)) continue; const c = R + Math.max(0, q.d - r - 8) * 2.5; if (!best || c < best.c) best = { x, z, c, q }; }
+  if (!best && must) return null; if (!best) best = { x: ax, z: az, q: nearestRoad(ax, az, minRank, 400, 0) }; const s = { x: best.x, z: best.z, r, h: Math.atan2(best.q.x - best.x, best.q.z - best.z), road: { x: best.q.x, z: best.q.z, h: best.q.h, w: best.q.e.w } }; claim(s.x, s.z, r); return s;
 }
 const segDist = (a, b, x, z) => { const dx = b[0] - a[0], dz = b[1] - a[1], t = clamp(((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1), 0, 1); return Math.hypot(a[0] + dx * t - x, a[1] + dz * t - z); };
 function claim(x, z, r) { W.keep.push({ x, z, r }); W.buildings = W.buildings.filter(b => Math.hypot(b.x - x, b.z - z) > r + Math.min(b.w, b.d) * .5); }
@@ -145,7 +181,7 @@ function ribbon(out, pts, w, y, col, u0, u1, vscale, zoff = 0) {
     const p = pts[i], a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)]; let dx = b.x - a.x, dz = b.z - a.z; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; let k = 1;
     if (i && i < n - 1) { const ex = p.x - a.x, ez = p.z - a.z, el = Math.hypot(ex, ez) || 1; k = 1 / Math.max(.5, Math.abs((ex * dx + ez * dz) / el)); }
     if (i) v += Math.hypot(p.x - a.x, p.z - a.z); const hx = dz * w / 2 * k, hz = -dx * w / 2 * k;
-    out.pos.push(p.x + hx, y, p.z + hz, p.x - hx, y, p.z - hz); out.uv.push(u0, v / vscale, u1, v / vscale); for (let q = 0; q < 2; q++) { out.col.push(...col); out.nor.push(0, 1, 0); }
+    const Y = y + (p.y || 0); out.pos.push(p.x + hx, Y, p.z + hz, p.x - hx, Y, p.z - hz); out.uv.push(u0, v / vscale, u1, v / vscale); for (let q = 0; q < 2; q++) { out.col.push(...col); out.nor.push(0, 1, 0); }
     if (i) { const q = base + i * 2; out.idx.push(q - 2, q - 1, q, q, q - 1, q + 1); }
   }
 }
@@ -227,16 +263,17 @@ function buildChunk(c) {
   }
   for (const e of c.e) {
     const main = e.rank >= 4, y = .055 + e.rank * .012 + (e.id % 7) * .0012, h = hash(e.id), col = e.rank >= 3 ? [.42, .42, .43] : e.rank === 2 ? [.55, .54, .52] : e.rank === 0 ? [.78, .66, .47] : h < .3 ? [.74, .6, .5] : [.72, .69, .63];
-    ribbon(rd, e.pts, e.w + 2.6, .02 + e.rank * .003, [.92, .8, .62], .02, .48, 8); ribbon(rd, e.pts, e.w, y, col, main ? .5 : 0, main ? 1 : .5, 8);
+    const deck = e === BR.e, line = deck ? Array.from({ length: 267 }, (_, i) => { const s = Math.min(e.len, i * 2.5), q = along(e, s); return { x: q.x, z: q.z, y: lift(e, s) }; }) : e.pts;
+    if (!deck) ribbon(rd, e.pts, e.w + 2.6, .02 + e.rank * .003, [.92, .8, .62], .02, .48, 8); ribbon(rd, line, e.w, y, col, main ? .5 : 0, main ? 1 : .5, 8);
     for (const nd of [e.pts[0], e.pts[e.pts.length - 1]]) { const b = rd.pos.length / 3; for (let i = 0; i < 9; i++) { const a = i / 8 * TAU; rd.pos.push(nd.x + (i ? Math.cos(a) * e.w / 2 : 0), y - .003, nd.z + (i ? Math.sin(a) * e.w / 2 : 0)); rd.nor.push(0, 1, 0); rd.uv.push(.25 + (i ? Math.cos(a) * .1 : 0), i ? Math.sin(a) * .3 : 0); rd.col.push(...col); } for (let i = 1; i <= 8; i++) rd.idx.push(b, b + (i % 8) + 1, b + i); }
-    if (e.rank >= 2 || h < .25) {
+    if (deck) continue; if ((e.rank >= 2 || h < .25) && e !== W.gali) {
       const lamp = e.rank >= 3; let last = null; for (let s = 9; s < e.len - 4; s += 34) {
-        const a = along(e, s), x = a.x + Math.cos(a.h) * (e.w / 2 + 1), z = a.z - Math.sin(a.h) * (e.w / 2 + 1); if (solidAt(x, z, 0, .2)) { last = null; continue; }
+        const a = along(e, s), x = a.x + Math.cos(a.h) * (e.w / 2 + 1), z = a.z - Math.sin(a.h) * (e.w / 2 + 1); if (solidAt(x, z, 0, .2) || nearBridge(x, z, 6.5)) { last = null; continue; }
         p.stamp(T.pole, x, 0, z, a.h); if (lamp) { p.stamp(T.lamp, x, 0, z, a.h - Math.PI / 2); const b = gl.pos.length / 3, X = x - Math.cos(a.h) * 2.3, Z = z + Math.sin(a.h) * 2.3; for (const [q, w, u, v] of [[-7, -7, 0, 0], [7, -7, 1, 0], [7, 7, 1, 1], [-7, 7, 0, 1]]) { gl.pos.push(X + q, .16, Z + w); gl.nor.push(0, 1, 0); gl.uv.push(u, v); gl.col.push(1, 1, 1); } gl.idx.push(b, b + 2, b + 1, b, b + 3, b + 2); }
-        if (last) for (const o of [-.7, 0, .7]) { let P = null; for (let i = 0; i <= 5; i++) { const t = i / 5, q = [last.x + (x - last.x) * t + Math.cos(a.h) * o, 7.42 - Math.sin(t * Math.PI) * .75, last.z + (z - last.z) * t - Math.sin(a.h) * o]; if (P) wires.push(...P, ...q); P = q; } } last = { x, z };
+        if (last && !nearBridge((last.x + x) / 2, (last.z + z) / 2, 9)) for (const o of [-.7, 0, .7]) { let P = null; for (let i = 0; i <= 5; i++) { const t = i / 5, q = [last.x + (x - last.x) * t + Math.cos(a.h) * o, 7.42 - Math.sin(t * Math.PI) * .75, last.z + (z - last.z) * t - Math.sin(a.h) * o]; if (P) wires.push(...P, ...q); P = q; } } last = { x, z };
       }
     }
-    if (e.rank >= 2) for (let s = 14; s < e.len - 6; s += 23) if (r() < .3) { const a = along(e, s), sd = r() < .5 ? 1 : -1, x = a.x + Math.cos(a.h) * sd * (e.w / 2 + 1.3), z = a.z - Math.sin(a.h) * sd * (e.w / 2 + 1.3); if (!solidAt(x, z, 0, 1)) p.stamp(T.cart, x, 0, z, a.h + Math.PI / 2, 1, 1, .8 + r() * .35); }
+    if (e.rank >= 2) for (let s = 14; s < e.len - 6; s += 23) if (r() < .3) { const a = along(e, s), sd = r() < .5 ? 1 : -1, x = a.x + Math.cos(a.h) * sd * (e.w / 2 + 1.3), z = a.z - Math.sin(a.h) * sd * (e.w / 2 + 1.3); if (!solidAt(x, z, 0, 1) && !nearBridge(x, z, 7)) p.stamp(T.cart, x, 0, z, a.h + Math.PI / 2, 1, 1, .8 + r() * .35); }
   }
   for (const [x, z, t] of c.t) { const s = .7 + hash(x + z * 3) * .6; p.stamp(T['t' + t], x, 0, z, x * 7, s, s * (.9 + hash(z) * .25), .85 + hash(x) * .3); }
   for (const [x, z] of c.tw) p.stamp(T.tower, x, 0, z, .4);
@@ -258,7 +295,7 @@ export function streamWorld(x, z, budget = 1) {
 /* ---------- hand-built landmarks ---------- */
 async function landmarks() {
   W.keep = []; W.landmarkMeshes = []; const L = W.map.landmarks, S = W.sites;
-  const place = (s, draw, sign) => { const b = new Batch(), o = newFlat(); b.at(0, 0, 0, 0); draw(b, (k, x, y, z, w, th = 0) => signQuad(o, TX.landmarkIndex[k] ?? TX.useSigns[k.slice(0, -1)][0], x, y, z, th, w, w / 4, .06)); const G = new THREE.Group(), m = new THREE.Mesh(b.build(), M.fx); m.castShadow = m.receiveShadow = true; G.add(m); if (o.pos.length) G.add(new THREE.Mesh(flat(o), M.sign)); G.position.set(s.x, .03, s.z); G.rotation.y = s.h; G.userData = { x: s.x, z: s.z }; W.scene.add(G); W.landmarkMeshes.push(G); return G; };
+  const place = (s, draw, sign) => { const b = new Batch(), o = newFlat(); b.at(0, 0, 0, 0); draw(b, (k, x, y, z, w, th = 0, h = w / 4) => signQuad(o, TX.landmarkIndex[k] ?? TX.useSigns[k.slice(0, -1)][0], x, y, z, th, w, h, .06)); const G = new THREE.Group(), m = new THREE.Mesh(b.build(), M.fx); m.castShadow = m.receiveShadow = true; G.add(m); if (o.pos.length) G.add(new THREE.Mesh(flat(o), M.sign)); G.position.set(s.x, .03, s.z); G.rotation.y = s.h; G.userData = { x: s.x, z: s.z }; W.scene.add(G); W.landmarkMeshes.push(G); return G; };
   const solid = (s, x, z, w, d, h) => { const c = Math.cos(s.h), q = Math.sin(s.h); addSolid(s.x + x * c + z * q, s.z - x * q + z * c, w, d, s.h, h); };
   const put = k => { const s = S[k], c = Math.cos(s.h), q = Math.sin(s.h); // any house whose footprint touches the model makes way
     W.buildings = W.buildings.filter(o => { if (Math.hypot(o.x - s.x, o.z - s.z) > 110) return true; const C = Math.cos(o.th), Q = Math.sin(o.th); for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) { const u = i / 6 * o.w, v = j / 6 * o.d, dx = o.x + u * C + v * Q - s.x, dz = o.z - u * Q + v * C - s.z, x = dx * c - dz * q, z = dx * q + dz * c; if (PLACES[k].solids.some(r => Math.abs(x - r[0]) < r[2] / 2 + 1 && Math.abs(z - r[1]) < r[3] / 2 + 1)) return false; } return true; });
@@ -268,13 +305,13 @@ async function landmarks() {
   const rail = [...W.rails].sort((a, b) => b.length - a.length)[0]; W.mainRail = W.rails.reduce((a, r) => { const l = r.reduce((s, p, i) => i ? s + Math.hypot(p[0] - r[i - 1][0], p[1] - r[i - 1][1]) : 0, 0); return !a || l > a.l ? { r, l } : a; }, null).r;
   let bd = 1e9, bs = null; W.mainRail.forEach((p, i) => { if (!i) return; const a = W.mainRail[i - 1], n = Math.ceil(Math.hypot(p[0] - a[0], p[1] - a[1]) / 4); for (let k = 0; k <= n; k++) { const x = a[0] + (p[0] - a[0]) * k / n, z = a[1] + (p[1] - a[1]) * k / n, d = Math.hypot(x - L.station[0], z - L.station[1]); if (d < bd) { bd = d; bs = { x, z, h: Math.atan2(p[0] - a[0], p[1] - a[1]) }; } } });
   let bestS = null; for (const side of [-1, 1]) for (let o = -160; o <= 160; o += 10) { const nx = Math.cos(bs.h) * side, nz = -Math.sin(bs.h) * side, x = bs.x + nx * 17 + Math.sin(bs.h) * o, z = bs.z + nz * 17 + Math.cos(bs.h) * o; let bad = 0; for (let t = -20; t <= 20; t += 8) { const n = nearestRoad(x + Math.sin(bs.h) * t, z + Math.cos(bs.h) * t, 0, 90); if (n && n.d < 9 + n.e.w / 2) bad++; } const c = bad * 200 + Math.abs(o) + (nearestRoad(x, z, 1, 200)?.d ?? 200) * .8; if (!bestS || c < bestS.c) bestS = { c, x, z, h: Math.atan2(nx, nz) }; }
-  S.station = { ...bestS, r: 26 }; { const n = nearestRoad(bestS.x + Math.sin(bestS.h) * 45, bestS.z + Math.cos(bestS.h) * 45, 1); // the street on the town side, not the lane behind the tracks
+  S.station = { ...bestS, r: 26 }; { const n = nearestRoad(bestS.x + Math.sin(bestS.h) * 45, bestS.z + Math.cos(bestS.h) * 45, 1, 400, 0); // the street on the town side, not the lane behind the tracks
     S.station.road = { x: n.x, z: n.z, h: n.h, w: n.e.w }; } for (let t = -45; t <= 45; t += 9) for (const f of [0, 13]) claim(S.station.x + Math.cos(S.station.h) * t + Math.sin(S.station.h) * f, S.station.z - Math.sin(S.station.h) * t + Math.cos(S.station.h) * f, f ? 6 : 9); for (const f of [24, 34, 44]) claim(S.station.x + Math.sin(S.station.h) * f, S.station.z + Math.cos(S.station.h) * f, 7);
   put('station');
   S.mandir = site(...L.mandir, 15); put('mandir');
-  const block = (name, anchor, r, w, d, fl, wall, trim, extra) => { const s = S[name] = site(...anchor, r); place(s, (b, sign) => { b.box(w, fl * 3.8, d, 0, 0, -3, wall); for (let f = 0; f < fl; f++) { b.box(w + 1, .35, d + 1, 0, (f + 1) * 3.8 - .1, -3, trim, { bottom: true }); arches(b, Math.floor(w / 3.4), 3.4, 0, d / 2 - 2.96, f * 3.8 + .3, 3, ''); } b.box(6, 3.4, 4, 0, 0, d / 2 - 1, trim); b.box(4.4, 2.8, .1, 0, 0, d / 2 + 1.04, '#2b2622'); for (const x of [-r * .78, r * .78]) b.box(r * .8, 1.5, .35, x * .72, 0, r * .8, wall); sign(name === 'police' ? 'police' : name, 0, fl * 3.8 - .5, d / 2 - 2.9, 8); extra?.(b, sign); }); solid(s, 0, -3, w, d, fl * 3.8); solid(s, 0, d / 2 - 1, 6, 4, 3.4); return s; };
-  S.hospital = site(...L.hospital, 18); put('hospital');
-  block('police', L.policeline, 15, 20, 10, 2, '#e8d2a0', '#8a2f25', b => { b.box(.5, 3, .1, 0, 9, 2, '#17305e'); b.cyl(.07, .05, 9, 9, 0, 7, '#ddd'); });
+  S.hospital = site(...L.hospital, 22); put('hospital');
+  S.police = site(...L.policeline, 25); put('police');
+  S.tulsi = site(-1142, 590, 15, 3); put('tulsi'); S.ragghu = site(-978, 412, 11, 1, 120); put('ragghu');
   S.court = site(...L.court, 18); put('court');
   S.church = site(...L.church, 12); put('church');
   // Pappan Motors respray garage, by the bazaar
@@ -297,6 +334,32 @@ async function landmarks() {
     else if (type === 'masjid') { place(s, (b, sign) => { const W0 = '#f4f5ee', G0 = '#2f8a5f'; b.box(16, .3, 15, 0, 0, 0, '#d8d3c4'); b.box(13, 5, 7.4, 0, .3, -3, W0); b.box(13.6, .35, 8, 0, 5.3, -3, G0, { bottom: true }); arches(b, 5, 2.5, 0, .74, .3, 4, ''); const dome = (x, R, y) => { b.cyl(R * .92, R * .92, .8, x, y, -3, W0, { seg: 12 }); b.geo(new THREE.SphereGeometry(R, 12, 8, 0, TAU, 0, 1.75), G0, { x, y: y + .8 + R * .2, z: -3, sy: 1.15 }); b.cyl(.05, .02, 1, x, y + .8 + R * 1.3, -3, '#e0b83c', { seg: 5 }); }; dome(0, 2.1, 5.6); for (const q of [-4.4, 4.4]) dome(q, 1.2, 5.6); for (const q of [-7, 7]) { b.cyl(.8, .62, 12, q, 0, 1, W0, { seg: 8 }); b.cyl(.95, .95, .3, q, 8.2, 1, G0, { seg: 8 }); b.cyl(.95, .95, .3, q, 12, 1, G0, { seg: 8 }); b.cyl(.7, .05, 1.6, q, 12.3, 1, G0, { seg: 8 }); } sign('masjid_', 0, 4.45, .85, 3); }); solid(s, 0, -3, 13, 7.4, 6); for (const q of [-7, 7]) solid(s, q, 1, 1.5, 1.5, 12); }
     else { place(s, (b, sign) => { const W0 = '#fbfaf4'; b.box(15, .5, 14, 0, 0, 0, '#e6e2d6'); b.box(11, 4.6, 8, 0, .5, -2, W0); b.box(11.6, .3, 8.6, 0, 5.1, -2, '#e0b83c', { bottom: true }); arches(b, 4, 2.6, 0, 2.05, .5, 3.6, ''); b.cyl(2, 2, 1, 0, 5.4, -2, W0, { seg: 12 }); b.geo(new THREE.SphereGeometry(2.1, 12, 8, 0, TAU, 0, 1.8), '#e5b93a', { y: 7, z: -2 }); b.cyl(.06, .02, 1.4, 0, 9, -2, '#e5b93a', { seg: 5 }); for (const x0 of [-4.9, 4.9]) for (const z0 of [-5.4, 1.4]) { b.cyl(.6, .6, .9, x0, 5.4, z0, W0, { seg: 8 }); b.geo(new THREE.SphereGeometry(.68, 8, 6), '#e5b93a', { x: x0, y: 6.5, z: z0 }); } b.cyl(.13, .1, 13, 6.4, 0, 5, '#e8801c', { seg: 6 }); b.tri([6.4, 12.8, 5], [8.6, 12.3, 5], [6.4, 11.6, 5], '#e8801c'); sign('gurudwara_', 0, 4.2, 2.15, 4); }); solid(s, 0, -2, 11, 8, 6); }
   }
-  S.lake = { x: L.lake[0], z: L.lake[1], r: 40, road: (n => ({ x: n.x, z: n.z, h: n.h, w: n.e.w }))(nearestRoad(L.lake[0], L.lake[1], 1)) };
-  S.bazaar = { x: L.bazaar[0], z: L.bazaar[1], r: 40, road: (n => ({ x: n.x, z: n.z, h: n.h, w: n.e.w }))(nearestRoad(L.bazaar[0], L.bazaar[1], 2)) };
+  S.lake = { x: L.lake[0], z: L.lake[1], r: 40, road: (n => ({ x: n.x, z: n.z, h: n.h, w: n.e.w }))(nearestRoad(L.lake[0], L.lake[1], 1, 400, 0)) };
+  S.bazaar = { x: L.bazaar[0], z: L.bazaar[1], r: 40, road: (n => ({ x: n.x, z: n.z, h: n.h, w: n.e.w }))(nearestRoad(L.bazaar[0], L.bazaar[1], 2, 400, 0)) };
+  overbridge(S, place); raniganj(S, place);
+}
+/** walls, piers and stalls of the bridge as solids, then its model in pieces */
+function overbridge(S, place) {
+  const e = BR.e, len = e.len, at = s => { const a = along(e, clamp(s - 2, 0, len)), b = along(e, clamp(s + 2, 0, len)), q = along(e, clamp(s, 0, len)); return { x: q.x, z: q.z, h: Math.atan2(b.x - a.x, b.z - a.z), y: lift(e, s) }; };
+  const free = (x, z, r) => { const n = nearestRoad(x, z, 0, 30, 0); return (!n || n.d > n.e.w / 2 + r) && !W.rails.some(L => L.some((p, i) => i && segDist(L[i - 1], p, x, z) < 2.6 + r)); }, off = (s, l) => { const q = at(s); return [q.x + Math.cos(q.h) * l, q.z - Math.sin(q.h) * l, q]; };
+  for (let s = 0; s < len; s += 4) { const y = Math.max(lift(e, s), lift(e, s + 4)); if (y < .3) continue; for (const d of [-1, 1]) { const [ax, az] = off(s, d * BR.half), [bx, bz] = off(Math.min(len, s + 4), d * BR.half), h = Math.atan2(bx - ax, bz - az), L = Math.hypot(bx - ax, bz - az); addSolid((ax + bx) / 2 + Math.cos(h) * d * .15, (az + bz) / 2 - Math.sin(h) * d * .15, .3, L + .04, h, y + .95, airy(s + 2) ? y - 1.3 : -9); } }
+  const edge = [0, len].map((_, i) => { let s = i ? len : 0; while (!airy(s)) s += i ? -.5 : .5; return s; }); for (const s of edge) { const [x, z, q] = off(s, 0); addSolid(x, z, 10.7, .6, q.h, q.y - 1.5); }
+  const piers = [], stalls = []; for (let s = edge[0] + 14; s < edge[1] - 10; s += 20) for (const k of [0, 2, -2, 4, -4, 6, -6, 8, -8]) if ([-2.7, 2.7].every(l => free(...off(s + k, l).slice(0, 2), .9))) { piers.push(s + k); for (const l of [-2.7, 2.7]) { const [x, z, q] = off(s + k, l); addSolid(x, z, 1.3, 1.3, q.h, q.y - 1.5); } break; }
+  for (let s = edge[0] + 5, k = 0; s < edge[1] - 4; s += 3.6, k++) for (const l of [-3, 3]) { const [x, z, q] = off(s, l); if (hash(k * 3.3 + l) > .62 || piers.some(p => Math.abs(p - s) < 2.6) || !free(x, z, 2)) continue; stalls.push({ s, l, k: k + (l > 0 ? 2 : 0) }); addSolid(x, z, 2, 2.7, q.h, 2.4); }
+  const n = Math.ceil(len / 110), W2 = { at, open: airy, piers, stalls, len }; for (let i = 0; i < n; i++) { const s0 = i * 110, s1 = Math.min(len, s0 + 110), c = at((s0 + s1) / 2); place({ x: c.x, z: c.z, h: 0 }, (b, sign) => bridgePiece(b, sign, W2, s0, s1, c)); }
+  const gl = newFlat(); for (let s = 28; s < len; s += 28) { if (lift(e, s) < .3) continue; const b = gl.pos.length / 3, l = (s / 28 % 2 ? 1 : -1) * 3; for (const [a, c, u, v] of [[-6.5, -5, 0, 0], [-6.5, 5, 1, 0], [6.5, 5, 1, 1], [6.5, -5, 0, 1]]) { const [x, z] = off(s + a, clamp(l + c, -5, 5)); gl.pos.push(x, lift(e, s + a) + .22, z); gl.nor.push(0, 1, 0); gl.uv.push(u, v); gl.col.push(1, 1, 1); } gl.idx.push(b, b + 1, b + 2, b, b + 2, b + 3); } const g = new THREE.Mesh(flat(gl), M.glow); g.renderOrder = 3; W.scene.add(g);
+  BR.piers = piers; const m = at(len * .45); S.overbridge = { x: m.x, z: m.z, y: m.y, r: 30, h: m.h, road: { x: m.x, z: m.z, y: m.y, h: m.h, w: e.w } };
+}
+/** Raniganj gali: narrow shops wall to wall on both sides of the lane, in place of the generic houses */
+function raniganj(S, place) {
+  const e = W.gali, r = rng(77), shops = [], inside = (b, x, z, m = 0) => { const dx = x - b.x, dz = z - b.z, c = Math.cos(b.th), q = Math.sin(b.th); return Math.abs(dx * c - dz * q) < b.w / 2 + m && Math.abs(dx * q + dz * c) < b.d / 2 + m; };
+  const grid = (b, f) => { const c = Math.cos(b.th), q = Math.sin(b.th); for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) { const u = i / 6 * b.w, v = j / 6 * b.d; if (f(b.x + u * c + v * q, b.z - u * q + v * c)) return true; } return false; };
+  for (const sd of [-1, 1]) for (let s = 3.5; s < e.len - 5;) {
+    const w = 3.1 + r() * 1.5, d = 6 + r() * 2.5, a = along(e, s + w / 2), o = e.w / 2 + .5 + d / 2, x = a.x + Math.cos(a.h) * o * sd, z = a.z - Math.sin(a.h) * o * sd, fl = 2 + (r() < .45 ? 1 : 0), fh = 3.1 + r() * .3, b = { x, z, w: w - .06, d, th: a.h - sd * Math.PI / 2, fl, kind: 1, fh, use: [7, 17, 16, 10, 17, 15, 7, 16, 10][r() * 9 | 0], part: false, i: 900000 + shops.length * 7, h: fl * fh + .75 };
+    if (shops.some(q => grid(b, (X, Z) => inside(q.b, X, Z, -.12))) || grid(b, (X, Z) => { const n = nearestRoad(X, Z, 0, 40, 0); return n.d < n.e.w / 2 + .4 || W.keep.some(k => Math.hypot(k.x - X, k.z - Z) < k.r * .8); })) { s += .8; continue; }
+    const f = d / 2; shops.push({ b, x: x + Math.sin(b.th) * f, z: z + Math.cos(b.th) * f, th: b.th, w: b.w, use: b.use, k: shops.length }); s += w;
+  }
+  W.buildings = W.buildings.filter(b => Math.hypot(b.x - 60, b.z + 317) > 90 || !grid(b, (X, Z) => shops.some(q => inside(q.b, X, Z, .1)) || nearestRoad(X, Z, 0, 40, 0).d < 2.6) && !shops.some(q => grid(q.b, (X, Z) => inside(b, X, Z)))); for (const q of shops) { W.buildings.push(q.b); W.keep.push({ x: q.b.x, z: q.b.z, r: q.b.d / 2 + 1 }); }
+  const m = along(e, e.len / 2); place({ x: m.x, z: m.z, h: 0 }, (b, sign) => galiDress(b, sign, shops, s => along(e, clamp(s, 0, e.len)), e.len, m)); for (const s of [7, e.len - 7]) { const q = along(e, s); for (const l of [-2.55, 2.55]) addSolid(q.x + Math.cos(q.h) * l, q.z - Math.sin(q.h) * l, .5, .5, q.h, 4.4); }
+  S.raniganj = { x: m.x, z: m.z, r: 30, h: m.h, road: { x: m.x, z: m.z, h: m.h, w: e.w } }; W.galiShops = shops.length;
 }

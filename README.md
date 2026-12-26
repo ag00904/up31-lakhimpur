@@ -23,7 +23,12 @@ The models in `js/places.js` are original geometry. Photographs were only looked
 | Civil court | Arcades, porch, name board, palms, white newer block ([official gallery](https://kheri.dcourts.gov.in/gallery/district-court-lakhimpur-kheri/)) | Sides and back |
 | Memorial Hall (1924) | Pediment, trefoil, arcades, curved gable, gate posts | Its position in the city, sides and back |
 | Sadar Kotwali | Yellow walls, crimson arches and coping, blue board | Street front and overall plan |
-| District hospital | Pink porch and name board | Everything beyond the porch |
+| District hospital | Pink porch and name board, salmon dialysis unit | Ward block, emergency wing, yard |
+| Reserve Police Lines | Chequered stone gate, slanted red board, steel gates, red and white steps and steel frame at the parade ground | Layout inside, barracks |
+| Tulsi Memorial Hospital | Cream front, three bands of blue glass, stair tower with a rounded head, roof board, blue boards on the wall | Sides, back and yard. The open data lists the hospital at two spots; the one by LRP Road, Basant Vihar is used |
+| Ragghu Mandir | Nothing: no photograph was found | The whole building. The spot is approximate, from an address in Ram Nagar Colony "near Ragghu mandir" |
+| Railway overbridge | Nothing specific to this bridge | Course, length and the raised stretch are from the open map. Height, piers, kiosks and paint are typical of UP town flyovers |
+| Raniganj gali | Nothing specific to this lane | The lane's course and its jewellers and hardware trade are from the open data. Shop fronts and names are invented |
 | Christ Church | Two pointed arches, arcaded parapet, cross. The news photo does not say which Lakhimpur church it shows | Everything else |
 
-Police line, GIC maidan, petrol pump, sugar mill, smaller temples and mosques are generic.
+GIC maidan, petrol pump, sugar mill, smaller temples and mosques are generic.

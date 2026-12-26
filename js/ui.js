@@ -6,7 +6,7 @@ import { clamp, dist } from './util.js';
 const $ = id => document.getElementById(id), set = (id, t) => { const e = $(id); if (e.textContent !== t) e.textContent = t; }, show = (id, on) => { $(id).hidden = !on; };
 export const touch = matchMedia('(pointer: coarse)').matches;
 let path = null, pathT = 0, toastT = 0, titleT = 0;
-export const LABELS = { station: 'Railway station', mandir: 'Sankata Devi Mandir', hospital: 'District hospital', police: 'Police line', court: 'District court', church: 'Christ Church', kotwali: 'Kotwali Sadar', hall: 'Memorial Hall', gic: 'GIC maidan', bazaar: 'Khaprail bazaar', garage: 'Pappan Motors', chai: 'Chachi ki chai', pump: 'Petrol pump', mill: 'Sugar mill', lake: 'Lake' };
+export const LABELS = { station: 'Railway station', mandir: 'Sankata Devi Mandir', hospital: 'District hospital', police: 'Police line', court: 'District court', church: 'Christ Church', kotwali: 'Kotwali Sadar', hall: 'Memorial Hall', overbridge: 'Railway overbridge', raniganj: 'Raniganj gali', ragghu: 'Ragghu Mandir', tulsi: 'Tulsi Hospital', gic: 'GIC maidan', bazaar: 'Khaprail bazaar', garage: 'Pappan Motors', chai: 'Chachi ki chai', pump: 'Petrol pump', mill: 'Sugar mill', lake: 'Lake' };
 export function area() { let b = null, bd = 1e9; for (const k in LABELS) { const d = dist(W.sites[k], G.player); if (d < bd) { bd = d; b = k; } } return bd < 420 ? (bd < 70 ? '' : 'Near ') + LABELS[b] : Math.abs(G.player.x) + Math.abs(G.player.z) > 1900 ? 'Outskirts, Kheri' : 'Lakhimpur city'; }
 export function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); toastT = 3.6; }
 export function bigTitle(t, sub = '', cls = '') { $('big').className = 'on ' + cls; set('bigT', t); set('bigS', sub); titleT = 3.2; }
@@ -37,9 +37,9 @@ function drawMini() {
   mx.save(); mx.translate(S / 2, S * .6); mx.rotate(c - P.h); mx.fillStyle = '#fff'; mx.strokeStyle = '#1a1410'; mx.lineWidth = 3; mx.beginPath(); mx.moveTo(0, -12); mx.lineTo(9, 10); mx.lineTo(0, 5); mx.lineTo(-9, 10); mx.closePath(); mx.stroke(); mx.fill(); mx.restore();
 }
 /* ---------- destination picked on the map ---------- */
-let view = null; const onRoad = (x, z, name) => { const n = nearestRoad(x, z, 0, 700); return n && { x: n.x, z: n.z, h: n.h, w: n.e.w, name }; };
+let view = null; const onRoad = (x, z, name, y) => { const n = nearestRoad(x, z, 0, 700, y); return n && { y: n.y, x: n.x, z: n.z, h: n.h, w: n.e.w, name }; };
 export function setWay(w) { G.way = w; pathT = 0; path = w ? route(G.player, w) : null; showWay(); drawBigMap(); }
-export const place = k => { const s = W.sites[k], r = s.road || s; return onRoad(r.x, r.z, LABELS[k]); };
+export const place = k => { const s = W.sites[k], r = s.road || s; return onRoad(r.x, r.z, LABELS[k], r.y || 0); };
 /** Snap a tap to a named landmark, else to the nearest street. Tapping the current pin removes it. */
 export function pickOnMap(cx, cy) { if (!view) return; const b = $('bigmap').getBoundingClientRect(), d = view.d, px = (cx - b.left) * d, py = (cy - b.top) * d, gap = o => Math.hypot(view.X(o.x) - px, view.Z(o.z) - py) / d; if (G.way && gap(G.way) < 12) return setWay(null); let k = null, bd = 13; for (const n in LABELS) { const g = gap(W.sites[n]); if (g < bd) { bd = g; k = n; } } const w = k ? place(k) : onRoad(view.wx(px), view.wz(py), 'your pin'); if (w) setWay(w); }
 export const travelBlock = () => MS.J.cur ? 'Finish or leave the mission to jump there.' : MS.J.fare ? 'Drop your passenger first to jump there.' : G.stars ? 'Lose the police first to jump there.' : '';

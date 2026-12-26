@@ -96,7 +96,7 @@ export class Vehicles {
   }
   begin() { this.n = {}; this.wn = 0; }
   draw(v) {
-    const s = this.sets[v.type], T = TYPES[v.type], i = this.n[v.type] || 0; if (i >= this.cap) return; this.n[v.type] = i + 1; const o = this.o; o.position.set(v.x, .06 + (v.hop || 0), v.z); o.rotation.set(v.pitch || 0, v.h, v.roll || 0); o.updateMatrix(); s.setMatrixAt(i, o.matrix); s.setColorAt(i, v.color);
+    const s = this.sets[v.type], T = TYPES[v.type], i = this.n[v.type] || 0; if (i >= this.cap) return; this.n[v.type] = i + 1; const o = this.o; o.position.set(v.x, .06 + (v.y || 0), v.z); o.rotation.set((v.pitch || 0) + (v.tilt || 0), v.h, v.roll || 0); o.updateMatrix(); s.setMatrixAt(i, o.matrix); s.setColorAt(i, v.color);
     for (let k = 0; k < T.wheels.length; k++) { const [x, z, r, w = .17] = T.wheels[k]; for (const sd of x ? [-1, 1] : [1]) { if (this.wn >= 420) break; const q = this.w; q.position.set(x * sd, r, z); q.rotation.set((v.spin || 0) / r, z > 0 ? (v.steer || 0) : 0, 0); q.scale.set(w, r, r); q.updateMatrix(); this.wheels.setMatrixAt(this.wn++, this.m.multiplyMatrices(o.matrix, q.matrix)); } }
   }
   end() { for (const k in this.sets) { const s = this.sets[k]; s.count = this.n[k] || 0; s.visible = s.count > 0; if (s.visible) { s.instanceMatrix.needsUpdate = true; s.instanceColor.needsUpdate = true; } } this.wheels.count = this.wn; this.wheels.instanceMatrix.needsUpdate = true; }
