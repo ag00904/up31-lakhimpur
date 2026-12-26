@@ -3,7 +3,7 @@
 An open-world browser game on the real street map of Lakhimpur Kheri, Uttar Pradesh. Plain HTML, CSS and JavaScript modules with three.js, no build step.
 
 - Run locally: `python3 -m http.server` in this folder, then open http://localhost:8000
-- `js/world.js` city and streets, `js/actors.js` people and vehicles, `js/sim.js` driving, traffic, police, `js/missions.js` missions and fares, `js/ui.js` HUD and map, `js/audio.js` synthesised sound
+- `js/world.js` city and streets, `js/people.js` skinned people and their movement, `js/actors.js` vehicles, `js/sim.js` driving, traffic, police, `js/missions.js` missions and fares, `js/ui.js` HUD and map, `js/audio.js` synthesised sound
 - `js/places.js` hand-built landmark models
 - `tools/build_map.py` rebuilds `data/` from Overture Maps extracts and the Open Buildings height raster
 
@@ -11,6 +11,7 @@ Map data © OpenStreetMap contributors and Overture Maps Foundation, available u
 
 Building heights are estimates sampled from Google Open Buildings 2.5D Temporal (2023), CC BY 4.0, https://sites.research.google/gr/open-buildings/temporal/, which uses modified Copernicus Sentinel data (Sirko et al., arXiv:2310.11622). Facades, shop names, characters and events are invented.
 
+People are based on avatars and motion capture from the Microsoft Rocketbox Avatar Library, https://github.com/microsoft/Microsoft-Rocketbox, MIT licence (`people/LICENSE-Rocketbox.md`). They were shrunk for the web, recoloured, and given sarees, turbans and gamchas made for this game. They are not real people of Lakhimpur.
 
 ## Landmarks: what is real and what is a guess
 
