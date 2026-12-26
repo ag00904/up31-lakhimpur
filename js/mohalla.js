@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { hash, TAU } from './util.js';
 import { rod } from './chowks.js';
 import { leafyTree } from './trees.js';
+import { rubbish } from './basti.js';
 
 /* ---------- Kalam Dawat Chauraha: an inkpot with a tall quill on a tiled plinth. Known from reports only, the shape is a guess ---------- */
 export function kalamdawat(b, sign) {
@@ -37,16 +38,14 @@ export function tyreshop(b, sign) {
 }
 tyreshop.solids = [[0, -2.4, 7, 3.4, 3.2], [-1.4, 1, 3.8, .9, 1], [2.2, 1.1, 2.4, .8, .9]]; tyreshop.clear = [[0, -1.2, 8, 6]];
 
-const RAG = ['#e8e6e0', '#d9d4c4', '#2b2b30', '#cfe0ea', '#c8372f', '#e8b530', '#3f78b0', '#d95a8a', '#8fae5a', '#f2f2f0', '#7a5a3a', '#e07a2a'];
-const buffalo = (b, x, z, h, s = 1) => { const c = Math.cos(h), q = Math.sin(h), B = (w, H, d, u, y, v, o) => b.box(w * s, H * s, d * s, x + (u * c + v * q) * s, y * s, z + (-u * q + v * c) * s, '#24211f', { ry: h, bottom: true, ...o }); B(.62, .72, 1.6, 0, .72, 0, { tx: .8, tz: .95 }); B(.34, .5, .5, 0, 1, .9, {}); B(.28, .3, .55, 0, .86, 1.25, { tx: .8 }); for (const u of [-.2, .2]) for (const v of [-.6, .6]) B(.14, .74, .16, u, 0, v, {}); for (const u of [-1, 1]) B(.42, .07, .1, u * .3, 1.38, 1.02, { rz: u * .5 }); B(.05, .6, .05, 0, .7, -.84, {}); };
 /* ---------- a plot where the mohalla throws its rubbish, with a handcart and buffaloes, after two photos of Hidayat Nagar ---------- */
 export function kooda(b) {
-  b.box(15, .06, 11, 0, 0, 0, '#7d6f5c'); b.box(15.4, 1.9, .24, 0, 0, -5.7, '#96523d'); for (let y = .3; y < 1.9; y += .3) b.box(15.4, .02, .02, 0, y, -5.57, '#c0a893'); for (const x of [-7.6, -2.6, 2.6, 7.6]) b.box(.35, 2.1, .35, x, 0, -5.7, '#a8a093');
-  for (let i = 0; i < 430; i++) { const a = hash(i * 1.31) * TAU, r = Math.sqrt(hash(i * 2.17)), x = Math.cos(a) * r * 6.6, z = Math.sin(a) * r * 4.6 - .3, y = .07 + (1 - r * r) * .55 * (.4 + hash(i * .7)), s = .12 + hash(i * 3.7) * .26, t = hash(i * 5.1) * TAU, c = Math.cos(t) * s, q = Math.sin(t) * s, u = hash(i * 7.3) * .22; b.quad([x - c, y, z - q], [x + q * .8, y + u, z - c * .8], [x + c, y + u * .4, z + q], [x - q * .8, y + u * .7, z + c * .8], RAG[hash(i * 9.9) * 12 | 0]); }
-  b.box(1.5, 1, 2.2, 5.4, .55, 2.2, '#8d9498', { ry: .5, bottom: true }); b.box(1.6, .08, 2.3, 5.4, 1.55, 2.2, '#6f767a', { ry: .5 }); for (const [x, z] of [[4.7, 1.6], [6, 1], [5, 3.3], [6.2, 2.8]]) b.cyl(.28, .28, .1, x, .02, z, '#1d1d1f', { seg: 8 });
-  buffalo(b, -3.4, .8, .7); buffalo(b, -5, 2.4, 2.6, .95); buffalo(b, 1.6, -2.6, -1.1, .62);
+  b.of('soil', () => b.box(15, .06, 11, 0, 0, 0, '#7d6a50')); b.of('brick', () => b.box(15.4, 1.9, .24, 0, 0, -5.7, '#96523d')); for (const x of [-7.6, -2.6, 2.6, 7.6]) b.box(.35, 2.1, .35, x, 0, -5.7, '#a8a093');
+  rubbish(b, -.6, -1.4, 5.8, 3.4, 460, .75, 5, .07); rubbish(b, -5.4, 3.4, 1.8, 1.1, 60, .25, 11, .07);
+  // the iron skip of the nagar palika, rusty and overfull
+  b.at2(5.2, .06, 1.8, .4, () => { const G = '#4d6b52', R = '#7a4a30'; b.of('metal', () => { b.box(2, 1.15, .06, 0, .12, 1.0, G); b.box(2, 1.15, .06, 0, .12, -1.0, G); for (const s of [-1, 1]) { b.box(.06, 1.15, 2, s * 1, .12, 0, G); for (const z of [-.6, 0, .6]) b.box(.07, 1.1, .07, s * 1.05, .14, z, R); b.box(.12, .1, 2.2, s * 1.02, 1.25, 0, R); b.box(2.1, .1, .12, 0, 1.25, s * 1.02, R); b.box(.22, .14, .3, s * .8, 0, .7, '#2b2b2d'); b.box(.22, .14, .3, s * .8, 0, -.7, '#2b2b2d'); } b.box(2, .06, 2, 0, .12, 0, R, { bottom: true }); }); rubbish(b, 0, 0, .95, .95, 90, .5, 17, 1.05); });
 }
-kooda.solids = [[0, -5.7, 15.4, .3, 2], [5.4, 2.2, 1.6, 2.2, 1.6], [-3.4, .8, 1.2, 1.6, 1.4], [-5, 2.4, 1.3, 1.6, 1.4]]; kooda.clear = [[0, -.2, 15, 11]];
+kooda.solids = [[0, -5.7, 15.4, .3, 2], [5.2, 1.8, 2.2, 2.2, 1.6]]; kooda.clear = [[0, -.2, 15, 11]];
 
 /* ---------- the Chakbandi office on Rajapur road: a long low block of old yellow and red brick, ivy on the roof edge, after a photo of 2026 ---------- */
 export function chakbandi(b, sign) {
