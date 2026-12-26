@@ -31,7 +31,7 @@ function stag(b, x, z) {
   for (let i = 0; i < 26; i++) { const a = hash(i * 3.1) * 1.05 - .5, t = hash(i * 7.7) * 1.1 + .1, s = i % 2 ? 1 : -1, k = Math.sqrt(1 - Math.min(.9, (a / .62) ** 2)); ball(b, '#f6ead2', x + a, y + 1.02 + Math.sin(t) * .27 * k, z + s * Math.cos(t) * .222 * k, .028, .028, .014); }
 }
 /** white zebu cow with a drinking calf, facing -x */
-function cow(b, x, z, k = 1, y = .12) {
+export function cow(b, x, z, k = 1, y = .12) {
   const C = '#f0eee8', D = '#c9b9a0', q = (dx, dy, dz) => [x + dx * k, y + dy * k, z + dz * k], B = (c, dx, dy, dz, a, e, f) => { const p = q(dx, dy, dz); ball(b, c, ...p, a * k, e * k, f * k); };
   B(C, 0, 1.02, 0, .82, .36, .3); B(C, -.52, 1.14, 0, .36, .34, .26); B(C, -.5, 1.42, 0, .2, .17, .14); B(D, -.72, .92, 0, .16, .32, .06); B(C, -.98, 1.34, 0, .27, .2, .14); B(C, -1.24, 1.42, 0, .23, .14, .12); B('#3a302c', -1.44, 1.36, 0, .07, .08, .09); B('#e3b7a6', .28, .68, 0, .16, .1, .13);
   for (const s of [-1, 1]) { const e = q(-1.14, 1.5, s * .1), t = q(-1.08, 1.42, s * .36), u = q(-1.02, 1.54, s * .12); b.tri(e, t, u, D); b.geo(new THREE.ConeGeometry(.028 * k, .3 * k, 5), '#3d342c', { x: q(-1.2, 1.66, s * .13)[0], y: q(0, 1.66, 0)[1], z: q(0, 0, s * .14)[2], rx: s * .5 }); for (const u2 of [-.56, .56]) limb(b, C, x + u2 * k, y, z + s * .17 * k, .92 * k, .065 * k); }

@@ -19,7 +19,7 @@ What stands where in the game compared with the real city. For every place: firs
 | Sankata Devi | Matched | Temple with its forecourt, gate and lane | Subhash Park, the crossing itself |
 | Kachahri Road, Company Bagh | Matched | Memorial Hall on its real plot, open ground beside it, Gandhi Park | GGIC, eye hospital crossing, Jawahar Market |
 | Civil Lines, court, Police Line | Started | Court, Police Line, Christ Church | Collectorate, zila panchayat |
-| Bus station road, Nai Basti | Started | Old roadways building, the Ashok pillar (from the municipal drawing of July 2026; its exact spot is a guess) | Nagar Palika, taxi stand |
+| Bus station road, Nai Basti | Started | The wide open drain, old roadways building, the Ashok pillar (from the municipal drawing of July 2026; its exact spot is a guess) | Nagar Palika, taxi stand |
 | GIC, Guru Govind Singh Chowk | Matched | The chowk, City Center building, GIC wall, open gym and ball court (photos of 2024 to 2026) | GIC building, Lohia Bhawan, women's hospital |
 | Vikas Bhawan, Saujanya Chowk, Maharaj Nagar | Matched | Saujanya Chowk, the divided road with its lamps and trees | Vikas Bhawan (no photo of its front found), malls |
 | Kheri Road, Awas Vikas | Started | Don Bosco School | Colony parks |
@@ -28,17 +28,21 @@ What stands where in the game compared with the real city. For every place: firs
 | Gola Road, Rajgarh, Basant Vihar | Started | Tulsi Hospital, Ragghu Mandir with both temples and the pond (photos) | Road being widened, Lucknow Public School |
 | Chhauch | Started | The flyover and service roads, copied from the one at Rajapur | Houses and shops along the service road |
 | Shahpura Kothi, Naurangabad road | Started | Kalam Dawat Chauraha with its pen and inkpot (shape is a guess, known from reports only), tyre shops on the roadside (photos of 2026), named shops and hospitals | Shops one by one. Which of two crossings is Naurangabad Chauraha is a guess, taken from the 700 m that a report gives |
-| Hidayat Nagar | Started | Lanes of interlocking bricks with open drains, three rubbish plots with buffaloes (photos of 2026) | The crossing itself, Masjid Huda. The exact plots are a guess |
-| Mela Maidan, Hathipur, Garhi Road | Started | Dussehra ground with the Ravana, Bhuiforwanath Mandir with its street gate (photo) | Brij Bhawan crossing, the overhead Chitragupt gate |
+| Hidayat Nagar | Started | Lanes of interlocking bricks with open drains, three rubbish plots with buffaloes (photos of 2026), a lane under water | The crossing itself, Masjid Huda. The exact plots are a guess |
+| Mela Maidan, Hathipur, Garhi Road | Started | Garhi Road with its new surface, stalls, school and SSB gate; the dug-up Baksa Market road; Dussehra ground with the Ravana, Bhuiforwanath Mandir with its street gate (photo) | Brij Bhawan crossing, the overhead Chitragupt gate |
 | Seth Ghat, Ul river | Started | Steps with steel rails, yellow temple buildings, wide water, light strings, boats (photos of November 2026) | Its exact spot is a guess: the lane that ends at the river |
 | Mukti Dham, Nighasan Road bridge | Started | White and brick red gate with the black board, small arch (photo of February 2026) | Its exact spot is a guess: beside the Ul bridge |
 | Imli Chauraha | Good | The great tree on its round platform, from an aerial picture | Houses round the crossing |
 | Mishrana | Basic | | Google shows only news pictures of other places so far |
-| Bahadur Nagar, Idgah | Basic | | No photos found yet |
+| Naurangabad, Idgah | Started | The Idgah ground | Its real look and plot |
+| Purani Galla Mandi | Started | Three wholesale shops with sacks | Everything, no photo found |
+| Bahadur Nagar | Basic | | No photos found yet |
 
 Rajapur Mandi is a whole compound since 26 December 2026 (js/mandi.js). Real: the places and sizes of the eight sheds and about forty low buildings (open footprints). From news photos of 2020 to 2026: green steel posts, grey ribbed roofs, number on the gable, walls of jute sacks, blue sheets, hand pumps on round platforms, standing water, yellow walls with a dark red band, blue painted gate. Guesses: which building is the office, canteen and rest house, the weighbridge, water tank, trees, the line of the wall, all traders' names.
 
 Nine more places have life inside since 27 December 2026 (js/jagah.js, js/rooms.js): station booking hall and platform 1, bus stand, petrol pump, GIC ground, sugar mill, garage, court yard and court room, gurudwara, Memorial Hall. Real from photos: station floor, tactile tiles and police board; bus stand yard, wall base, enquiry window, bus colours. Guesses: where the counters and doors stand, all interiors of gurudwara, court and hall, everything at pump, mill and garage. Still wanted: photos of the court rooms, the gurudwara darbar and the hall from inside.
+
+Mohallas since 26 December 2026 (js/basti.js), after news photographs of 2025 and 2026. From photos or reports: Garhi Road newly laid black and concrete at its outer end, with stalls under yellow and blue sheets, Kendriya Vidyalaya and the SSB campus on it; the dug-up sand road from Arya Kanya Chauraha to Baksa Market with pipe, earth and barricades; the open drain of Nai Basti between concrete walls with a slab and no railing; a lane under water in Hidayat Nagar; the rubbish plot of Shiv Colony with a black and white cow and a cane trolley; the poster wall over the drain on DC Road; the striped awning at the Eid prayer. Guesses: every exact plot, both buildings of the school and the SSB gate, which mohalla on the map Shiv Colony is, the whole look of Purani Galla Mandi (only addresses found) and of the Idgah in Naurangabad (only its name found, its wall drawn as such walls usually are).
 
 All residential lanes were packed closer on 26 December 2026: about 14,000 more houses, plot walls with gates, and drains. These, and the sunshades, pipes, air conditioners and washing on every house near you, are invented. The lanes themselves are real.
 

@@ -42,15 +42,15 @@ export const TRUCKS = [['truck', 5, -10.8, -22], ['truck', 6, -10.8, 14], ['truc
 
 /* ---------- small things ---------- */
 /** a heap: a bumpy mound whose facets take slightly different colours */
-function heap(b, x, y, z, r, h, cols, seed, n = 18) { const g = new THREE.SphereGeometry(1, n, 7, 0, TAU, 0, Math.PI / 2).toNonIndexed(), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const k = 1 + (hash(Math.round(p.getX(i) * 40) + Math.round(p.getZ(i) * 40) * 3 + seed) - .5) * .22; p.setXYZ(i, p.getX(i) * k, p.getY(i) * k, p.getZ(i) * k); } let q = seed * 7; b.of('produce', () => b.geo(g, () => mix(cols, (q++) >> 1), { x, y, z, sx: r, sy: h, sz: r })); }
+export function heap(b, x, y, z, r, h, cols, seed, n = 18) { const g = new THREE.SphereGeometry(1, n, 7, 0, TAU, 0, Math.PI / 2).toNonIndexed(), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const k = 1 + (hash(Math.round(p.getX(i) * 40) + Math.round(p.getZ(i) * 40) * 3 + seed) - .5) * .22; p.setXYZ(i, p.getX(i) * k, p.getY(i) * k, p.getZ(i) * k); } let q = seed * 7; b.of('produce', () => b.geo(g, () => mix(cols, (q++) >> 1), { x, y, z, sx: r, sy: h, sz: r })); }
 /** a cone of loose grain that slides at its own angle */
 const grainHeap = (b, x, y, z, r, h, seed) => b.of('soil', () => { const g = new THREE.ConeGeometry(1, 1, 34, 4, true).toNonIndexed(), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const e = p.getY(i) + .5, k = 1 + (hash(Math.round(p.getX(i) * 30) + Math.round(p.getZ(i) * 30) * 3 + seed) - .5) * .16; p.setXYZ(i, p.getX(i) * k, Math.pow(e, 1.18) * .97, p.getZ(i) * k); } b.geo(g, WHT[seed % 3], { x, y, z, sx: r, sy: h, sz: r }); });
 function crate(b, x, y, z, ry, c, fill, seed) { const keep = b.base.clone(); b.base = keep.clone().multiply(new THREE.Matrix4().makeRotationY(ry).setPosition(x, y, z)); b.box(.62, .3, .42, 0, 0, 0, c, { tx: 1.06, tz: 1.06 }); if (fill) for (let i = 0; i < 6; i++) b.geo(new THREE.IcosahedronGeometry(.11, 0), mix(fill, seed + i), { x: -.2 + (i % 3) * .2, y: .32, z: (i / 3 | 0) * .2 - .1 }); b.base = keep; }
 const SACK = new THREE.BoxGeometry(1, 1, 1, 4, 2, 3).toNonIndexed(); { const p = SACK.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) * 2, y = p.getY(i) * 2, z = p.getZ(i) * 2; p.setXYZ(i, x * .5 * (1 - .12 * z * z), y * .5 * (1 - .55 * Math.max(x * x, 0) * .6 - .5 * z * z * .5), z * .5 * (1 - .1 * x * x)); } }
 const JUTE = ['#bfa988', '#b59d7b', '#c9b697', '#ab9372'];
-const sack = (b, x, y, z, ry, c, rz = 0) => b.of('cloth', () => b.geo(SACK, c, { x, y: y + .15, z, ry, rz, sx: .86, sy: .36, sz: .52 }));
+export const sack = (b, x, y, z, ry, c, rz = 0) => b.of('cloth', () => b.geo(SACK, c, { x, y: y + .15, z, ry, rz, sx: .86, sy: .36, sz: .52 }));
 /** a wall of stacked sacks: the inside is one block, the edge rows are real sacks so that the outline is right */
-function stack(b, x, y, z, w, d, n, seed) {
+export function stack(b, x, y, z, w, d, n, seed) {
   const H = .27; for (let l = 0; l < n; l++) { const in_ = Math.floor(l / 4) * .34, a = w - in_ * 2, e = d - in_ * 2; if (a < 1 || e < 1) return; b.of('sacks', () => b.box(a - .1, H, e - .1, x, y + l * H, z, JUTE[(l + seed) % 4], { tx: .995, tz: .995 }));
     if (l === n - 1 || Math.floor((l + 1) / 4) !== Math.floor(l / 4)) for (let i = 0; i < a / .9; i++) for (const s of [-1, 1]) if (hash(i * 3 + l * 7 + s + seed) < .8) sack(b, x + (i + .5) * .9 - a / 2 + hash(i + l) * .1, y + (l + 1) * H - .04, z + s * (e / 2 - .34), (hash(i + l * 3) - .5) * .5, mix(JUTE, i + l + seed)); }
 }
