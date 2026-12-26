@@ -1,4 +1,4 @@
-// The railway overbridge and Raniganj gali. Their course, length and position come from the open map; how they look is drawn from what is usual in UP towns.
+// The railway overbridge. Its course, length and position come from the open map; how it looks is drawn from what is usual in UP towns.
 import * as THREE from 'three';
 import { hash } from './util.js';
 import { leafyTree } from './trees.js';
@@ -67,24 +67,4 @@ export function flyoverPiece(b, sign, { at, open, piers, len, gap, half: H }, s0
   for (let s = Math.ceil(s0 / 30) * 30; s < s1; s += 30) { const q = at(s); if (q.y < .3) continue; for (const d of [-1, 1]) put(q, d * (H + .02), () => { const y = q.y; b.cyl(.09, .06, 7.4, 0, y + .5, 0, '#8f999e', { seg: 6 }); b.box(1.9, .07, .07, -d * .9, y + 7.8, 0, '#8f999e'); b.box(.75, .09, .26, -d * 1.9, y + 7.72, 0, '#fff0c0', { glow: 1, bottom: true }); }); }
   // striped noses where the ramps begin
   for (const [s, f] of [[30, Math.PI], [len - 30, 0]]) if (s >= s0 && s < s1) for (const d of [-1, 1]) put(at(s), d * (H + .4), () => { for (let i = 0; i < 4; i++) b.box(.9, .3, .1, 0, .5 + i * .3, Math.cos(f) * .4, i % 2 ? '#f0c22a' : '#1d1e20'); b.cyl(.05, .05, 1.8, 0, 0, 0, '#777', { seg: 5 }); });
-}
-
-const CLOTH = ['#c2185b', '#e0a100', '#0e7c6b', '#7b2d8b', '#e4572e', '#1f5fa8', '#d9d2c0', '#b3201b', '#3f8f3f', '#e88aa0'];
-/** Goods, awnings, sheets, wires and lights of the market lane. shops: {x,z,th,w,use,k} at the shop front; line(s) gives a point on the lane. */
-export function galiDress(b, sign, shops, line, len, o) {
-  for (const { x, z, th, w, use, k } of shops) {
-    b.at(x - o.x, 0, z - o.z, th); const r = i => hash(k * 7.7 + i * 3.1), c = i => CLOTH[(r(i) * 10) | 0];
-    b.box(w * .96, .16, .5, 0, 0, .22, '#a59c8c'); b.box(w * .7, .08, .1, 0, 2.5, .1, '#fff4d8', { glow: 1, bottom: true });
-    if (use === 7 || use === 17) { for (let i = 0; i < 6; i++) { const X = (i - 2.5) * w * .15; b.box(w * .11, 1.25 + r(i) * .5, .05, X, 2.45 - 1.25 - r(i) * .5, .3 + (i % 2) * .16, c(i)); b.box(w * .115, .1, .06, X, 1.35, .33 + (i % 2) * .16, c(i + 3)); } b.box(w * .8, .5, .42, 0, .16, .32, '#6b4a30'); for (let i = 0; i < 7; i++) b.box(w * .1, .16, .34, (i - 3) * w * .11, .66, .32, c(i + 9)); }
-    else if (use === 16) { b.box(w * .86, .85, .36, 0, .16, .26, '#5b2a24'); b.box(w * .82, .3, .3, 0, 1.01, .28, '#ffd98a', { glow: .55 }); b.box(w * .9, .12, .3, 0, 2.36, .2, '#d9a227', { bottom: true }); for (const s of [-1, 1]) b.box(.16, 2.2, .2, s * w * .46, .16, .14, '#d9a227'); }
-    else if (use === 15) { for (let i = 0; i < 5; i++) b.cyl(.17, .13, .32 + r(i) * .3, (i - 2) * w * .17, .16, .36, ['#aeb4b6', '#7f868a', '#3f7ba6', '#c4472f'][i % 4], { seg: 8 }); for (let i = 0; i < 4; i++) b.geo(new THREE.TorusGeometry(.22, .05, 4, 9), i % 2 ? '#2c2a28' : '#3f8f3f', { x: (i - 1.5) * w * .2, y: 2, z: .3 }); for (let i = 0; i < 5; i++) b.box(.05, 2.3, .05, w * .4 + i * .05, .16, .3, '#8a8f92'); }
-    else { b.box(w * .84, .62, .55, 0, .16, .3, '#7d5a35'); for (let i = 0; i < 5; i++) b.cyl(.2, .24, .3, (i - 2) * w * .165, .78, .3, ['#d9a441', '#b3301f', '#c9b48a', '#7d8f3a', '#e9d9a0'][(i + k) % 5], { seg: 8 }); for (let i = 0; i < 7; i++) b.box(.16, .5 + r(i) * .3, .03, (i - 3) * w * .12, 1.75, .34, c(i)); }
-    if (r(20) < .75) { const L = 1.05 + r(21) * .35, T = ['#2f6fa8', '#d9a227', '#c4472f', '#4a7f58', '#b9b2a2'][r(22) * 5 | 0], a = w * .49; b.quad([-a, 2.32, L], [a, 2.38, L], [a, 2.98, .03], [-a, 2.98, .03], T); b.quad([-a, 2.14, L], [a, 2.2, L], [a, 2.38, L], [-a, 2.32, L], '#e9e1cf'); for (const s of [-1, 1]) b.cyl(.025, .025, 2.32, s * a, 0, L, '#6b5a44', { seg: 4 }); }
-  }
-  b.at(-o.x, 0, -o.z); const P = (q, l, y) => [q.x + Math.cos(q.h) * l, y, q.z - Math.sin(q.h) * l];
-  for (let s = 9, i = 0; s < len - 8; s += 7.5, i++) { // wires with festoon bulbs from house to house, cloth sheets for shade in between
-    const q = line(s), e = line(s + 3.2), y = 4.7 + (i % 3) * .4; let L = null; for (let j = 0; j <= 8; j++) { const t = j / 8, p = P({ ...q, x: q.x + (e.x - q.x) * t, z: q.z + (e.z - q.z) * t }, (t - .5) * 5.4 * (i % 2 ? 1 : -1), y - Math.sin(t * Math.PI) * .5); if (L) b.quad(L, p, [p[0], p[1] + .025, p[2]], [L[0], L[1] + .025, L[2]], '#1d1a18'); L = p; if (j && j < 8) b.box(.1, .12, .1, p[0], p[1] - .12, p[2], ['#ffd34d', '#ff7a4a', '#7ae08a', '#7ab8ff'][j % 4], { glow: 1.6 }); }
-    if (i % 3 === 1) { const a = line(s + 1.4), c = line(s + 4.6), T = ['#d8a03a', '#4f87a8', '#c9c2b0'][i / 3 % 3 | 0]; b.quad(P(a, -2.5, 4.3), P(a, 0, 3.98), P(c, 0, 3.98), P(c, -2.5, 4.3), T); b.quad(P(a, 0, 3.98), P(a, 2.5, 4.4), P(c, 2.5, 4.4), P(c, 0, 3.98), T); }
-  }
-  for (const [s, f] of [[7, Math.PI], [len - 7, 0]]) { const q = line(s), h = q.h + f; for (const l of [-2.55, 2.55]) { const p = P(q, l, 0); b.at(p[0] - o.x, 0, p[2] - o.z, h); b.box(.5, 4.3, .5, 0, 0, 0, '#d9683a'); b.box(.6, .3, .6, 0, 4.3, 0, '#f3e2b8'); b.box(.6, .5, .6, 0, 0, 0, '#7a3324'); } b.at(q.x - o.x, 0, q.z - o.z, h); b.box(5.6, 1.35, .3, 0, 4.3, 0, '#b3201b', { bottom: true }); b.box(5.8, .14, .42, 0, 5.65, 0, '#f3e2b8'); for (let i = 0; i < 13; i++) b.box(.22, .22, .1, -2.4 + i * .4, 4.12 - Math.sin(i / 12 * Math.PI) * .22, .16, i % 2 ? '#f39c12' : '#ffd23c'); for (const g of [0, Math.PI]) sign('raniganj', q.x - o.x + Math.sin(h + g) * .12, 4.33, q.z - o.z + Math.cos(h + g) * .12, 5.1, h + g); }
 }

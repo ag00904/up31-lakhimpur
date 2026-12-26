@@ -32,7 +32,7 @@ The models in `js/places.js` are original geometry. Photographs were only looked
 | Place | Modelled from photographs | Still a guess |
 |---|---|---|
 | Railway station | Portal with painted panel, crimson fins and porch, yellow and red name boards, cement screens, steel frames, water tower, flag, patterned walkway (Amar Ujala photograph of September 2025), striped platform roof, footbridge | Exact lengths, north and south ends |
-| Sankata Devi Mandir | Street gate with three niches, yellow hall on dark pillars, golden dome, peepal with shrines | How the parts sit relative to each other, back of the temple |
+| Sankata Devi Mandir | Visitor photograph of 2018: open red-paved forecourt, yellow front with baluster parapet and three panels, golden dome, white spire, red room at the left, stalls, shop lane at the right. News photographs of 2026: pink inside, brass bells, railings, covered lane, street gate with three niches | How the parts sit relative to each other, back of the temple |
 | Civil court | Arcades, porch, name board, palms, white newer block ([official gallery](https://kheri.dcourts.gov.in/gallery/district-court-lakhimpur-kheri/)) | Sides and back |
 | Sadar Kotwali | Yellow walls, crimson arches and coping, blue board | Street front and overall plan |
 | District hospital | Pink porch and name board, salmon dialysis unit | Ward block, emergency wing, yard |
@@ -64,9 +64,16 @@ The models in `js/places.js` are original geometry. Photographs were only looked
 | BPS Public School gate | Amar Ujala photograph of June 2026 | Which side of the road |
 | Arya Kanya Chauraha corner | Amar Ujala photograph of December 2026: hoardings, transformer, yellow fence, old tree | Which corner |
 | Railway overbridge | Nothing specific to this bridge | Course, length and the raised stretch are from the open map. Height, piers, kiosks and paint are typical of UP town flyovers |
-| Raniganj gali | Nothing specific to this lane | The lane's course and its jewellers and hardware trade are from the open data. Shop fronts and names are invented |
+| Raniganj gali | Two photographs of the Raniganj Phatak: peach double gate with scalloped arches and pierced parapet, round corner house with curved balconies, papad and cloth shops | Which end of the lane the gate stands at. Shop fronts and most names are invented; the trades are from open data |
 | Christ Church | Two pointed arches, arcaded parapet, cross. The news photo does not say which Lakhimpur church it shows | Everything else |
 
-Petrol pump, sugar mill, smaller temples and mosques are generic.
+| Balaji Mandir, Rajapur | Photographs of the front: white hall with three scalloped bays on a terracotta storey, waving cornice, two curved stairs, round bed of flower pots | Sides and back |
+| Jangali Nath Mandir | Four visitor photographs: open white hall with a red foot and flags, orange side shrine, chequered gate posts | How the parts sit relative to each other |
+| Mudia Mahant Mandir | One photograph of the street front: long cream arcade, painted gate, veranda, pierced parapet | Sides and back |
+| Durga Mandir, Sikatiha Road | One news photograph: pink shrine, salmon spire, brick-red gate posts, blue door | Inside of the court |
+| Hanumat Sarkar | Three news photographs: orange stepped gate, small yellow temple with gilded ribbed dome, banyan | Where it is: placed near Vikas Bhawan |
+| Bhuiforwanath street gate | One visitor photograph | Distance to the temple |
 
-Sankata Devi Mandir was repainted in the game from yellow to pink, with the bells, railings and covered lane of puja shops, after news photographs of March 2026. The street gate is from older photographs.
+All other temples and the mosques: name and place from open data, own shape for each, looks are guesses. Two temples have no name in the open data. Petrol pump and sugar mill are generic.
+
+Sankata Devi Mandir is pink inside, with the bells, railings and covered lane of puja shops, after news photographs of March 2026. The yellow front is from 2018 and may have been repainted since.

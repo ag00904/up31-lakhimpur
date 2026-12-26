@@ -14,6 +14,7 @@ const _c = new THREE.Color(), _m = new THREE.Matrix4(), _n = new THREE.Matrix3()
 
 /** Collects coloured primitives into one flat-shaded mesh. Extra attribute aFx = (paint mask, glow at night). */
 export class Batch {
+  THREE = THREE;
   constructor() { this.pos = []; this.nor = []; this.col = []; this.fx = []; this.base = new THREE.Matrix4(); }
   tri(a, b, c, col, paint = 0, glow = 0) {
     const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
@@ -47,6 +48,8 @@ export class Batch {
     this.base = keep;
   }
   cyl(r0, r1, h, x, y, z, col, o = {}) { this.geo(new THREE.CylinderGeometry(r1, r0, h, o.seg || 7), col, { x, y: y + h / 2, z, ...o }); }
+  /** draw something in a frame moved and turned against the present one */
+  at2(x, y, z, ry, f) { const keep = this.base; this.base = keep.clone().multiply(new THREE.Matrix4().makeRotationY(ry).setPosition(x, y, z)); f(); this.base = keep; }
   at(x, y, z, ry = 0, s = 1) { this.base = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), ry), new THREE.Vector3(s, s, s)); return this; }
   /** copy a prebuilt template (typed arrays from pack()) with position/turn/scale; fast path for trees, poles, tanks */
   stamp(t, x, y, z, ry, sx = 1, sy = sx, tint = 1) {

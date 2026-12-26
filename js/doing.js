@@ -4,6 +4,7 @@ import { W } from './world.js';
 import { G, makePed } from './sim.js';
 import { ROOMS, SHEDS, SH, mandiAt } from './campus.js';
 import { dist, pick, rand, clamp, angDiff, hash } from './util.js';
+import { LABELS } from './ui.js';
 const P = () => G.player, say = t => G.hooks.toast(t), S = () => W.sites, sfx = n => G.hooks.sfx(n);
 /** local metres of a site to map metres */
 export const L = (k, x, z) => { const s = S()[k], c = Math.cos(s.h), q = Math.sin(s.h); return { x: s.x + x * c + z * q, z: s.z - x * q + z * c, h: s.h }; };
@@ -64,6 +65,7 @@ export function init(scene) {
   const c = ROOMS.find(r => r[0] === 'class'); spot({ ...L('bosco', -8.2, -25 + SH), r: 1.9, label: 'Sit the class test', run: quiz }); spot({ ...L('bosco', -3.1, -19 + SH), r: 1.8, label: () => state.assembly > 0 ? 'Ring the bell to end assembly' : 'Ring the school bell', run: bell }); spot({ ...L('bosco', 3, -11), r: 3, label: 'Play basketball', run: hoops }); spot({ ...L('bosco', -17.2, -25.6 + SH), r: 2.2, label: 'Read a book', run() { sfx('door'); say(pick(['You read about the barasingha of Dudhwa.', 'You read a story by Premchand.', 'You read how sugar is made from ganna.'])); G.hp = Math.min(100, G.hp + 15); } }); spot({ ...L('bosco', -26.1, -27.6 + SH), r: 1.8, label: 'Greet the Principal', run() { say(pick(['"Good morning. Shirt tucked in, please."', '"Work hard, be kind. That is all a school asks."', '"Visitors are welcome. Please do not run in the corridor."'])); } }); spot({ ...L('bosco', 17.2, -26 + SH), r: 2, label: 'Use a computer', run() { say(pick(['You type your name in Paint. It looks great.', 'The internet is slow today.', 'You practise typing: 22 words a minute.'])); } });
   spot({ ...M(0, 0, 0), r: 5, y: .47, label: () => state.goods ? `Carrying 5 crates of ${state.goods.n}` : 'Buy vegetables to resell', run: auction }); spot({ ...pile(), r: 2.4, when: () => !load, label: 'Lift a sack, ₹20 each', run: lift }); spot({ ...pile(), r: 2.4, when: () => load === 1, label: 'Put the sack back', run() { load = null; P().carry = 0; } }); spot({ x: 0, z: 0, ...scale(), r: 2.4, when: () => load === 1, label: 'Put the sack on the scale', run: drop }); spot({ ...M(1, 0, -12), r: 3, y: .47, label: 'Eat fresh bananas, ₹15', run() { if (buy(15)) { G.hp = Math.min(100, G.hp + 40); say('Sweet and fresh. Health up.'); } } });
   spot({ ...L('mandir', 0, 14), r: 5, label: 'Ring the bell and pray', run() { sfx('ding'); setTimeout(() => sfx('ding'), 450); G.hp = 100; say('Jai Mata Di. You feel at peace.'); } });
+  for (const k of W.shrines || []) { const m = LABELS[k], [, z0, , d] = S()[k].front; spot({ ...L(k, 0, z0 + d / 2 - .6), r: 3.2, label: 'Ring the bell and pray', run() { sfx('ding'); setTimeout(() => sfx('ding'), 450); G.hp = 100; say(`${m || 'The temple'}. You feel at peace.`); } }); }
   const z = S().bazaar.road; spot({ x: z.x, z: z.z, r: 9, when: () => !!state.goods, label: () => `Sell your ${state.goods.n}`, run: sell });
   spot({ ...L('ragghu', 0, -7.2), r: 2.6, y: 2.4, label: 'Pray to Hanuman ji', run() { sfx('ding'); setTimeout(() => sfx('ding'), 500); G.hp = 100; say('Jai Bajrangbali. You feel at peace.'); } });
 }

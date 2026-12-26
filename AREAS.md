@@ -9,24 +9,24 @@ What stands where in the game compared with the real city. Updated with every ro
 | Area | State | Done | Still to do |
 |---|---|---|---|
 | Railway station, Station Road | Matched | Station front and forecourt (photo of September 2025), overbridge | Shops along Station Road one by one |
-| Raniganj gali, Khaprail Bazar | Started | The gali, named shops | Khaprail Bazar has no photo yet |
+| Raniganj gali, Khaprail Bazar | Started | The gali with its real gate and corner house (two photos), open shops, named shops | Khaprail Bazar has no photo yet |
 | Main Road, Sadar Chauraha | Started | Packed shop rows, named shops in their order | Individual buildings at the crossing |
 | Mela Road | Started | The V-Mart building, BPS School gate with its caged transformer and knot of wires (photos of June 2026) | The brick arcade houses, one by one |
 | Hospital Road, Arya Kanya Chauraha | Started | Street after photos of November and December 2026, district hospital, the hoardings and transformer corner at the crossing | The small green shrine, women's hospital |
-| Sankata Devi | Matched | Temple with its lane | Subhash Park, the crossing itself |
+| Sankata Devi | Matched | Temple with its forecourt, gate and lane | Subhash Park, the crossing itself |
 | Kachahri Road, Company Bagh | Matched | Memorial Hall on its real plot, open ground beside it, Gandhi Park | GGIC, eye hospital crossing, Jawahar Market |
 | Civil Lines, court, Police Line | Started | Court, Police Line, Christ Church | Collectorate, zila panchayat |
 | Bus station road, Nai Basti | Started | Old roadways building, the Ashok pillar (from the municipal drawing of July 2026; its exact spot is a guess) | Nagar Palika, taxi stand |
 | GIC, Guru Govind Singh Chowk | Matched | The chowk, City Center building, GIC wall, open gym and ball court (photos of 2024 to 2026) | GIC building, Lohia Bhawan, women's hospital |
 | Vikas Bhawan, Saujanya Chowk, Maharaj Nagar | Matched | Saujanya Chowk, the divided road with its lamps and trees | Vikas Bhawan (no photo of its front found), malls |
 | Kheri Road, Awas Vikas | Started | Don Bosco School | Colony parks |
-| Rajapur | Matched | The flyover with its service roads, the road to the canal bridge widened to 14 m with its divider (photos of March and June 2026), Mandi, the old brick Chakbandi office with ivy (photo of 2026, exact spot a guess) | Balaji Mandir, buildings along the service road |
+| Rajapur | Matched | The flyover with its service roads, the road to the canal bridge widened to 14 m with its divider (photos of March and June 2026), Mandi, the old brick Chakbandi office with ivy (photo of 2026, exact spot a guess), Balaji Mandir (photos) | Buildings along the service road |
 | LRP Chauraha, Sitapur Road | Started | The flyover and service roads, arrow signs, park with the deer and cow | Showrooms, guest house. The flyover copies the one at Rajapur |
 | Gola Road, Rajgarh, Basant Vihar | Started | Tulsi Hospital, Ragghu Mandir | Road being widened, Lucknow Public School |
 | Chhauch | Started | The flyover and service roads, copied from the one at Rajapur | Houses and shops along the service road |
-| Shahpura Kothi, Naurangabad road | Started | Kalam Dawat Chauraha with its pen and inkpot (shape is a guess, known from reports only), tyre shops on the roadside (photos of 2026), named shops and hospitals | Shops one by one, Janki Well Temple. Which of two crossings is Naurangabad Chauraha is a guess, taken from the 700 m that a report gives |
+| Shahpura Kothi, Naurangabad road | Started | Kalam Dawat Chauraha with its pen and inkpot (shape is a guess, known from reports only), tyre shops on the roadside (photos of 2026), named shops and hospitals | Shops one by one. Which of two crossings is Naurangabad Chauraha is a guess, taken from the 700 m that a report gives |
 | Hidayat Nagar | Started | Lanes of interlocking bricks with open drains, three rubbish plots with buffaloes (photos of 2026) | The crossing itself, Masjid Huda. The exact plots are a guess |
-| Mela Maidan, Hathipur, Garhi Road | Started | Dussehra ground with the Ravana, Bhuiforwanath Mandir | Brij Bhawan crossing, the overhead Chitragupt gate |
+| Mela Maidan, Hathipur, Garhi Road | Started | Dussehra ground with the Ravana, Bhuiforwanath Mandir with its street gate (photo) | Brij Bhawan crossing, the overhead Chitragupt gate |
 | Seth Ghat, Ul river | Started | Steps with steel rails, yellow temple buildings, wide water, light strings, boats (photos of November 2026) | Its exact spot is a guess: the lane that ends at the river |
 | Mukti Dham, Nighasan Road bridge | Started | White and brick red gate with the black board, small arch (photo of February 2026) | Its exact spot is a guess: beside the Ul bridge |
 | Imli Chauraha, Mishrana | Basic | | No photos found yet |
