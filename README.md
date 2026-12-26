@@ -78,6 +78,8 @@ The models in `js/places.js` are original geometry. Photographs were only looked
 | Stalls of Khaprail Bazar | Street photographs: umbrellas, baskets, blue sheets, red hangings | Which stall stands where |
 | Shri Vedmata Gayatri Shaktipeeth | Visitor photographs: white tower edged in orange, pink eaves, offices, paved court, fire pavilion | The street gate; which of two entries of the open data it is |
 | Sai Mandir (Sai Pawan Dham) | Film still of 2022 and visitor photographs: grey and orange porch, ॐ in the gable, wide stairs | Sides and back |
+| Mankameshwar Hanuman, Narmadeshwar, Bhuiya Mata, Taleshwarnath, Laxmi Narayan, Siddheshwar Nath, ISKCON centre, Shiv Swroop | One to three visitor photographs each on the listing MyAdhyatm: fronts, boards, colours, main figures | Exact plot, sides, most of the rooms |
+| Sheetla Devi Mandir | Photographs of the goddess; a newspaper describes bricks, veranda, passage and height | The outside, the plot |
 | Jangali Nath Mandir | Four visitor photographs: open white hall with a red foot and flags, orange side shrine, chequered gate posts | How the parts sit relative to each other |
 | Mudia Mahant Mandir | One photograph of the street front: long cream arcade, painted gate, veranda, pierced parapet | Sides and back |
 | Durga Mandir, Sikatiha Road | One news photograph: pink shrine, salmon spire, brick-red gate posts, blue door | Inside of the court |

@@ -44,11 +44,12 @@ export class Batch {
     for (let i = 0; i < P.length; i++) { const j = (i + 1) % P.length; this.quad(L[j], L[i], R[i], R[j], col, paint, glow); }
   }
   geo(g, col, o = {}) {
-    const { x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1, sx = s, sy = s, sz = s, paint = 0, glow = 0 } = o;
+    const { x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1, sx = s, sy = s, sz = s, paint = 0, glow = 0, smooth = false } = o;
     const q = g.index ? g.toNonIndexed() : g, a = q.attributes.position.array, keep = this.base, was = this.mat, G = g.parameters; if (was === 1 && g.type === 'ConeGeometry' && G.radius * sx > .9 && G.height * sy < G.radius * sx) this.mat = MAT.cloth; // umbrellas
     _m.compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(sx, sy, sz));
     this.base = keep.clone().multiply(_m); const f = typeof col === 'function' ? col : () => col;
     for (let i = 0; i < a.length; i += 9) this.tri([a[i], a[i + 1], a[i + 2]], [a[i + 3], a[i + 4], a[i + 5]], [a[i + 6], a[i + 7], a[i + 8]], f((a[i + 1] + a[i + 4] + a[i + 7]) / 3), paint, glow);
+    if (smooth && q.attributes.normal) { const N = q.attributes.normal.array, k = this.nor.length - a.length; _n.getNormalMatrix(this.base); for (let i = 0; i < a.length; i += 3) { _v.set(N[i], N[i + 1], N[i + 2]).applyMatrix3(_n).normalize(); this.nor[k + i] = _v.x; this.nor[k + i + 1] = _v.y; this.nor[k + i + 2] = _v.z; } }
     this.base = keep; this.mat = was;
   }
   cyl(r0, r1, h, x, y, z, col, o = {}) { this.geo(new THREE.CylinderGeometry(r1, r0, h, o.seg || 7), col, { x, y: y + h / 2, z, ...o }); }
