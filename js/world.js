@@ -103,7 +103,7 @@ export function route(from, to) {
   g.set(A.e.u, A.s); g.set(A.e.v, Math.min(g.get(A.e.v) ?? 1e9, A.e.len - A.s)); push(g.get(A.e.u) + H(A.e.u), A.e.u); push(g.get(A.e.v) + H(A.e.v), A.e.v);
   let end = -1, total = Infinity; while (heap.length) {
     const [f, n] = pop(); if (f >= total) break; if (done.has(n)) continue; done.add(n); for (const [m, l] of [[B.e.u, B.s], [B.e.v, B.e.len - B.s]]) if (n === m && g.get(n) + l * .8 < total) { total = g.get(n) + l * .8; end = n; }
-    for (const e of W.adj[n]) { const m = e.u === n ? e.v : e.u, c = g.get(n) + e.len * (e.rank >= 3 ? .8 : e.rank < 1 ? 1.6 : 1); if (c < (g.get(m) ?? 1e9)) { g.set(m, c); prev.set(m, [n, e]); push(c + H(m), m); } }
+    for (const e of W.adj[n]) { const m = e.u === n ? e.v : e.u, c = g.get(n) + e.len * (e.rank >= 3 ? .8 : e.w < 5 ? 1.9 : e.rank < 1 ? 1.6 : 1); if (c < (g.get(m) ?? 1e9)) { g.set(m, c); prev.set(m, [n, e]); push(c + H(m), m); } }
   }
   if (end < 0) return null; const out = [end1, ...leg(B.e, B.s, end === B.e.u ? 0 : B.e.len)]; let n = end;
   while (prev.has(n)) { const [p, e] = prev.get(n), q = e.u === n ? e.pts : [...e.pts].reverse(); for (const a of q) out.push(a); n = p; }
@@ -592,5 +592,5 @@ function raniganj(S, place) {
   { const q = at(-10.5, 15); claim(...q, 3.4); place({ x: q[0], z: q[1], h, r: 9 }, b => { b.framed = true; banyan(b); }); addSolid(...q, 3.3, 3.3, h, .55); addSolid(...q, 1.3, 1.3, h, 6); }
   S.raniganj = { x: m.x, z: m.z, r: 30, h: m.h, road: { x: m.x, z: m.z, h: m.h, w: e.w } }; W.galiShops = shops.length; W.galiHomes = homes.length;
   // motorcycles stood at the gate and along the shops, as in the photographs
-  W.galiBikes = [[6, -2.35, 1.2], [7.3, -2.3, 1.35], [8.7, -2.35, 1.1], [10.2, -2.3, 1.3], [12, -2.35, 1.25], [23, 1.75, .25], [25, 1.7, .1], [24.2, -1.75, 3], [33, 1.75, .15], [47, -1.75, 3.05], [61, 1.7, .2], [76, -1.75, 3.2]].map(([s, l, t]) => { const q = on(s); return { x: q.x + Math.cos(q.h) * l, z: q.z - Math.sin(q.h) * l, h: q.h + t }; });
+  W.galiBikes = [[27, -1.95, .35], [28.7, -1.9, .3], [30.4, -1.95, .4], [32.1, -1.9, .3], [33.8, -1.95, .35], [39, 1.75, .25], [41, 1.7, .1], [40.2, -1.75, 3], [51, 1.75, .15], [47, -1.75, 3.05], [61, 1.7, .2], [76, -1.75, 3.2]].map(([s, l, t]) => { const q = on(s); return { x: q.x + Math.cos(q.h) * l, z: q.z - Math.sin(q.h) * l, h: q.h + t }; });
 }
