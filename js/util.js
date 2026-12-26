@@ -59,7 +59,10 @@ export class Batch {
   pack() { return { pos: new Float32Array(this.pos), nor: new Float32Array(this.nor), col: new Float32Array(this.col), fx: new Float32Array(this.fx) }; }
   build() {
     const g = new THREE.BufferGeometry(), f = (n, a, k) => g.setAttribute(n, new THREE.BufferAttribute(new Float32Array(a), k));
-    f('position', this.pos, 3); f('normal', this.nor, 3); f('color', this.col, 3); f('aFx', this.fx, 2); return g;
+    f('position', this.pos, 3); f('color', this.col, 3);
+    // normals and the two effect values fit in bytes, padded to four for the graphics card
+    const n = this.pos.length / 3, nor = new Int8Array(n * 4), fx = new Uint8Array(n * 4); for (let i = 0; i < n; i++) { for (let k = 0; k < 3; k++) nor[i * 4 + k] = Math.round(this.nor[i * 3 + k] * 127); fx[i * 4] = this.fx[i * 2] * 255; fx[i * 4 + 1] = Math.min(1, this.fx[i * 2 + 1]) * 255; }
+    g.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true)); g.setAttribute('aFx', new THREE.BufferAttribute(fx, 4, true)); return g;
   }
 }
 

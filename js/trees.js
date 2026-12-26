@@ -17,6 +17,7 @@ export const leafMaterial = () => mat ||= new THREE.MeshLambertMaterial({ map: l
 const newLeaf = () => ({ pos: [], nor: [], uv: [], col: [], idx: [] }), v = new THREE.Vector3(), n = new THREE.Vector3();
 /** add a crown to batch b: kind 0 mango, 1 neem, 2 eucalyptus, 3 flowering bush; tone darkens or lightens */
 export function crown(b, x, y, z, r, sy = .8, kind = 0, seed = 0, tone = 1, cards = 26) {
+  if (b.none) return;
   const L = b.leaf ||= newLeaf(), u0 = kind % 2 / 2, v0 = 1 - ((kind >> 1) + 1) / 2;
   for (let i = 0; i < cards; i++) {
     const h = k => hash(seed * 3.7 + i * 1.31 + k * 17.7), a = i * 2.39996 + seed, dy = 1 - 2 * (i + .5) / cards, q = Math.sqrt(1 - dy * dy), d = .5 + .34 * h(1), dx = Math.cos(a) * q, dz = Math.sin(a) * q, s = r * (.5 + .2 * h(2)), cx = x + dx * r * d, cy = y + dy * r * sy * d, cz = z + dz * r * d;
@@ -25,12 +26,12 @@ export function crown(b, x, y, z, r, sy = .8, kind = 0, seed = 0, tone = 1, card
     n.set(dx * .8, dy * .7 + .55, dz * .8).normalize().transformDirection(b.base);
     for (const [e, f] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { v.set(cx + U.x * e + V.x * f, cy + U.y * e + V.y * f, cz + U.z * e + V.z * f).applyMatrix4(b.base); L.pos.push(v.x, v.y, v.z); L.nor.push(n.x, n.y, n.z); L.uv.push(u0 + (e + 1) / 4, v0 + (f + 1) / 4); L.col.push(lit, lit, lit * .95); } L.idx.push(B, B + 1, B + 2, B, B + 2, B + 3);
   }
-  b.geo(new THREE.IcosahedronGeometry(r * .56, 0), '#2f4420', { x, y, z, sy });
+  if (kind === 2) b.geo(new THREE.IcosahedronGeometry(r * .4, 0), '#566b42', { x, y, z, sy }); else b.geo(new THREE.IcosahedronGeometry(r * .56, 0), '#2f4420', { x, y, z, sy });
 }
 /** a whole tree: trunk, a few limbs, crown */
 export function leafyTree(b, x, y, z, h, r, kind = 0, seed = 0, tone = 1) {
-  const bark = kind === 2 ? '#cfc6b2' : '#5e4c3c'; b.cyl(.1 + r * .085, .06 + r * .05, h, x, y, z, bark, { seg: 6 });
-  if (kind === 2) { crown(b, x, y + h + .6, z, r * .8, 1.7, 2, seed, tone, 16); crown(b, x + .5, y + h - 1.9, z + .3, r * .62, 1.2, 2, seed + 3, tone * .93, 10); return; }
+  if (b.none) return; const bark = kind === 2 ? '#cfc6b2' : '#5e4c3c'; b.cyl(.1 + r * .085, .06 + r * .05, h, x, y, z, bark, { seg: 6 });
+  if (kind === 2) { crown(b, x, y + h + .6, z, r * .85, 1.7, 2, seed, tone, 24); crown(b, x + .5, y + h - 1.9, z + .3, r * .7, 1.2, 2, seed + 3, tone * .93, 14); return; }
   for (let i = 0; i < 3; i++) { const a = seed + i * 2.1, c = Math.cos(a), s = Math.sin(a), y0 = y + h * .7, w = .03 + r * .03, X = x + c * r * .5, Z = z + s * r * .5, Y = y + h + r * .3; b.quad([x - s * w, y0, z + c * w], [x + s * w, y0, z - c * w], [X + s * w * .5, Y, Z - c * w * .5], [X - s * w * .5, Y, Z + c * w * .5], bark); }
   crown(b, x, y + h + r * .32, z, r, .74, kind, seed, tone, Math.round(18 + r * 4));
 }

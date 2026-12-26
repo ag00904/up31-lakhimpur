@@ -16,15 +16,15 @@ What stands where in the game compared with the real city. Updated with every ro
 | Kachahri Road, Company Bagh | Matched | Memorial Hall on its real plot, open ground beside it, Gandhi Park | GGIC, eye hospital crossing, Jawahar Market |
 | Civil Lines, court, Police Line | Started | Court, Police Line, Christ Church | Collectorate, zila panchayat |
 | Bus station road, Nai Basti | Started | Old roadways building | Nagar Palika, taxi stand |
-| GIC, Guru Govind Singh Chowk | Started | GIC ground | The chowk, GIC building, Lohia Bhawan |
-| Vikas Bhawan, Saujanya Chowk, Maharaj Nagar | Started | Trees and twin lamps on the road | Chowk, Vikas Bhawan, malls |
+| GIC, Guru Govind Singh Chowk | Matched | The chowk, City Center building, GIC wall, open gym and ball court (photos of 2024 to 2026) | GIC building, Lohia Bhawan, women's hospital |
+| Vikas Bhawan, Saujanya Chowk, Maharaj Nagar | Matched | Saujanya Chowk, the divided road with its lamps and trees | Vikas Bhawan (no photo of its front found), malls |
 | Kheri Road, Awas Vikas | Started | Don Bosco School | Colony parks |
 | Rajapur | Started | Mandi | Rajapur Chauraha, Balaji Mandir |
 | LRP Chauraha, Sitapur Road | Started | Park with the deer and cow | The crossing, showrooms, guest house |
 | Gola Road, Rajgarh, Basant Vihar | Started | Tulsi Hospital, Ragghu Mandir | Road being widened, Lucknow Public School |
 | Chhauch, Shahpura Kothi | Basic | | Kalam Dawat Chauraha |
-| Mela Maidan, Hathipur, Garhi Road | Basic | | Dussehra ground, Gandhi Vidyalaya, Ashok pillar |
+| Mela Maidan, Hathipur, Garhi Road | Started | Dussehra ground with the Ravana, Bhuiforwanath Mandir | Gandhi Vidyalaya, the crossing itself. The Ashok pillar is only planned, not built |
 | Imli Chauraha, Seth Ghat | Basic | | Temples at Seth Ghat |
 | Naurangabad, Bahadur Nagar, Idgah, Mishrana | Basic | | No photos found yet |
 
-The town also gives every house near you sunshades, rain pipes, air conditioners and washing. Those are invented.
+All residential lanes were packed closer on 26 December 2026: about 14,000 more houses, plot walls with gates, and drains. These, and the sunshades, pipes, air conditioners and washing on every house near you, are invented. The lanes themselves are real.

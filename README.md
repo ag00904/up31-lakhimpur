@@ -21,7 +21,7 @@ The state of every part of town is in [AREAS.md](AREAS.md).
 
 ## Town centre: what is real and what is a guess
 
-Streets, most buildings and the named shops come from open data. The footprints leave gaps along the shopping streets, so `js/core.js` closes them with about 5,100 invented shops and houses, wall to wall, and adds parked motorcycles and goods (`tools/bake_core.mjs` writes the result to `data/core.json`). How dense, how high and how dusty the streets are follows Amar Ujala news photographs of Main Road, Hospital Road, Dharamshala Chauraha, Arya Kanya Chauraha and the road to Saujanya Chowk (2025 and 2026). They were only looked at; none is included. Which invented shop stands where, and its colours, is a guess.
+Streets, most buildings and the named shops come from open data. The footprints leave gaps along the shopping streets, so `js/core.js` closes them with about 5,000 invented shops, wall to wall, fills the residential lanes with about 14,000 invented houses and 33,000 lengths of plot wall with gates, and adds parked motorcycles and goods (`tools/bake_core.mjs` writes the result to `data/core.json`). How dense, how high and how dusty the streets are follows Amar Ujala news photographs of Main Road, Hospital Road, Dharamshala Chauraha, Arya Kanya Chauraha and the road to Saujanya Chowk (2025 and 2026). They were only looked at; none is included. Which invented shop stands where, and its colours, is a guess.
 Crossings: most names are pins from the open places data moved to the nearest junction. Sadar Chauraha and Arya Kanya Chauraha are worked out from streets that news reports name together, so they may be a junction off.
 
 ## Landmarks: what is real and what is a guess
@@ -41,6 +41,13 @@ The models in `js/places.js` are original geometry. Photographs were only looked
 | Don Bosco School (St. Don Bosco's College, Kheri Road) | Photographs of the white and red wing with the crest and cross, the basketball court, the terracotta block and the Kheri Road gate. The plot is the Overture places entry; the position, size and height of each wing are read from Google Open Buildings 2.5D Temporal (CC BY 4.0) | The rooms inside, which block is the church and what it looks like, the lower wings |
 | Memorial Hall (Willoughby Hall, now Nasiruddin Mauji Bhawan) | Amar Ujala photograph of 2022. The plot is the lone building of the right size on the open ground by Kachahri Road, where three business addresses use the hall as their landmark | Back and sides, exact turn of the front |
 | Gandhi Park (Company Bagh) | Position from the open places data | The whole layout; swings and wall follow a photo of a city park the paper does not name |
+| Guru Govind Singh Chowk | Amar Ujala photographs of 2024 to 2026: round island with a brown wall and pipe railing, saffron flags with the round emblem, white chains, orange name board on a yellow post. The road triangle is from OpenStreetMap | Size of the island, middle of the island, exact spot of the board |
+| City Center building | The same photographs: grey, white and blue front, bare white side wall, steel rails. Placed on the building outline beside the road | Sides, back, shop names. The shop chain's name is left out |
+| GIC ground and open gym | Amar Ujala photographs of August and December 2026: gym machines, green ball court, painted walls, slide, roundabout; the text gives the mast and the 100-foot flag | Where in the ground each thing stands, the gates, the wall's colour at this spot |
+| Saujanya Chowk | Amar Ujala photographs: crimson pillars with cream caps, black railing with cream ropes, green arrow signs | Number of pillars, size, planting |
+| Road between the two chowks | Amar Ujala photograph of October 2025: black and yellow divider with railing, twin lamps, large trees | Where the openings are |
+| Mela Maidan | Amar Ujala photograph of the 65-foot Ravana, its ground, trees and bamboo. The open ground is where the building data has a gap | The effigy stands all year in the game; in the city it is there only for Dussehra. Stalls |
+| Bhuiforwanath Mandir | Amar Ujala photograph of July 2026: banded pillars, folding grilles, blue panel, verse boards, bells | The tower, the way it faces, the words on the verse boards |
 | LRP park | Amar Ujala photograph of July 2026 and its text: 60 by 9 m, in front of the PWD guest house, stone beds, deer, cow and calf, benches | Which side of the crossing it is on |
 | Roadways bus station | Amar Ujala photograph of March 2026. Position from the open places data and the loop lane around it. The paper says the old building was being taken down in September 2026 | Inside, yard, stalls |
 | Rajapur Mandi (Naveen Mandi Sthal, Kheri Road) | Photographs of the gate with the green board, an auction shed and the produce. The eight sheds stand on their footprints in the open building data, the lanes are from OpenStreetMap | Trader names (invented), carts, which shed sells what, the exact spot of the gate |
@@ -48,6 +55,6 @@ The models in `js/places.js` are original geometry. Photographs were only looked
 | Raniganj gali | Nothing specific to this lane | The lane's course and its jewellers and hardware trade are from the open data. Shop fronts and names are invented |
 | Christ Church | Two pointed arches, arcaded parapet, cross. The news photo does not say which Lakhimpur church it shows | Everything else |
 
-GIC maidan, petrol pump, sugar mill, smaller temples and mosques are generic.
+Petrol pump, sugar mill, smaller temples and mosques are generic.
 
 Sankata Devi Mandir was repainted in the game from yellow to pink, with the bells, railings and covered lane of puja shops, after news photographs of March 2026. The street gate is from older photographs.
