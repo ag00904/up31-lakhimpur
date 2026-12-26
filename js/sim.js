@@ -36,7 +36,7 @@ export function stepVehicle(v, inp, dt) {
   v.roll = damp(v.roll, T.bike ? -clamp(wr * nf * .05, -.6, .6) : clamp(wr * nf * .006, -.09, .09), 7, dt); v.pitch = damp(v.pitch, T.bike ? 0 : clamp(-thr * .02, -.03, .03), 6, dt);
   const [cs, r] = circles(v); let imp = 0; for (const c of cs) { const p = { x: c[0], z: c[1] }, hit = pushOut(p, r, v.y); if (hit) { v.x += p.x - c[0]; v.z += p.z - c[1]; const vn = v.vx * hit.nx + v.vz * hit.nz; if (vn < 0) { imp = Math.max(imp, -vn); v.vx -= hit.nx * vn * 1.18; v.vz -= hit.nz * vn * 1.18; v.h += clamp((gx * hit.nz - gz * hit.nx) * vn * .004 * -Math.sign(c[2] || 1), -.06, .06); } } }
   const b = W.bounds, m = 12; if (v.x < b.x0 + m || v.x > b.x1 - m || v.z < b.z0 + m || v.z > b.z1 - m) { v.x = clamp(v.x, b.x0 + m, b.x1 - m); v.z = clamp(v.z, b.z0 + m, b.z1 - m); v.vx *= .9; v.vz *= .9; if (v.driver === 'player') G.hooks.edge?.(); }
-  if (imp > 3.2) { damage(v, (imp - 2.5) * (T.bike ? 1.2 : 1.7)); sfx('crash', v, clamp(imp / 16, .15, 1)); for (let i = 0; i < Math.min(12, imp); i++) puff(v.x + gx * T.len / 2, v.y + .7, v.z + gz * T.len / 2, i % 2 ? 'spark' : 'dust'); }
+  if (imp > 3.2) { damage(v, Math.max(0, imp - 4) * (T.bike ? .9 : 1.4)); sfx('crash', v, clamp(imp / 16, .15, 1)); for (let i = 0; i < Math.min(12, imp); i++) puff(v.x + gx * T.len / 2, v.y + .7, v.z + gz * T.len / 2, i % 2 ? 'spark' : 'dust'); }
   settle(v, dt); return imp;
 }
 function carVsCar(a, b) {

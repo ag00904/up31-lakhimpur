@@ -11,6 +11,7 @@ export const L = (k, x, z) => { const s = S()[k], c = Math.cos(s.h), q = Math.si
 const inside = (k, x0, x1, z0, z1) => { const s = S()[k], p = P(), dx = p.x - s.x, dz = p.z - s.z, x = dx * Math.cos(s.h) - dz * Math.sin(s.h), z = dx * Math.sin(s.h) + dz * Math.cos(s.h); return x > x0 && x < x1 && z > z0 && z < z1; };
 let spots = [], game = null, load = null, props = null; export const state = { goods: null, assembly: 0, day: {} };
 const spot = (o) => spots.push({ r: 2, y: 0, ...o });
+export const allSpots = () => spots;
 /** set by inside.js: spots of the room you are in, or the door you stand at */
 export const extra = { spots: null, job: null };
 /** sacks: 1 is the mandi's own small job, 2 belongs to a mission */
@@ -71,10 +72,10 @@ export function init(scene) {
   spot({ ...M(0, 0, 0), r: 5, y: .47, label: () => state.goods ? `Carrying 5 crates of ${state.goods.n}` : 'Buy vegetables to resell', run: auction }); spot({ ...pile(), r: 2.4, when: () => !load, label: 'Lift a sack, ₹20 each', run: lift }); spot({ ...pile(), r: 2.4, when: () => load === 1, label: 'Put the sack back', run() { load = null; P().carry = 0; } }); spot({ x: 0, z: 0, ...scale(), r: 2.4, when: () => load === 1, label: 'Put the sack on the scale', run: drop }); spot({ ...M(1, 0, -12), r: 3, y: .47, label: 'Eat fresh bananas, ₹15', run() { if (buy(15)) { G.hp = Math.min(100, G.hp + 40); say('Sweet and fresh. Health up.'); } } });
   spot({ ...L('mandir', 0, 14), r: 5, label: 'Ring the bell and pray', run() { sfx('ding'); setTimeout(() => sfx('ding'), 450); G.hp = 100; say('Jai Mata Di. You feel at peace.'); } });
   spot({ ...L('mandir', 1.5, -4.2), r: 1.8, label: 'Pray to Sankata Devi', run() { sfx('ding'); setTimeout(() => sfx('ding'), 450); G.hp = 100; say('Jai Mata Di. You feel at peace.'); } });
-  for (const k of W.shrines || []) { const m = LABELS[k], [, z0, , d] = S()[k].front; const q = S()[k].pray || [0, z0 + d / 2 - .6, 0, 'Ring the bell and pray']; spot({ ...L(k, q[0], q[1]), y: q[2], r: S()[k].pray ? 1.7 : 3.2, label: q[3], run() { sfx('ding'); setTimeout(() => sfx('ding'), 450); G.hp = 100; say(`${m || 'The temple'}. You feel at peace.`); } }); }
+  for (const k of W.shrines || []) { const m = LABELS[k], [, z0, , d] = S()[k].front; const q = S()[k].pray || [0, z0 + d / 2 - .6, 0, 'Ring the bell and pray']; spot({ ...L(k, q[0], q[1]), y: q[2], r: k === 'veerbaba' ? 2.7 : S()[k].pray ? 1.7 : 3.2, label: q[3], run() { sfx('ding'); setTimeout(() => sfx('ding'), 450); G.hp = 100; say(`${m || 'The temple'}. You feel at peace.`); } }); }
   // food and small purchases at the stalls of Khaprail Bazar, Sabzi Mandi and the sweet shop below the hotel
   const eat = (o, label, cost, hp, text) => spot({ ...o, label: `${label}, ₹${cost}`, run() { if (buy(cost)) { G.hp = Math.min(100, G.hp + hp); say(text); } } }), WARES = [['Buy a plate of fruit', 20, 35, 'Fresh guava with black salt. Health up.'], ['Buy glass bangles', 40, 0, 'A dozen glass bangles, packed in newspaper.'], ['Eat a samosa', 10, 25, 'Hot samosa with green chutney. Health up.'], ['Buy a cotton gamcha', 60, 0, 'A checked gamcha. Good for the sun.'], ['Buy a red chunri', 50, 0, 'A red chunri with gold thread for Sankata Devi.']];
-  for (const q of W.stalls) { const [t, c, h, m] = WARES[q.k]; eat({ x: q.x + Math.sin(q.th) * 1.2, z: q.z + Math.cos(q.th) * 1.2, r: 1.5 }, t, c, h, m); }
+  for (const q of W.stalls) { const [t, c, h, m] = WARES[q.k]; eat({ x: q.x + Math.sin(q.th) * 1.2, z: q.z + Math.cos(q.th) * 1.2, r: 2.1 }, t, c, h, m); }
   eat({ ...L('ashirwad', -5.9, 2), r: 2.2 }, 'Eat rasmalai', 40, 50, 'Cold rasmalai with pista. Health up.'); eat({ ...L('sabzi', -2.1, 2), r: 2 }, 'Eat aloo tikki', 30, 45, 'Aloo tikki with curd and chutney. Health up.');
   spot({ ...L('imli', 0, 4.1), r: 2.6, label: 'Rest under the tree', run() { G.hp = Math.min(100, G.hp + 30); sfx('door'); say('You rest in the shade of the old tree. Health up.'); } });
   const z = S().bazaar.road; spot({ x: z.x, z: z.z, r: 9, when: () => !!state.goods, label: () => `Sell your ${state.goods.n}`, run: sell });
