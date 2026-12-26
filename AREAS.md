@@ -9,7 +9,9 @@ What stands where in the game compared with the real city. For every place: firs
 | Area | State | Done | Still to do |
 |---|---|---|---|
 | Railway station, Station Road | Matched | Station front and forecourt (photo of September 2025), overbridge | Shops along Station Road one by one |
-| Raniganj gali, Khaprail Bazar | Started | The gali with its real gate and corner house (two photos), open shops, named shops | Khaprail Bazar has no photo yet |
+| Raniganj gali, Khaprail Bazar | Good | The gali with its real gate and corner house (two photos), open shops, named shops; Khaprail Bazar with umbrella stalls, blue sheets and hangings after street photographs | Single houses of Khaprail Bazar; where each stall stands is a guess |
+| Main Road at the Tehsil, Hiralal Dharamshala | Good | The curved dharamshala in the bend of the overbridge, Hotel Ashirwad, the bank building with red fins, the long row before the tehsil, all from photographs | Exact plot of the bank (only the address and one photo) |
+| Sabzi Mandi | Started | The yellow gabled house and cream house from one photo, vegetables under sheets | The rest of the market |
 | Main Road, Sadar Chauraha | Started | Packed shop rows, named shops in their order | Individual buildings at the crossing |
 | Mela Road | Started | The V-Mart building, BPS School gate with its caged transformer and knot of wires (photos of June 2026) | The brick arcade houses, one by one |
 | Hospital Road, Arya Kanya Chauraha | Started | Street after photos of November and December 2026, district hospital, the hoardings and transformer corner at the crossing | The small green shrine, women's hospital |
@@ -29,7 +31,8 @@ What stands where in the game compared with the real city. For every place: firs
 | Mela Maidan, Hathipur, Garhi Road | Started | Dussehra ground with the Ravana, Bhuiforwanath Mandir with its street gate (photo) | Brij Bhawan crossing, the overhead Chitragupt gate |
 | Seth Ghat, Ul river | Started | Steps with steel rails, yellow temple buildings, wide water, light strings, boats (photos of November 2026) | Its exact spot is a guess: the lane that ends at the river |
 | Mukti Dham, Nighasan Road bridge | Started | White and brick red gate with the black board, small arch (photo of February 2026) | Its exact spot is a guess: beside the Ul bridge |
-| Imli Chauraha, Mishrana | Basic | | No photos found yet |
+| Imli Chauraha | Good | The great tree on its round platform, from an aerial picture | Houses round the crossing |
+| Mishrana | Basic | | Google shows only news pictures of other places so far |
 | Bahadur Nagar, Idgah | Basic | | No photos found yet |
 
 All residential lanes were packed closer on 26 December 2026: about 14,000 more houses, plot walls with gates, and drains. These, and the sunshades, pipes, air conditioners and washing on every house near you, are invented. The lanes themselves are real.

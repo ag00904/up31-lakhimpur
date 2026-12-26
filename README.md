@@ -69,6 +69,12 @@ The models in `js/places.js` are original geometry. Photographs were only looked
 
 | Shri Sankat Mochan Veer Baba Mandir, Rajapur | About twelve photographs by day and night: white hall on an orange-red storey, waving cornice, cluster of white spires, two curved stairs, round bed of flower pots, black railing on the road | Sides and back |
 | Shri Marwari Mandir (Khatu Shyam) | Photographs and film stills: salmon tower with the bust behind glass, raised letters, passage hung with cloth and flowers, chequered floor, old houses with round balconies beside it | Depth of the hall, upper floors |
+| Hiralal Dharamshala | Two photographs from under the bridge: rounded end, galleries with paired red pillars, pierced brick parapets | Length of the front, back, the shops below; the service lane was moved a few metres to run between it and the bridge |
+| Hotel Ashirwad | Two photographs: waved balconies edged in maroon, blue glass tower, sweet shop and restaurant | Sides and back |
+| Bank building and long row at the Tehsil | One street photograph: blue-grey frame, red fins, orange board; open upper floor with weeds on the eave | The exact plot, sides and back, the cloth shop's upper floors |
+| Imli Chauraha tree | One aerial picture (it may be edited): spreading tree on a round platform | Size, painted kerb, stalls |
+| Sabzi Mandi corner | One photograph: yellow house with gable and balcony, cream house with arched window, snack counter | Its exact place in the market, vegetable stalls |
+| Stalls of Khaprail Bazar | Street photographs: umbrellas, baskets, blue sheets, red hangings | Which stall stands where |
 | Shri Vedmata Gayatri Shaktipeeth | Visitor photographs: white tower edged in orange, pink eaves, offices, paved court, fire pavilion | The street gate; which of two entries of the open data it is |
 | Sai Mandir (Sai Pawan Dham) | Film still of 2022 and visitor photographs: grey and orange porch, ॐ in the gable, wide stairs | Sides and back |
 | Jangali Nath Mandir | Four visitor photographs: open white hall with a red foot and flags, orange side shrine, chequered gate posts | How the parts sit relative to each other |
