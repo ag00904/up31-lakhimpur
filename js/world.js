@@ -50,7 +50,9 @@ function bridgeAt(x, z) { // nearest point of the bridge line: arc length, dista
 }
 const nearBridge = (x, z, r) => { const q = bridgeAt(x, z); return !!q && q.d < r; };
 /** ground height for something now at height y: the deck if it is on it, else 0 */
-export function floorAt(x, z, y = 0) { const q = bridgeAt(x, z); if (!q || q.d > BR.half + .2) return 0; const H = lift(BR.e, q.s); return H - 1.3 <= y ? H : 0; }
+export function floorAt(x, z, y = 0) { let f = 0; for (const p of PLATES) { const dx = x - p.x, dz = z - p.z; if (dx * dx + dz * dz > p.R) continue; const a = dx * p.c - dz * p.s, b = dx * p.s + dz * p.c; if (Math.abs(a) > p.hw || Math.abs(b) > p.hd) continue; const H = p.h0 + (p.h1 - p.h0) * (p.ax ? .5 - a / p.hw / 2 : .5 - b / p.hd / 2); if (H - .65 <= y && H > f) f = H; } return Math.max(f, deckAt(x, z, y)); }
+const PLATES = []; // raised floors, steps and stairs of the landmarks
+function deckAt(x, z, y) { const q = bridgeAt(x, z); if (!q || q.d > BR.half + .2) return 0; const H = lift(BR.e, q.s); return H - 1.3 <= y ? H : 0; }
 /** underside of the deck above a point, or Infinity */
 export function ceilAt(x, z, y = 0) { const q = bridgeAt(x, z); if (!q || q.d > BR.half + .6) return Infinity; const H = lift(BR.e, q.s); return H - 1.3 > y ? H - 1.3 : Infinity; }
 
@@ -299,7 +301,7 @@ async function landmarks() {
   const solid = (s, x, z, w, d, h) => { const c = Math.cos(s.h), q = Math.sin(s.h); addSolid(s.x + x * c + z * q, s.z - x * q + z * c, w, d, s.h, h); };
   const put = k => { const s = S[k], c = Math.cos(s.h), q = Math.sin(s.h); // any house whose footprint touches the model makes way
     W.buildings = W.buildings.filter(o => { if (Math.hypot(o.x - s.x, o.z - s.z) > 110) return true; const C = Math.cos(o.th), Q = Math.sin(o.th); for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) { const u = i / 6 * o.w, v = j / 6 * o.d, dx = o.x + u * C + v * Q - s.x, dz = o.z - u * Q + v * C - s.z, x = dx * c - dz * q, z = dx * q + dz * c; if (PLACES[k].solids.some(r => Math.abs(x - r[0]) < r[2] / 2 + 1 && Math.abs(z - r[1]) < r[3] / 2 + 1)) return false; } return true; });
-    place(s, PLACES[k]); for (const q of PLACES[k].solids) solid(S[k], ...q); };
+    place(s, PLACES[k]); for (const q of PLACES[k].solids) solid(S[k], ...q); for (const [x, z, w, d, h0, h1, ax] of PLACES[k].floors || []) PLATES.push({ x: s.x + x * c + z * q, z: s.z - x * q + z * c, c, s: q, hw: w / 2, hd: d / 2, R: (w * w + d * d) / 4, h0, h1, ax }); };
   const arches = (b, n, w, x0, z, y, h, col, dark = '#3f352b') => { for (let i = 0; i < n; i++) { const x = x0 + (i + .5 - n / 2) * w; b.box(w * .66, h * .78, .06, x, y, z, dark); b.box(w * .5, h * .14, .06, x, y + h * .78, z, dark, { tx: .55 }); } };
   // Railway station: beside the longest line, long building with platform and yellow name boards
   const rail = [...W.rails].sort((a, b) => b.length - a.length)[0]; W.mainRail = W.rails.reduce((a, r) => { const l = r.reduce((s, p, i) => i ? s + Math.hypot(p[0] - r[i - 1][0], p[1] - r[i - 1][1]) : 0, 0); return !a || l > a.l ? { r, l } : a; }, null).r;
@@ -311,7 +313,7 @@ async function landmarks() {
   S.mandir = site(...L.mandir, 15); put('mandir');
   S.hospital = site(...L.hospital, 22); put('hospital');
   S.police = site(...L.policeline, 25); put('police');
-  S.tulsi = site(-1142, 590, 15, 3); put('tulsi'); S.ragghu = site(-978, 412, 11, 1, 120); put('ragghu');
+  S.tulsi = site(-1142, 590, 15, 3); put('tulsi'); S.ragghu = site(-981, 469, 17, 1, 110); put('ragghu');
   S.court = site(...L.court, 18); put('court');
   S.church = site(...L.church, 12); put('church');
   // Pappan Motors respray garage, by the bazaar
