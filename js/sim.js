@@ -128,7 +128,7 @@ function playerStep(dt) {
 
 /* ---------- population ---------- */
 function ringRoad(a, b, rank) { const P = G.player; for (let k = 0; k < 8; k++) { const t = rand(TAU), r = rand(a, b), n = nearestRoad(P.x + Math.sin(t) * r, P.z + Math.cos(t) * r, rank, 60); if (!n) continue; const d = dist(n, P); if (d < a * .8 || d > b * 1.3) continue; const f = Math.cos(angDiff(G.cam.yaw, Math.atan2(n.x - P.x, n.z - P.z))); if (f > .5 && d < 120 && !G.warp && lineClear(n, P, 1.5)) continue; return n; } return null; }
-const MIX = [['bike', 9], ['scooter', 5], ['erick', 7], ['auto', 6], ['hatch', 6], ['sedan', 4], ['suv', 3], ['tractor', 2], ['truck', 1.4], ['bus', 1.2]], MT = MIX.reduce((s, m) => s + m[1], 0);
+const MIX = [['bike', 12], ['scooter', 6], ['erick', 11], ['auto', 6], ['hatch', 5], ['sedan', 4], ['suv', 3], ['tractor', 1.6], ['truck', 1.2], ['bus', 1.1]], MT = MIX.reduce((s, m) => s + m[1], 0);
 const roll = () => { let r = Math.random() * MT; for (const [k, w] of MIX) if ((r -= w) <= 0) return k; return 'bike'; };
 function populate() {
   const P = G.player, near = G.warp ? 12 : 70; let cars = 0, parked = 0; for (const v of [...G.vehicles]) { const d = dist(v, P); if (v.keep || v.driver === 'player' || v.driver === 'cop' || v.driver === 'rival') continue; if (d > 230 || v.dead && d > 90) { removeVehicle(v); continue; } v.driver === 'npc' ? cars++ : parked++; }

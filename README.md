@@ -17,6 +17,11 @@ Building heights are estimates sampled from Google Open Buildings 2.5D Temporal 
 
 People are based on avatars and motion capture from the Microsoft Rocketbox Avatar Library, https://github.com/microsoft/Microsoft-Rocketbox, MIT licence (`people/LICENSE-Rocketbox.md`). They were shrunk for the web, recoloured, and given sarees, turbans and gamchas made for this game. They are not real people of Lakhimpur.
 
+## Town centre: what is real and what is a guess
+
+Streets, most buildings and the named shops come from open data. The footprints leave gaps along the shopping streets, so `js/core.js` closes them with about 5,100 invented shops and houses, wall to wall, and adds parked motorcycles and goods (`tools/bake_core.mjs` writes the result to `data/core.json`). How dense, how high and how dusty the streets are follows Amar Ujala news photographs of Main Road, Hospital Road, Dharamshala Chauraha, Arya Kanya Chauraha and the road to Saujanya Chowk (2025 and 2026). They were only looked at; none is included. Which invented shop stands where, and its colours, is a guess.
+Crossings: most names are pins from the open places data moved to the nearest junction. Sadar Chauraha and Arya Kanya Chauraha are worked out from streets that news reports name together, so they may be a junction off.
+
 ## Landmarks: what is real and what is a guess
 
 The models in `js/places.js` are original geometry. Photographs were only looked at for shape, colour and layout; none is included in this repository.
@@ -39,3 +44,5 @@ The models in `js/places.js` are original geometry. Photographs were only looked
 | Christ Church | Two pointed arches, arcaded parapet, cross. The news photo does not say which Lakhimpur church it shows | Everything else |
 
 GIC maidan, petrol pump, sugar mill, smaller temples and mosques are generic.
+
+Sankata Devi Mandir was repainted in the game from yellow to pink, with the bells, railings and covered lane of puja shops, after news photographs of March 2026. The street gate is from older photographs.

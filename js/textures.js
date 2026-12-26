@@ -86,10 +86,10 @@ export function nameAtlas(list, aniso, low) {
 }
 export function roadTexture(aniso) { // left half plain, right half with painted lines; 8 m long
   const c = canvas(512, 512, (g, W, H) => {
-    const r = rng(9); g.fillStyle = '#b9b9b9'; g.fillRect(0, 0, W, H); speck(g, W, H, r, 9000, .13);
+    const r = rng(9); g.fillStyle = '#bdb8b0'; g.fillRect(0, 0, W, H); speck(g, W, H, r, 9000, .07);
     for (let i = 0; i < 26; i++) { g.fillStyle = `rgba(${r() < .6 ? '90,86,80' : '215,205,190'},.16)`; g.beginPath(); g.ellipse(r() * W, r() * H, 8 + r() * 30, 10 + r() * 50, r(), 0, 7); g.fill(); }
     for (const x of [0, 256]) for (const e of [[0, 1], [256, -1]]) { const q = g.createLinearGradient(x + e[0], 0, x + e[0] + e[1] * 34, 0); q.addColorStop(0, 'rgba(196,168,126,.75)'); q.addColorStop(1, 'rgba(196,168,126,0)'); g.fillStyle = q; g.fillRect(x, 0, 256, H); }
-    g.fillStyle = 'rgba(255,255,255,.82)'; g.fillRect(256 + 124, 40, 8, 230); g.fillRect(256 + 24, 0, 5, H); g.fillRect(256 + 227, 0, 5, H); speck(g, W, H, r, 1500, .16);
+    g.fillStyle = 'rgba(255,255,255,.82)'; g.fillRect(256 + 124, 40, 8, 230); g.fillRect(256 + 24, 0, 5, H); g.fillRect(256 + 227, 0, 5, H); speck(g, W, H, r, 1500, .08);
   });
   const t = new THREE.CanvasTexture(c); t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; return t;
 }
