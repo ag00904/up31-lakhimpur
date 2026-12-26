@@ -9,7 +9,8 @@ What stands where in the game compared with the real city. For every place: firs
 | Area | State | Done | Still to do |
 |---|---|---|---|
 | Railway station, Station Road | Matched | Station front and forecourt (photo of September 2025), overbridge | Shops along Station Road one by one |
-| Raniganj gali, Khaprail Bazar | Good | The gali with its real gate and corner house (two photos), open shops, named shops; Khaprail Bazar with umbrella stalls, blue sheets and hangings after street photographs | Single houses of Khaprail Bazar; where each stall stands is a guess |
+| Raniganj gali, Station Road | Good | The gate stands where a public listing puts it and faces Station Road, so it is straight ahead when coming from the overbridge; houses mixed with shops after photographs of Lakhimpur lanes; paving after a news photo; the banyan the addresses mention | Which house stands where; the course of the lane behind the gate (taken as the lane of the open map that runs on from it) |
+| Khaprail Bazar | Good | Umbrella stalls, blue sheets and hangings after street photographs | Single houses; where each stall stands is a guess |
 | Main Road at the Tehsil, Hiralal Dharamshala | Good | The curved dharamshala in the bend of the overbridge, Hotel Ashirwad, the bank building with red fins, the long row before the tehsil, all from photographs | Exact plot of the bank (only the address and one photo) |
 | Sabzi Mandi | Started | The yellow gabled house and cream house from one photo, vegetables under sheets | The rest of the market |
 | Main Road, Sadar Chauraha | Started | Packed shop rows, named shops in their order | Individual buildings at the crossing |
@@ -38,3 +39,7 @@ What stands where in the game compared with the real city. For every place: firs
 All residential lanes were packed closer on 26 December 2026: about 14,000 more houses, plot walls with gates, and drains. These, and the sunshades, pipes, air conditioners and washing on every house near you, are invented. The lanes themselves are real.
 
 Since the fifth round every ordinary building also has an age. New ones have tiles, glass and steel rails; old ones have fallen plaster, bare brick, rain streaks, arched windows and creepers. The looks follow photographs of Lakhimpur, but which house is old or new is invented. Some lanes are paved with bricks or slabs; outside Hidayat Nagar that choice is invented too.
+
+## Waiting for a photo search (needs a browser that can open Google Images)
+
+Raniganj gali behind the gate, Purani Galla Mandi, Garhi Road, Mishrana, Leela Kuan, Gandhi Vidyalaya road, Bahadur Nagar, Idgah, Jawahar Market, Gola Road, Lohia Bhawan, Vikas Bhawan, Collectorate, Nagar Palika, women's hospital, Rajapur Mandi inside, police Bolero and UP Roadways bus of the Lakhimpur depot, sugar cane trucks and trolleys.
