@@ -6,7 +6,7 @@ import { clamp, dist } from './util.js';
 const $ = id => document.getElementById(id), set = (id, t) => { const e = $(id); if (e.textContent !== t) e.textContent = t; }, show = (id, on) => { $(id).hidden = !on; };
 export const touch = matchMedia('(pointer: coarse)').matches;
 let path = null, pathT = 0, toastT = 0, titleT = 0;
-export const LABELS = { station: 'Railway station', mandir: 'Sankata Devi Mandir', hospital: 'District hospital', police: 'Police line', court: 'District court', church: 'Christ Church', gic: 'GIC maidan', bazaar: 'Khaprail bazaar', garage: 'Pappan Motors', chai: 'Chachi ki chai', pump: 'Petrol pump', mill: 'Sugar mill', lake: 'Lake' };
+export const LABELS = { station: 'Railway station', mandir: 'Sankata Devi Mandir', hospital: 'District hospital', police: 'Police line', court: 'District court', church: 'Christ Church', kotwali: 'Kotwali Sadar', hall: 'Memorial Hall', gic: 'GIC maidan', bazaar: 'Khaprail bazaar', garage: 'Pappan Motors', chai: 'Chachi ki chai', pump: 'Petrol pump', mill: 'Sugar mill', lake: 'Lake' };
 export function area() { let b = null, bd = 1e9; for (const k in LABELS) { const d = dist(W.sites[k], G.player); if (d < bd) { bd = d; b = k; } } return bd < 420 ? (bd < 70 ? '' : 'Near ') + LABELS[b] : Math.abs(G.player.x) + Math.abs(G.player.z) > 1900 ? 'Outskirts, Kheri' : 'Lakhimpur city'; }
 export function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); toastT = 3.6; }
 export function bigTitle(t, sub = '', cls = '') { $('big').className = 'on ' + cls; set('bigT', t); set('bigS', sub); titleT = 3.2; }
