@@ -32,3 +32,6 @@ footer{font-size:13px;color:#f1e3c4;max-width:80ch}a{color:inherit}
 @media(max-height:480px){#title{padding:16px 24px;gap:8px}h1{font-size:84px}.go{min-height:48px}.touch #btns{grid-template-columns:repeat(2,70px);gap:8px}#btns button{height:54px}#title footer{font-size:13px}}
 .touch #bEnter{grid-area:1/2}.touch [data-tap=punch],.touch.driving #btns [data-hold=horn]{grid-area:2/1}.touch [data-tap=jump],.touch [data-hold=hand]{grid-area:2/2}.touch [data-hold=run],.touch [data-hold=gas]{grid-area:3/2}.touch [data-hold=brake]{grid-area:3/1}
 @media(max-width:600px){#big{top:42%}}
+#bigmap{cursor:crosshair;touch-action:none}select{width:100%;font:600 16px Mukta,sans-serif;min-height:46px;padding:4px 10px;border:2px solid var(--k);border-radius:8px;background:var(--w);color:var(--k)}select:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#dest{display:grid;gap:8px;padding:12px;background:var(--k);border-radius:8px}#dest label{font-weight:600}#dest p:empty{display:none}#dest .row{margin:0}#dest button{flex:1 1 auto;padding:6px 14px}#dest button:disabled{opacity:.5;cursor:default}
+@media(max-width:600px){#dest{grid-column:1/-1}#menu{grid-template-rows:minmax(200px,1fr) auto}}

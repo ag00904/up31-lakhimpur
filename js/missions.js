@@ -40,7 +40,7 @@ export const save = () => ({ done: J.done, got: [...J.got], money: Math.round(G.
 const giver = () => { const m = MISSIONS[J.done]; if (!m) return null; const s = S()[m.at]; return { ...spot2(s), m }; };
 export function markers() { // everything that gets a light column and a map blip
   const out = []; if (J.cur) { const t = J.step?.at?.(); if (t) out.push({ x: t.x, z: t.z, c: '#ffd23c', main: true, r: J.cur.id === 'race' && D.go ? 6 : 2.4 }); if (J.cur.id === 'race' && D.go && D.cp[D.i + 1]) out.push({ ...D.cp[D.i + 1], c: '#ff9b3c', r: 4 }); } else if (J.fare) out.push({ ...(J.fare.on ? J.fare.to : J.fare.p), c: '#4fe08a', main: true, r: 2.4 }); else { const g = giver(); if (g) out.push({ x: g.x, z: g.z, c: '#ffd23c', main: true, r: 1.6, giver: true }); }
-  if (G.stars && J.cur?.id !== 'steal' || G.player.car && G.player.car.hp < G.player.car.T.hp * .5) out.push({ ...spot(S().garage), c: '#38d0c0', r: 2.4, label: 'Respray' }); return out;
+  if (G.stars && J.cur?.id !== 'steal' || G.player.car && G.player.car.hp < G.player.car.T.hp * .5) out.push({ ...spot(S().garage), c: '#38d0c0', r: 2.4, label: 'Respray' }); if (G.way) out.push({ x: G.way.x, z: G.way.z, c: '#ff5fb2', r: 2.4, way: true }); return out;
 }
 function start(m) { D = {}; J.cur = m; G.meter = null; G.limit = undefined; if (G.stars) setStars(0); m.start(); go(0); G.hooks.title(m.name); }
 function go(i) { J.i = i; J.step = J.cur.steps[i]; J.step.enter?.(); G.hooks.route?.(); }
@@ -60,6 +60,7 @@ export function tick(dt) {
   if (J.cur) { if (G.limit !== undefined && J.i > 0) G.limit -= dt; J.cur.tick?.(dt); const bad = J.cur.check?.(); if (bad) return fail(bad); if (J.step.tick(dt)) { J.step.exit?.(); if (J.i + 1 < J.cur.steps.length) { G.hooks.sfx('ding'); go(J.i + 1); } else win(); } }
   else if (J.fare) fareTick(dt); else { const g = giver(); if (J.blocked && (!g || dist(J.blocked, P()) > 12)) J.blocked = null; if (g && !J.blocked && !G.stars && near(g, 3.4) && (!P().car || Math.abs(P().car.f) < 2)) { J.blocked = g; G.hooks.offer(g.m, () => { if (P().car) leaveCar(true); start(g.m); }); } }
   for (const l of J.laddus) if (!J.got.has(l.i) && near(l, 2.8)) { J.got.add(l.i); G.stats.laddus = J.got.size; G.money += 50; G.hp = Math.min(100, G.hp + 25); G.hooks.sfx('good'); G.hooks.toast(`Laddu box ${J.got.size} of ${J.laddus.length}. ₹50 and a sugar rush.`); G.hooks.save(); }
+  if (G.way && near(G.way, 13)) { G.hooks.toast(`You have arrived: ${G.way.name}`); G.hooks.sfx('good'); G.way = null; G.hooks.route?.(); }
   const c = P().car, g = S().garage; if (c && (G.stars || c.hp < c.T.hp * .85) && Math.abs(c.f) < 3 && (near(g, 6) || near(spot(g), 6)) && !(J.cur?.id === 'steal') && !G.fading) { if (G.money < 100) { if (!g.nag) G.hooks.toast('Pappan wants ₹100 for a respray'); g.nag = true; } else { G.fading = true; G.hooks.fade(() => { G.money -= 100; c.hp = c.T.hp; c.color.set(pick(c.T.paints)); setStars(0); G.fading = false; G.hooks.sfx('good'); G.hooks.toast('Fresh paint, clean record'); }); } } else if (!near(g, 20)) g.nag = false;
 }
 /** chai heals; offered as the action button near the stall */
