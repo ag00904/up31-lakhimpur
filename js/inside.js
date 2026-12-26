@@ -20,9 +20,11 @@ function door() {
   shopT = G.t + .2; const s = shopAt(p); shop = s && { x: s.x + Math.sin(s.th) * .7, z: s.z + Math.cos(s.th) * .7, th: s.th, kind: s.real ? s.real[3] : BY_USE[s.use] || BY_SIGN[s.n % 40] || 'general', name: (s.real ? s.real[2].replace('|', ' ') : signText[s.n]).replace(/ {2,}/g, ' ') }; return shop;
 }
 const local = p => { const r = W.room, dx = p.x - r.x, dz = p.z - r.z; return [dx * r.c - dz * r.s, dx * r.s + dz * r.c]; }, world = (x, z) => { const r = W.room; return { x: r.x + x * r.c + z * r.s, z: r.z - x * r.s + z * r.c }; };
+/** name of the room you are in, and a place in it, for missions */
+export const roomName = () => cur && cur.name, roomAt = (u, v) => cur && W.room && { ...world(u, v), y: Y };
 /** undefined lets the outdoor spots decide */
 function near() {
-  if (!cur) { const d = door(); if (d && d === shop && nearestCar(1.9)) return undefined; return d ? { label: `Enter ${d.name}`, run: () => enter(d) } : undefined; }
+  if (!cur) { const d = door(); if (d && d === shop && d.name !== G.wantDoor && nearestCar(1.9)) return undefined; return d ? { label: `Enter ${d.name}`, run: () => enter(d) } : undefined; }
   const R = ROOM[cur.kind], [u, v] = local(P()); if (v > R.d / 2 - 1.3 && Math.abs(u) < 1.2) return { label: 'Go out', run: leave };
   let b = null, bd = 1.7; for (const [x, z, id] of R.spots) { const d = Math.hypot(u - x, v - z), A = DO[id.replace(/\d/, '')], i = +id.slice(-1); if (d < bd && (!A.when || A.when(i))) { bd = d; b = { label: typeof A.label === 'function' ? A.label() : A.label, run: () => A.run(i) }; } } return b;
 }

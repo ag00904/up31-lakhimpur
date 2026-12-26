@@ -11,8 +11,10 @@ const inside = (k, x0, x1, z0, z1) => { const s = S()[k], p = P(), dx = p.x - s.
 let spots = [], game = null, load = null, props = null; export const state = { goods: null, assembly: 0, day: {} };
 const spot = (o) => spots.push({ r: 2, y: 0, ...o });
 /** set by inside.js: spots of the room you are in, or the door you stand at */
-export const extra = { spots: null };
-export const near = () => { if (G.over || P().car) return null; if (game) return game; const w = extra.spots?.(); if (w !== undefined) return w; let b = null, bd = 1e9; for (const s of spots) { const d = dist(s, P()); if (d < s.r && d < bd && Math.abs((P().y || 0) - s.y) < 1.6 && (!s.when || s.when())) { b = s; bd = d; } } return b; };
+export const extra = { spots: null, job: null };
+/** sacks: 1 is the mandi's own small job, 2 belongs to a mission */
+export const loaded = () => !!load, setLoad = v => { load = v; P().carry = v ? 1 : 0; };
+export const near = () => { if (G.over || P().car) return null; if (game) return game; const j = extra.job?.(); if (j) return j; const w = extra.spots?.(); if (w !== undefined) return w; let b = null, bd = 1e9; for (const s of spots) { const d = dist(s, P()); if (d < s.r && d < bd && Math.abs((P().y || 0) - s.y) < 1.6 && (!s.when || s.when())) { b = s; bd = d; } } return b; };
 export const label = s => typeof s.label === 'function' ? s.label() : s.label;
 export function run(s) { s.run(); }
 export const pay = n => { G.money += n; sfx('cash'); };
@@ -38,8 +40,9 @@ function auction() { if (state.goods) return say(`Sell your ${state.goods.n} at 
 function sell() { const g = state.goods, v = Math.round(rate(g.i, 50) * 1.28 / 10) * 10; G.hooks.ask('Sabzi seller, Khaprail bazaar', `Your 5 crates of ${g.n}`, `You paid ₹${g.c}. I will give ₹${v}.`, [`Sell for ₹${v}`, 'Wait for a better rate'], a => { if (a !== 0) return; state.goods = null; pay(v); say(v >= g.c ? `Sold. ₹${v - g.c} profit.` : `Sold at a loss of ₹${g.c - v}.`); }); }
 const lift = () => { load = 1; P().carry = 1; sfx('door'); say('Carry the sack to the scale by the next shed. Follow the yellow light.'); }, drop = () => { load = null; P().carry = 0; state.sacks = (state.sacks || 0) + 1; pay(20); say(`Weighed. ₹20. Sacks carried: ${state.sacks}`); };
 /** where the current small job wants you to go */
-export const target = () => load ? { ...scale(), c: '#ffd23c', main: true, r: 1.4 } : null;
-const M = (i, u, v) => { const [x, z] = mandiAt(i, u, v); return { x, z }; }, scale = () => M(1, -(SHEDS[1].w / 2 + 3), 0), pile = () => M(0, -(SHEDS[0].w / 2 + 2.2), 0);
+export const target = () => load === 1 ? { ...scale(), c: '#ffd23c', main: true, r: 1.4 } : null;
+const M = (i, u, v) => { const [x, z] = mandiAt(i, u, v); return { x, z }; }, scale = () => M(1, -(SHEDS[1].w / 2 + 3), 0);
+export const pile = () => M(0, -(SHEDS[0].w / 2 + 2.2), 0);
 
 /* ---------- people who belong to a place; they appear when you are close ---------- */
 const boy = () => ({ kind: 0, shirt: '#f1f1ee', pant: '#26304a', skin: pick(['#a8714a', '#8d5a38', '#c08a60']), size: rand(.8, .92), hat: 0, role: 'student' }), girl = () => ({ kind: 2, shirt: '#f1f1ee', pant: '#8fb0d8', skin: pick(['#a8714a', '#8d5a38', '#c08a60']), size: rand(.78, .9), hat: 0, role: 'studentf' }), kid = () => Math.random() < .5 ? boy() : girl();
@@ -59,7 +62,7 @@ let ball = null, sackM = null;
 export function init(scene) {
   ball = new THREE.Mesh(new THREE.SphereGeometry(.125, 14, 10), new THREE.MeshLambertMaterial({ color: 0xd9641e })); ball.visible = false; ball.castShadow = true; scene.add(ball); sackM = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8).scale(.5, .2, .27), new THREE.MeshLambertMaterial({ color: 0xc9b489 })); sackM.visible = false; sackM.castShadow = true; scene.add(sackM);
   const c = ROOMS.find(r => r[0] === 'class'); spot({ ...L('bosco', -8.2, -25 + SH), r: 1.9, label: 'Sit the class test', run: quiz }); spot({ ...L('bosco', -3.1, -19 + SH), r: 1.8, label: () => state.assembly > 0 ? 'Ring the bell to end assembly' : 'Ring the school bell', run: bell }); spot({ ...L('bosco', 3, -11), r: 3, label: 'Play basketball', run: hoops }); spot({ ...L('bosco', -17.2, -25.6 + SH), r: 2.2, label: 'Read a book', run() { sfx('door'); say(pick(['You read about the barasingha of Dudhwa.', 'You read a story by Premchand.', 'You read how sugar is made from ganna.'])); G.hp = Math.min(100, G.hp + 15); } }); spot({ ...L('bosco', -26.1, -27.6 + SH), r: 1.8, label: 'Greet the Principal', run() { say(pick(['"Good morning. Shirt tucked in, please."', '"Work hard, be kind. That is all a school asks."', '"Visitors are welcome. Please do not run in the corridor."'])); } }); spot({ ...L('bosco', 17.2, -26 + SH), r: 2, label: 'Use a computer', run() { say(pick(['You type your name in Paint. It looks great.', 'The internet is slow today.', 'You practise typing: 22 words a minute.'])); } });
-  spot({ ...M(0, 0, 0), r: 5, y: .47, label: () => state.goods ? `Carrying 5 crates of ${state.goods.n}` : 'Buy vegetables to resell', run: auction }); spot({ ...pile(), r: 2.4, when: () => !load, label: 'Lift a sack, ₹20 each', run: lift }); spot({ ...pile(), r: 2.4, when: () => !!load, label: 'Put the sack back', run() { load = null; P().carry = 0; } }); spot({ x: 0, z: 0, ...scale(), r: 2.4, when: () => !!load, label: 'Put the sack on the scale', run: drop }); spot({ ...M(1, 0, -12), r: 3, y: .47, label: 'Eat fresh bananas, ₹15', run() { if (buy(15)) { G.hp = Math.min(100, G.hp + 40); say('Sweet and fresh. Health up.'); } } });
+  spot({ ...M(0, 0, 0), r: 5, y: .47, label: () => state.goods ? `Carrying 5 crates of ${state.goods.n}` : 'Buy vegetables to resell', run: auction }); spot({ ...pile(), r: 2.4, when: () => !load, label: 'Lift a sack, ₹20 each', run: lift }); spot({ ...pile(), r: 2.4, when: () => load === 1, label: 'Put the sack back', run() { load = null; P().carry = 0; } }); spot({ x: 0, z: 0, ...scale(), r: 2.4, when: () => load === 1, label: 'Put the sack on the scale', run: drop }); spot({ ...M(1, 0, -12), r: 3, y: .47, label: 'Eat fresh bananas, ₹15', run() { if (buy(15)) { G.hp = Math.min(100, G.hp + 40); say('Sweet and fresh. Health up.'); } } });
   spot({ ...L('mandir', 0, 14), r: 5, label: 'Ring the bell and pray', run() { sfx('ding'); setTimeout(() => sfx('ding'), 450); G.hp = 100; say('Jai Mata Di. You feel at peace.'); } });
   const z = S().bazaar.road; spot({ x: z.x, z: z.z, r: 9, when: () => !!state.goods, label: () => `Sell your ${state.goods.n}`, run: sell });
   spot({ ...L('ragghu', 0, -7.2), r: 2.6, y: 2.4, label: 'Pray to Hanuman ji', run() { sfx('ding'); setTimeout(() => sfx('ding'), 500); G.hp = 100; say('Jai Bajrangbali. You feel at peace.'); } });

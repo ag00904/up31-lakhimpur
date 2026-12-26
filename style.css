@@ -37,3 +37,4 @@ footer{font-size:13px;color:#f1e3c4;max-width:80ch}a{color:inherit}
 @media(max-width:600px){#dest{grid-column:1/-1}#menu{grid-template-rows:minmax(200px,1fr) auto}}
 
 #dOpts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}#dOpts[hidden]{display:none}#dOpts button{text-align:left}@media(max-width:520px){#dOpts{grid-template-columns:1fr}}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none}#flash.on{animation:fl .45s ease-out}@keyframes fl{0%{opacity:.75}100%{opacity:0}}@media(prefers-reduced-motion:reduce){#flash.on{animation:none}}

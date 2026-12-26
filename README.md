@@ -3,7 +3,7 @@
 An open-world browser game on the real street map of Lakhimpur Kheri, Uttar Pradesh. Plain HTML, CSS and JavaScript modules with three.js, no build step.
 
 - Run locally: `python3 -m http.server` in this folder, then open http://localhost:8000
-- `js/world.js` city and streets, `js/people.js` skinned people and their movement, `js/actors.js` vehicles, `js/sim.js` driving, traffic, police, `js/missions.js` missions and fares, `js/ui.js` HUD and map, `js/audio.js` synthesised sound
+- `js/world.js` city and streets, `js/people.js` skinned people and their movement, `js/actors.js` vehicles, `js/sim.js` driving, traffic, police, `js/missions.js` and `js/jobs.js` missions and fares, `js/ui.js` HUD and map, `js/audio.js` synthesised sound
 - `js/places.js`, `js/campus.js` hand-built landmark models
 - `data/names.json` real names of shops, banks, clinics and offices from the Overture Maps places theme, made by `tools/build_names.py` and hung on the nearest shop front by `hangNames` in `js/world.js`. The pins are often a house or two off, so a board is close to its real spot, not exact. Board colours and the painted fronts in `js/fronts.js` are invented
 - `data/streets.json` streets whose shops are put in order by hand from pins and addresses in open data and public listings (Mela Road, Main Road, Hospital Road). Where the building footprints have a gap, the shop gets a small invented building
