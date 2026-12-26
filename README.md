@@ -10,6 +10,7 @@ An open-world browser game on the real street map of Lakhimpur Kheri, Uttar Prad
 - `js/bench.js` the speed test in the pause menu
 - `js/rooms.js` the 15 kinds of rooms behind shop fronts and landmark doors, `js/inside.js` and `js/doing.js` what can be done there. All rooms are invented; none copies a real interior
 - `tools/build_map.py` rebuilds `data/` from Overture Maps extracts and the Open Buildings height raster
+- `tools/flyovers.py` then puts the three highway flyovers with their service roads, and the wide water at Seth Ghat, into `data/map.json`; run `tools/bake_core.mjs` after it
 
 Map data © OpenStreetMap contributors and Overture Maps Foundation, available under the Open Database License (ODbL).  Shop names: Overture Maps places theme (Meta, Microsoft, Foursquare and others), CDLA Permissive 2.0 and Apache 2.0.
 
@@ -51,6 +52,14 @@ The models in `js/places.js` are original geometry. Photographs were only looked
 | LRP park | Amar Ujala photograph of July 2026 and its text: 60 by 9 m, in front of the PWD guest house, stone beds, deer, cow and calf, benches | Which side of the crossing it is on |
 | Roadways bus station | Amar Ujala photograph of March 2026. Position from the open places data and the loop lane around it. The paper says the old building was being taken down in September 2026 | Inside, yard, stalls |
 | Rajapur Mandi (Naveen Mandi Sthal, Kheri Road) | Photographs of the gate with the green board, an auction shed and the produce. The eight sheds stand on their footprints in the open building data, the lanes are from OpenStreetMap | Trader names (invented), carts, which shed sells what, the exact spot of the gate |
+| Rajapur flyover | Amar Ujala photographs of June 2026: pale blue concrete, wide pier caps with upright ends, girders, wind screen, black and white barriers, service road on each side. The paper gives about 700 m | Exact ends of the ramps, number of piers |
+| LRP and Chhauchh flyovers | The paper says they were built together with the one at Rajapur, 2022 to 2023 | Their look is copied from Rajapur |
+| Rajapur crossing to the canal bridge | Amar Ujala photograph of March 2026: plain concrete divider. The text gives 930 m and 14 m | Lamps, openings |
+| Seth Ghat | Amar Ujala photographs of November 2026: grassy bank, yellow and white building on a red foot, steps with steel rails, whitewashed trees, lights along the water | Where it is: a lane in the open map ends at the river there. The temple's shape |
+| Mukti Dham gate | Amar Ujala photograph of February 2026 | Where it is: the photo of the road shows the river bridge next to it. The sheds behind |
+| V-Mart building, Mela Road | Amar Ujala photograph of June 2026, on its outline from the building data | Sides, back, ground floor |
+| BPS Public School gate | Amar Ujala photograph of June 2026 | Which side of the road |
+| Arya Kanya Chauraha corner | Amar Ujala photograph of December 2026: hoardings, transformer, yellow fence, old tree | Which corner |
 | Railway overbridge | Nothing specific to this bridge | Course, length and the raised stretch are from the open map. Height, piers, kiosks and paint are typical of UP town flyovers |
 | Raniganj gali | Nothing specific to this lane | The lane's course and its jewellers and hardware trade are from the open data. Shop fronts and names are invented |
 | Christ Church | Two pointed arches, arcaded parapet, cross. The news photo does not say which Lakhimpur church it shows | Everything else |
