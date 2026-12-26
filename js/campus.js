@@ -4,10 +4,11 @@
 import * as THREE from 'three';
 import { arch } from './places.js';
 import { hash, TAU } from './util.js';
+import { leafyTree } from './trees.js';
 
 const W = '#f2ede2', RED = '#96232a';
 const goal = (b, x, z, s) => { for (const u of [-3.6, 3.6]) b.cyl(.06, .06, 2.4, x + u, 0, z, '#f5f5f0', { seg: 6 }); b.box(7.3, .12, .12, x, 2.4, z, '#f5f5f0'); for (const u of [-3.6, 3.6]) b.box(.05, .05, 1.4, x + u, 2.35, z + s * .7, '#ddd'); };
-export function tree(b, x, z, h, r, seed = 0) { b.cyl(.34, .2, h, x, 0, z, '#5e4c3c', { seg: 7 }); for (let i = 0; i < 6; i++) { const a = i * 2.4 + seed, q = i ? r * .6 : 0; b.geo(new THREE.IcosahedronGeometry(r * (i ? .62 : .8), 1), v => v > .4 ? '#62843a' : v > -.3 ? '#48692b' : '#345220', { x: x + Math.cos(a) * q, y: h + r * .3 + (i % 3 - 1) * r * .28, z: z + Math.sin(a) * q, sy: .85 }); } }
+export const tree = (b, x, z, h, r, seed = 0) => leafyTree(b, x, 0, z, h, r, Math.round(Math.abs(seed)) % 3 === 1 ? 1 : 0, seed);
 
 /* ---------- St. Don Bosco's College. +z is Kheri Road, +x the lane on the north west side ---------- */
 const FL = 3.4, TOPY = FL * 3, ZF = -20, ZW = ZF - 2.8, ZB = -31.2, GATE = [1, 50, -.287];
