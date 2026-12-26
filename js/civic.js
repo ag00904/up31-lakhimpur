@@ -1,5 +1,6 @@
 // Public places drawn from news photographs of 2025 and 2026: the park at LRP Chauraha, the roadways bus station and Gandhi Park.
 // Local metres, +z towards the street. See README for what is known and what is a guess.
+import { busLife } from './jagah.js';
 import * as THREE from 'three';
 import { hash, TAU } from './util.js';
 import { tree } from './campus.js';
@@ -74,7 +75,7 @@ export function bus(b, sign) {
   sign('bus', 0, 7.45, zf + .02, 6.2, 0, 1.55); sign('buslong', 0, 3.75, zf + .42, 8.6, 0, 1.75);
   // waiting hall you can walk through to the buses
   b.box(12, .25, 18, 0, 3.7, 0, '#c9c2b0', { bottom: true }); for (const z of [-7, -1.5, 4, 8.4]) for (const x of [-3.2, 3.2]) b.box(.5, 3.7, .5, x, .1, z, '#d9cf9f'); for (const x of [-4.8, 4.8]) for (const z of [-4.4, 1.2]) { b.box(.5, .06, 3, x, .5, z, '#7a4a2a', { bottom: true }); b.box(.08, .5, 3, x + Math.sign(x) * .25, .5, z, '#7a4a2a'); for (const q of [-1.2, 1.2]) b.box(.4, .5, .08, x, .1, z + q, '#4c4f52'); }
-  for (const x of [-1.6, 1.6]) { b.box(1.2, .06, .25, x, 3.6, 2, '#fff3c8', { glow: 1, bottom: true }); } b.box(5.8, 2.6, .1, 0, .1, -8.9, '#5a5348', { bottom: true });
+  for (const x of [-1.6, 1.6]) { b.box(1.2, .06, .25, x, 3.6, 2, '#fff3c8', { glow: 1, bottom: true }); }
   // lean-to roof and stalls in front
   b.quad([-6.6, 3, zf + 3.4], [-1.6, 3, zf + 3.4], [-1.6, 3.5, zf + .2], [-6.6, 3.5, zf + .2], '#8c8f8e'); for (const x of [-6.4, -1.8]) b.cyl(.05, .05, 3, x, 0, zf + 3.2, '#5b4a3a', { seg: 5 });
   b.box(3, 2.7, 2, -10, .1, zf + 1.5, '#22355e'); b.box(2.4, .5, .05, -10, 2.2, zf + 2.53, '#6d1f1c'); b.box(1.2, .9, .05, -10.3, 1.1, zf + 2.53, '#d7e4dc'); sign('booth', -10, 2.75, zf + 2.5, 2.9, 0, .62);
@@ -83,15 +84,16 @@ export function bus(b, sign) {
   // solar street light
   b.cyl(.07, .06, 5.6, -3.4, 0, zf + 4, '#4c4f52', { seg: 6 }); b.box(1.5, .06, .8, -3.4, 5.6, zf + 4, '#1c2a44', { bottom: true }); b.box(.8, .08, .22, -2.9, 5.1, zf + 4.2, '#fff0c0', { glow: 1, bottom: true });
   // depot yard behind with buses standing
+  busLife(b, sign);
   b.box(34, .05, 22, 0, 0, -20, '#9a9184'); [[-8, 0], [-3.4, 1], [6.6, 2]].forEach(([x, k]) => roadways(b, x, -19, k));
 }
 /** a standing roadways bus, 9 m, nose to +z */
 function roadways(b, x, z, k) {
-  const A = ['#f1efe8', '#e9e6dc', '#f1efe8'][k], B = ['#c4391d', '#2f6f4a', '#d9791e'][k]; b.box(2.4, 1.1, 9, x, .45, z, B, { bottom: true }); b.box(2.4, 1.5, 9, x, 1.55, z, A, { tx: .96 }); b.box(2.3, .12, 8.8, x, 3.05, z, '#d9d6cb');
-  for (const s of [-1, 1]) { for (let i = 0; i < 7; i++) b.box(.04, .75, 1, x + s * 1.19, 1.85, z - 3.7 + i * 1.18, '#26313a'); b.box(.03, .22, 9, x + s * 1.215, 1.42, z, '#f3b61f'); for (const q of [-2.7, 2.9]) b.geo(new THREE.CylinderGeometry(.48, .48, .28, 12).rotateZ(Math.PI / 2), '#17181a', { x: x + s * 1.08, y: .48, z: z + q }); b.box(.4, .18, .05, x + s * .8, .8, z + 4.52, '#fff6d8', { glow: .3 }); }
+  const A = ['#f1efe8', '#e9e6dc', '#f1efe8'][k], B = ['#a8201c', '#dd5f16', '#dd5f16'][k]; b.box(2.4, 1.1, 9, x, .45, z, B, { bottom: true }); b.box(2.4, 1.5, 9, x, 1.55, z, A, { tx: .96 }); b.box(2.3, .12, 8.8, x, 3.05, z, '#d9d6cb');
+  for (const s of [-1, 1]) { for (let i = 0; i < 7; i++) b.box(.04, .75, 1, x + s * 1.19, 1.85, z - 3.7 + i * 1.18, '#26313a'); b.box(.03, .1, 9, x + s * 1.215, 1.42, z, '#f3b61f'); if (k) for (let i = 0; i < 7; i++) { const u = i / 7, y0 = .5 + u * 1.2, w = .28; b.box(.03, .2, w + .3, x + s * 1.222, y0, z + 1.2 - u * u * 2.4, '#f1efe8'); b.box(.034, .2, w, x + s * 1.224, y0, z + 1.5 - u * u * 2.4, '#3f9a45'); } for (const q of [-2.7, 2.9]) b.geo(new THREE.CylinderGeometry(.48, .48, .28, 12).rotateZ(Math.PI / 2), '#17181a', { x: x + s * 1.08, y: .48, z: z + q }); b.box(.4, .18, .05, x + s * .8, .8, z + 4.52, '#fff6d8', { glow: .3 }); }
   b.box(2.1, 1, .05, x, 1.75, z + 4.5, '#26313a'); b.box(1.8, .3, .05, x, 2.78, z + 4.46, '#17181a'); b.box(2.1, .8, .05, x, 1.9, z - 4.5, '#26313a'); b.box(2, .4, 5, x, 3.17, z - 1, '#8d9094', { tx: .95 });
 }
-bus.solids = [[-9, 0, 6, 18, 9], [9, 0, 6, 18, 9], [0, -8.9, 5.8, .3, 3], ...[-7, -1.5, 4, 8.4].flatMap(z => [-3.2, 3.2].map(x => [x, z, .5, .5, 3.7])), [-10, 10.5, 3, 2, 2.7], [-5, 10.4, 2.6, 1.8, 2.3], [9.6, 10.4, 3, 1.8, 2.4], [7, 10, 1.1, .9, 2], [-8, -19, 2.4, 9, 3], [-3.4, -19, 2.4, 9, 3], [6.6, -19, 2.4, 9, 3]];
+bus.solids = [[-9, 0, 6, 18, 9], [9, 0, 6, 18, 9], ...[-7, -1.5, 4, 8.4].flatMap(z => [-3.2, 3.2].map(x => [x, z, .5, .5, 3.7])), [-10, 10.5, 3, 2, 2.7], [-5, 10.4, 2.6, 1.8, 2.3], [9.6, 10.4, 3, 1.8, 2.4], [7, 10, 1.1, .9, 2], [-8, -19, 2.4, 9, 3], [-3.4, -19, 2.4, 9, 3], [6.6, -19, 2.4, 9, 3]];
 bus.clear = [[0, 3, 28, 24], [0, -18, 30, 18]];
 
 /* ---------- Gandhi Park (Company Bagh) on Kachahri Road ---------- */

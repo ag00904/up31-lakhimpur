@@ -1,5 +1,6 @@
 // Landmark models. Shapes and colours follow photographs of the real buildings (see README for sources and for what is still a guess).
 // Everything is drawn in local metres with +z towards the street. sign(key, x, y, z, width) puts up a board from the sign atlas.
+import { bookingHall, courtYard } from './jagah.js';
 import * as THREE from 'three';
 import { crown, leafyTree } from './trees.js';
 import { hash } from './util.js';
@@ -41,11 +42,11 @@ const fence = (b, x0, x1, z, col, h = 1.3) => { for (const y of [.25, h - .15]) 
 const jali = (b, x, y, z) => { b.box(3.4, 1.7, .05, x, y, z, '#5c554a'); for (let i = 0; i <= 9; i++) b.box(.1, 1.7, .08, x - 1.7 + i * .378, y, z + .03, '#eee7d8'); for (let i = 0; i <= 5; i++) b.box(3.5, .1, .08, x, y + i * .32, z + .03, '#eee7d8'); };
 function station(b, sign) {
   const L = 76, H = 6.4, zf = 4.5, cream = '#f3eee2', red = '#96202f';
-  b.box(L, H, 9, 0, 0, 0, cream); b.box(L + .3, .3, 9.3, 0, H, 0, '#d8caa8'); b.box(L, .12, .3, 0, 3.15, zf + .12, '#c9b98f'); b.box(L, .7, .06, 0, 0, zf + .02, '#8b3a28');
+  bookingHall(b, sign, H); b.box(L + .3, .3, 9.3, 0, H, 0, '#d8caa8'); b.box(L, .12, .3, 0, 3.15, zf + .12, '#c9b98f'); for (const s of [-1, 1]) b.box(L / 2 - 3.6, .7, .06, s * (L / 4 + 1.8), 0, zf + .02, '#8b3a28');
   for (let x = -L / 2 + 1; x <= L / 2 - .9; x += 5.28) { if (Math.abs(x) < 5.6) continue; b.box(.42, H + .7, .75, x, 0, zf + .25, red); if (x > -34 && x < -7 || x > 24) jali(b, x + 2.64, .85, zf + .03); else b.box(1.7, 1.75, .06, x + 2.64, 1.1, zf + .02, '#2f3b40', { glow: .35 }); for (let i = 1; i < 6; i++) b.box(.05, 3, .05, x + i * .88, 3.3, zf + .02, '#dccfae'); }
   // portal
   for (const s of [-1, 1]) { b.box(1.05, 10.6, 3.6, s * 4.6, 0, zf + 1.6, red, { tx: .72 }); b.box(1.2, 2.7, 3.75, s * 4.6, 0, zf + 1.6, '#2b2a2c', { tx: .97 }); b.box(1.1, 1.9, .3, s * 3.55, 2.7, zf + 3.1, '#3f8fc0'); }
-  b.box(8.3, 6, 3, 0, 4.1, zf + 1.4, '#e6d8b4', { bottom: true }); b.box(7, 3.9, .1, 0, 0, zf + .02, '#29231f'); b.box(6.4, .12, 2.4, 0, 3.9, zf + 1.5, '#fff0c0', { glow: .9, bottom: true }); for (const y of [.5, .95]) for (const s of [-1, 1]) b.box(2.1, .06, .06, s * 2.2, y, zf + 3, '#444');
+  b.box(8.3, 6, 3, 0, 4.1, zf + 1.4, '#e6d8b4', { bottom: true }); b.box(6.4, .12, 2.4, 0, 3.9, zf + 1.5, '#fff0c0', { glow: .9, bottom: true }); for (const y of [.5, .95]) for (const s of [-1, 1]) b.box(2.1, .06, .06, s * 2.2, y, zf + 3, '#444');
   const m = zf + 2.92, mur = (w, h, x, y, c, o) => b.box(w, h, .05, x, y, m, c, o); // own drawing of the panel: old station house with three tiled roofs under a blue sky
   mur(7.9, 3.4, 0, 6.6, '#5aa0bf'); mur(7.9, .55, 0, 6.6, '#8fb06a'); for (const s of [-1, 1]) for (const k of [0, 1]) b.geo(new THREE.CircleGeometry(.62 - k * .15, 9), k ? '#3f6f3a' : '#56863f', { x: s * (3.1 + k * .5), y: 7.35 + k * .35, z: m + .05 });
   mur(4.4, 1, 0, 7.15, '#f3ead6'); for (const [x, w] of [[-1.6, .75], [-.55, .5], [0, .5], [.55, .5], [1.6, .75]]) arch(b, x, 7.15, m + .06, w * .7, .8, '#b8a27a', { t: .05, dark: '#4b3a34', seg: 6 });
@@ -69,7 +70,8 @@ function station(b, sign) {
   const X = 38, D = 6.3, g = '#8c9296', roof = i => i % 3 === 2 ? '#e9eef0' : '#3f7ba6'; b.box(2.4, .3, 17, X, D, -18.5, '#a9a69d', { bottom: true }); for (const s of [-1, 1]) { b.box(.08, .1, 17, X + s * 1.15, D + 1.3, -18.5, g); for (let i = 0; i <= 8; i++) b.box(.08, 2.6, .08, X + s * 1.15, D + .3, -26.8 + i * 2.075, g); } for (let i = 0; i < 6; i++) b.box(3, .1, 2.84, X, D + 2.9, -25.6 + i * 2.84, roof(i), { bottom: true });
   for (const z of [-10.6, -26.4]) { for (const s of [-1, 1]) for (const q of [-1, 1]) b.cyl(.13, .13, D, X + s, 0, z + q * .8, g, { seg: 6 }); const y0 = z > -20 ? .85 : 0, n = 14; for (let i = 0; i < n; i++) b.box(.72, .2, 2.2, X - 1.6 - i * .72, D - (i + 1) * (D - y0) / n, z, '#a9a69d', { bottom: true }); for (const q of [-1.05, 1.05]) { bar(b, [X - 1.2, D + 1.1, z + q], [X - 1.2 - n * .72, y0 + 1.1, z + q], .08, g); for (let i = 2; i < n; i += 4) { const y = D - (i + 1) * (D - y0) / n; bar(b, [X - 1.6 - i * .72, y, z + q], [X - 1.6 - i * .72, y + 2.9, z + q], .07, g); } } for (let i = 0; i < 5; i++) { const x0 = X - 1.2 - i * 2.02, x1 = x0 - 2.02, y = t => D + 2.95 - (D - y0) * (X - 1.2 - t) / (n * .72); b.quad([x1, y(x1), z + 1.4], [x0, y(x0), z + 1.4], [x0, y(x0), z - 1.4], [x1, y(x1), z - 1.4], roof(i)); b.quad([x1, y(x1), z - 1.4], [x0, y(x0), z - 1.4], [x0, y(x0), z + 1.4], [x1, y(x1), z + 1.4], '#6d7f8a'); } }
 }
-station.solids = [[0, 0, 76, 9, 7], [-4.6, 6, 1.2, 3.8, 10], [4.6, 6, 1.2, 3.8, 10], [0, -9.6, 84, 5.4, .85], [46, 2, 7, 7, 18], [-24.5, 21.9, 37, .3, 1.1], [24.5, 21.9, 37, .3, 1.1], [-28, 8.4, .8, .8, 3.4], [-16, 8.4, .8, .8, 3.4], ...[-1, 1].flatMap(s => [0, 1, 2, 3].map(i => [s * (9 + i * 3.5), 15, 1, .3, 7])), [27, 24, .4, .4, 15], [38, -26.4, 2.4, 2.2, 6]];
+station.solids = [[-24.5, 0, 27, 9, 7], [24.5, 0, 27, 9, 7], [0, 0, 22, 9, 6.4, 3.9], [-10.3, 0, 1.2, 8, 3.9], [-7.3, 4.35, 7.4, .3, 3.9], [7.3, 4.35, 7.4, .3, 3.9], [-9, -4.35, 4, .3, 3.9], [9, -4.35, 4, .3, 3.9], [9.2, -6.2, 3, 1.6, 3.3], [-22.3, -5.7, 38, 2.5, .85], [22.3, -5.7, 38, 2.5, .85], [-4.6, 6, 1.2, 3.8, 10], [4.6, 6, 1.2, 3.8, 10], [0, -9.6, 84, 5.4, .85], [46, 2, 7, 7, 18], [-24.5, 21.9, 37, .3, 1.1], [24.5, 21.9, 37, .3, 1.1], [-28, 8.4, .8, .8, 3.4], [-16, 8.4, .8, .8, 3.4], ...[-1, 1].flatMap(s => [0, 1, 2, 3].map(i => [s * (9 + i * 3.5), 15, 1, .3, 7])), [27, 24, .4, .4, 15], [38, -26.4, 2.4, 2.2, 6]];
+station.floors = [[0, 0, 22, 9, .12, .12], [0, -5.45, 6.6, 2, .12, .85], [0, -6.8, 6.6, .8, .85, .85], [0, -9.6, 84, 5.4, .85, .85], [-22.3, -5.7, 38, 2.5, .85, .85], [22.3, -5.7, 38, 2.5, .85, .85]];
 
 /* ---------- Sankata Devi Mandir: pink hall on dark tiled pillars (repainted from yellow, news photos of 2026), golden dome, street gate with three painted niches, old peepal with shrines ---------- */
 function mandir(b, sign) {
@@ -125,6 +127,7 @@ function court(b, sign) {
   const W = '#eef0f0', R = '#b5523f', C = '#8d3526', ring = { t: .3, dark: '#33262a', key: W };
   for (const s of [-1, 1]) { b.box(11.5, 4.5, 7, s * 9.6, 0, -3.5, W); b.box(11.5, 2, 7.04, s * 9.6, 0, -3.5, R); row(b, 4, 2.7, s * 9.7, 0, .04, 1.75, 3.3, R, ring); b.box(12, .28, 7.7, s * 9.6, 4.5, -3.4, C, { bottom: true }); b.box(11.7, .5, 7.2, s * 9.6, 4.78, -3.5, W); }
   b.box(28, 2.5, 4.4, 0, 4.7, -5, W); b.box(28.6, .24, 5, 0, 7.2, -5, C, { bottom: true }); for (let x = -12; x <= 12; x += 3) { if (Math.abs(x) < 5) continue; b.box(1.1, .55, .06, x, 5.9, -2.77, '#4b4a4c'); b.box(1.5, .1, .5, x, 6.55, -2.55, W, { bottom: true }); }
+  courtYard(b, sign);
   // porch
   b.box(8.6, 4.9, 6, 0, 0, 0, W); b.box(8.64, 2.4, 6.04, 0, 0, 0, R); b.box(9.4, .35, 6.8, 0, 4.9, .1, C, { bottom: true }); arch(b, 0, 0, 3.05, 2.4, 3.9, R, { ...ring, t: .38 }); for (const x of [-2.9, 2.9]) arch(b, x, .3, 3.05, 1.3, 3, R, ring);
   b.box(8, 3.4, 5, 0, 5.2, -2.6, W); b.box(8.7, .3, 5.6, 0, 8.6, -2.6, C, { bottom: true }); b.box(8, .5, 5, 0, 8.9, -2.6, W); for (const x of [-2.4, 0, 2.4]) { b.box(1.1, .7, .06, x, 6.5, -.07, '#4b4a4c'); b.box(1.5, .1, .5, x, 7.3, .15, C, { bottom: true }); } b.box(5.6, 1.5, .3, 0, 9.2, -.3, '#cfc9bd'); sign('court', 0, 9.3, -.1, 4.9);
