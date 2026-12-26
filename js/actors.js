@@ -95,7 +95,7 @@ export class Vehicles {
   }
   begin() { this.n = {}; this.wn = {}; this.u = 0; }
   draw(v) {
-    const s = this.sets[v.type], T = TYPES[v.type], i = this.n[v.type] || 0; if (i >= this.cap) return; this.n[v.type] = i + 1; const o = this.o; o.position.set(v.x, .06 + (v.y || 0), v.z); o.rotation.set((v.pitch || 0) + (v.tilt || 0), v.h, v.roll || 0); o.updateMatrix(); s.setMatrixAt(i, o.matrix); s.setColorAt(i, v.color);
+    const s = this.sets[v.type], T = TYPES[v.type], i = this.n[v.type] || 0; if (i >= this.cap) return; this.n[v.type] = i + 1; const o = this.o; o.position.set(v.x, (v.gy ?? .06) + (v.y || 0), v.z); o.rotation.set((v.pitch || 0) + (v.tilt || 0), v.h, v.roll || 0); o.updateMatrix(); s.setMatrixAt(i, o.matrix); s.setColorAt(i, v.color);
     let ax = o.matrix; if (!T.bike) { const g = this.g; g.position.copy(o.position); g.rotation.set(v.tilt || 0, v.h, 0); g.updateMatrix(); ax = g.matrix; } // the body moves on its springs, the wheels stay on the road
     if (this.u < 160) { const g = this.g; g.position.copy(o.position); g.position.y += .025; g.rotation.set(v.tilt || 0, v.h, 0); g.scale.set(T.wid * (T.bike ? .75 : 1.2), 1, T.len * (T.bike ? .95 : 1.12)); g.updateMatrix(); this.under.setMatrixAt(this.u++, g.matrix); g.scale.setScalar(1); g.updateMatrix(); }
     for (let k = 0; k < T.wheels.length; k++) { const [x, z, r, w = .17] = T.wheels[k]; for (const sd of x ? [-1, 1] : [1]) { const W = this.wheels[T.wk], N = this.wn[T.wk] || 0; if (N >= 200) break; const q = this.w; q.position.set(x * sd, r, z); q.rotation.set((v.spin || 0) / r, z > 0 ? (v.steer || 0) : 0, 0); q.scale.set(w, r, r); q.updateMatrix(); this.wn[T.wk] = N + 1; W.setMatrixAt(N, this.m.multiplyMatrices(ax, q.matrix)); } }

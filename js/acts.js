@@ -9,7 +9,7 @@ let A = null;
 export const busy = () => !!A;
 /** play move k. o: say and run happen at time o.at; face: angle to turn to; sit: place on a seat; partner: the other person's move; hold: stay in the move until stop() */
 export function act(k, o = {}) {
-  const p = P(), M = MOVES[k]; if (A) finish(true); A = { k, M, t: 0, w: 0, o, at: o.at ?? M.k * .55, done: false, yaw0: G.cam.yaw, x: p.x, z: p.z, snd: 0, moved: false, len: o.len || M.k }; G.act = A; p.move = { k, t: 0, w: 0 }; p.act = null; p.stride = 0; if (o.put) Object.assign(p, o.put); if (o.partner) { const q = o.who || nearPed(); if (q) { q.was = { h: q.h, act: q.act, move: q.move }; q.act = null; q.move = { k: o.partner, t: 0 }; A.q = q; } }
+  const p = P(), M = MOVES[k]; if (A) finish(true); A = { k, M, t: 0, w: 0, o, at: o.at ?? M.k * .55, done: false, yaw0: G.cam.yaw, x: p.x, z: p.z, snd: 0, moved: false, len: o.len || M.k }; G.act = A; p.move = { k, t: 0, w: 0 }; p.act = null; p.stride = 0; p.sp = 0; if (o.put) Object.assign(p, o.put); if (o.partner) { const q = o.who || nearPed(); if (q) { q.was = { h: q.h, act: q.act, move: q.move }; q.act = null; q.move = { k: o.partner, t: 0 }; A.q = q; } }
   // look at it from the front, a little to one side, wherever there is room for the camera
   const h = o.face ?? p.h; A.h = h; A.cam = null; let far = 1.3; for (const a of [.7, -.7, 1.25, -1.25, 1.9, -1.9, 2.6, -2.6]) { const y = h + Math.PI + a; let s = .5; while (s < 3 && !solidAt(p.x - Math.sin(y) * s, p.z - Math.cos(y) * s, p.y + 1.2, .25)) s += .3; if (s > far + .4) { far = s; A.cam = y; } if (s >= 3) break; }
 }
@@ -43,6 +43,6 @@ function set(k) { if (sets[k]) return sets[k]; const m = new THREE.InstancedMesh
 function put(k, x, y, z, h, tilt = 0) { const m = set(k), i = n[k] || 0; if (i >= 24) return; n[k] = i + 1; o3.position.set(x, y, z); o3.rotation.set(tilt, h, 0, 'YXZ'); o3.updateMatrix(); m.setMatrixAt(i, o3.matrix); }
 export function draw(list) {
   if (!scene) return; n = {}; for (const p of list) { const H = p.hands, q = p.held; if (!p.move || !H || !q || p.gone) continue; const [g, h] = q; if (g && THINGS[g]) { const two = THINGS[g][1]; put(g, two ? (H[0] + H[3]) / 2 : H[0], two ? (H[1] + H[4]) / 2 : H[1], two ? (H[2] + H[5]) / 2 : H[2], p.h, g === 'book' ? .5 : 0); }
-    if (h === 'fly') { const t = (p.move.t ?? 0) - 2.1, s = .1 + t * 1.5; put('flower', (H[0] + H[3]) / 2 + Math.sin(p.h) * s, (H[1] + H[4]) / 2 + .5 * t - 2.6 * t * t, (H[2] + H[5]) / 2 + Math.cos(p.h) * s, p.h + t * 5); } else if (h && THINGS[h]) { const two = THINGS[h][1], sip = h === 'cup' || h === 'glass' ? p.tip || 0 : 0; put(h, two ? (H[0] + H[3]) / 2 : H[3], two ? (H[1] + H[4]) / 2 : H[4], two ? (H[2] + H[5]) / 2 : H[5], p.h, -sip); } }
+    if (h === 'fly') { const t = (p.move.t ?? 0) - 2.1, s = .1 + t * 1.5; put('flower', (H[0] + H[3]) / 2 + Math.sin(p.h) * s, (H[1] + H[4]) / 2 + .5 * t - 2.6 * t * t, (H[2] + H[5]) / 2 + Math.cos(p.h) * s, p.h + t * 5); } else if (h && THINGS[h]) { const two = THINGS[h][1], sip = h === 'cup' || h === 'glass' ? p.pour || 0 : 0; put(h, two ? (H[0] + H[3]) / 2 : H[3], two ? (H[1] + H[4]) / 2 : H[4], two ? (H[2] + H[5]) / 2 : H[5], p.h, -sip); } }
   for (const k in sets) { const m = sets[k]; m.count = n[k] || 0; m.visible = m.count > 0; if (m.count) m.instanceMatrix.needsUpdate = true; }
 }
