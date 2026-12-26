@@ -82,7 +82,7 @@ export function init(scene) {
   spot({ ...L('ragghu', -11.25, -22.6), r: 1.9, y: 2.4, label: 'Offer flowers to Radha Krishna', run() { sfx('ding'); G.hp = 100; say('Radhe Radhe. You feel at peace.'); } });
 }
 export function tick(dt) {
-  const p = P(); for (const k in CREW) { const d = dist(S()[k], p), R = k === 'mandi' ? 190 : 125; if (d < R && !crews[k] && !G.title) crews[k] = CREW[k]().map(o => makePed(o.x, o.z, o.h, { keep: true, safe: true, ...o })); else if (d > R + 40 && crews[k]) { for (const q of crews[k]) q.gone = true; crews[k] = null; } }
+  const p = P(); for (const k in CREW) { const d = dist(S()[k], p), R = k === 'mandi' ? 190 : 125; if (d < R && !crews[k] && !G.title) crews[k] = CREW[k]().map(o => makePed(o.x, o.z, o.h, { keep: true, safe: true, crowd: true, ...o })); else if (d > R + 40 && crews[k]) { for (const q of crews[k]) q.gone = true; crews[k] = null; } }
   G.calm = p.y < -10 ? 'Not in here' : inside('bosco', -40, 33, -111, 48) && Math.abs(p.y) < 20 ? 'Not inside the school' : null; if (state.assembly > 0) state.assembly -= dt; if (game) { if (G.over || p.car) { game = null; G.freeze = false; G.meter = null; ball.visible = false; } else game.tick(dt); }
   if (load && (p.car || G.over || p.down > 0 || p.y < -10)) { load = null; p.carry = 0; say('You dropped the sack'); } sackM.visible = !!load; if (load) { const b = -.12; sackM.position.set(p.x + Math.sin(p.h) * b, p.y + 1.62 + Math.sin(p.phase * 2) * .015, p.z + Math.cos(p.h) * b); sackM.rotation.y = p.h; }
 }
