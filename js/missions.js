@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { W, nearestRoad, route, along, inWater } from './world.js';
 import * as DO from './doing.js';
 import { jobs } from './jobs.js';
-import { G, makeVehicle, makePed, removeVehicle, setStars, enterCar, leaveCar, teleport, randomLook, pursue, crime } from './sim.js';
+import { act } from './acts.js';
+import { G, nearestCar, makeVehicle, makePed, removeVehicle, setStars, enterCar, leaveCar, teleport, randomLook, pursue, crime } from './sim.js';
 import { dist, rand, pick, rng, clamp } from './util.js';
 /* A mission is a list of steps. A step has: text, at() target, enter(), tick(dt) -> true when finished. */
 export const J = { done: 0, cur: null, step: null, target: null, fare: null, laddus: [], got: new Set(), offer: null, blocked: null, timer: 0, lost: {} };
@@ -78,5 +79,5 @@ export function tick(dt) {
   const c = P().car, g = S().garage; if (c && (G.stars || c.hp < c.T.hp * .85) && Math.abs(c.f) < 3 && (near(g, 6) || near(spot(g), 6)) && !(J.cur?.id === 'steal') && !G.fading) { if (G.money < 100) { if (!g.nag) G.hooks.toast('Pappan wants ₹100 for a respray'); g.nag = true; } else { G.fading = true; G.hooks.fade(() => { G.money -= 100; c.hp = c.T.hp; c.color.set(pick(c.T.paints)); setStars(0); G.fading = false; G.hooks.sfx('good'); G.hooks.toast('Fresh paint, clean record'); }); } } else if (!near(g, 20)) g.nag = false;
 }
 /** chai heals; offered as the action button near the stall */
-export const nearChai = () => !P().car && near({ x: S().chai.x + Math.sin(S().chai.h) * 3, z: S().chai.z + Math.cos(S().chai.h) * 3 }, 4.5) && G.hp < 100;
-export function drinkChai() { if (G.money < 10) return G.hooks.toast('Chai is ₹10'); G.money -= 10; G.hp = 100; G.hooks.sfx('good'); G.hooks.toast('Kadak chai. Health restored.'); }
+export const nearChai = () => !P().car && near({ x: S().chai.x + Math.sin(S().chai.h) * 3, z: S().chai.z + Math.cos(S().chai.h) * 3 }, 4.5) && !G.act && !J.cur && !(nearestCar(1.6) && !nearestCar(1.6).driver);
+export function drinkChai() { if (G.money < 10) return G.hooks.toast('Chai is ₹10'); G.money -= 10; const c = S().chai, p = P(); act('tea', { face: Math.atan2(c.x - p.x, c.z - p.z), partner: 'give', at: 7.2, say: 'Kadak chai. Health restored.', run() { G.hp = 100; } }); }
