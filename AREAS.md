@@ -1,6 +1,6 @@
 # Lakhimpur, area by area
 
-What stands where in the game compared with the real city. Updated with every round. Last update: 26 December 2026.
+What stands where in the game compared with the real city. For every place: first decide what to search for, then search, study what comes up, and only then build. Updated with every round. Last update: 26 December 2026.
 
 - **Matched**: the main buildings or the street were drawn after photographs and stand where open data puts them.
 - **Started**: true streets, building outlines and shop names, and one or two places matched. The houses between them are invented fronts.
@@ -22,7 +22,7 @@ What stands where in the game compared with the real city. Updated with every ro
 | Kheri Road, Awas Vikas | Started | Don Bosco School | Colony parks |
 | Rajapur | Matched | The flyover with its service roads, the road to the canal bridge widened to 14 m with its divider (photos of March and June 2026), Mandi, the old brick Chakbandi office with ivy (photo of 2026, exact spot a guess), Balaji Mandir (photos) | Buildings along the service road |
 | LRP Chauraha, Sitapur Road | Started | The flyover and service roads, arrow signs, park with the deer and cow | Showrooms, guest house. The flyover copies the one at Rajapur |
-| Gola Road, Rajgarh, Basant Vihar | Started | Tulsi Hospital, Ragghu Mandir | Road being widened, Lucknow Public School |
+| Gola Road, Rajgarh, Basant Vihar | Started | Tulsi Hospital, Ragghu Mandir with both temples and the pond (photos) | Road being widened, Lucknow Public School |
 | Chhauch | Started | The flyover and service roads, copied from the one at Rajapur | Houses and shops along the service road |
 | Shahpura Kothi, Naurangabad road | Started | Kalam Dawat Chauraha with its pen and inkpot (shape is a guess, known from reports only), tyre shops on the roadside (photos of 2026), named shops and hospitals | Shops one by one. Which of two crossings is Naurangabad Chauraha is a guess, taken from the 700 m that a report gives |
 | Hidayat Nagar | Started | Lanes of interlocking bricks with open drains, three rubbish plots with buffaloes (photos of 2026) | The crossing itself, Masjid Huda. The exact plots are a guess |

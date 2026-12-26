@@ -67,7 +67,8 @@ export function init(scene) {
   spot({ ...L('mandir', 0, 14), r: 5, label: 'Ring the bell and pray', run() { sfx('ding'); setTimeout(() => sfx('ding'), 450); G.hp = 100; say('Jai Mata Di. You feel at peace.'); } });
   for (const k of W.shrines || []) { const m = LABELS[k], [, z0, , d] = S()[k].front; spot({ ...L(k, 0, z0 + d / 2 - .6), r: 3.2, label: 'Ring the bell and pray', run() { sfx('ding'); setTimeout(() => sfx('ding'), 450); G.hp = 100; say(`${m || 'The temple'}. You feel at peace.`); } }); }
   const z = S().bazaar.road; spot({ x: z.x, z: z.z, r: 9, when: () => !!state.goods, label: () => `Sell your ${state.goods.n}`, run: sell });
-  spot({ ...L('ragghu', 0, -7.2), r: 2.6, y: 2.4, label: 'Pray to Hanuman ji', run() { sfx('ding'); setTimeout(() => sfx('ding'), 500); G.hp = 100; say('Jai Bajrangbali. You feel at peace.'); } });
+  spot({ ...L('ragghu', -16.6, 21.5), r: 2.4, y: 2.15, label: 'Pray to Hanuman ji', run() { sfx('ding'); setTimeout(() => sfx('ding'), 500); G.hp = 100; say('Jai Bajrangbali. You feel at peace.'); } });
+  spot({ ...L('ragghu', -11.25, -22.6), r: 1.9, y: 2.4, label: 'Offer flowers to Radha Krishna', run() { sfx('ding'); G.hp = 100; say('Radhe Radhe. You feel at peace.'); } });
 }
 export function tick(dt) {
   const p = P(); for (const k in CREW) { const d = dist(S()[k], p), R = k === 'mandi' ? 190 : 125; if (d < R && !crews[k] && !G.title) crews[k] = CREW[k]().map(o => makePed(o.x, o.z, o.h, { keep: true, safe: true, ...o })); else if (d > R + 40 && crews[k]) { for (const q of crews[k]) q.gone = true; crews[k] = null; } }
