@@ -1,6 +1,6 @@
-// Two large places that can be walked into, drawn from photographs. The layouts come from open data:
+// A large place that can be walked into, drawn from photographs. The layouts come from open data:
 // the footprints in OpenStreetMap and Overture, and Google Open Buildings 2.5D Temporal (CC BY 4.0) where the footprints have a gap.
-// St. Don Bosco's College on Kheri Road and the Rajapur mandi (Naveen Mandi Sthal). See README for what is still a guess.
+// St. Don Bosco's College on Kheri Road. The Rajapur mandi is in js/mandi.js. See README for what is still a guess.
 import * as THREE from 'three';
 import { arch } from './places.js';
 import { hash, TAU } from './util.js';
@@ -70,52 +70,3 @@ bosco.solids = [...[[-1, -29, 58, 18, 12, 3.2], [-16, -34.7, 28, 7, 3.3], [15, -
   [26.4, -14, 10.2, 33.2, 7], [-33.2, -20, 6.2, 52, 7], [-18.8, 8.6, 22, 8, 7], [20, 33, 13, 15, 7], [20, 41.4, 3, 3, 10], [BLK[0], BLK[1], BLK[3], BLK[4], 11, -9, BLK[2]], [-26.6, -78.5, 1.6, 29, .9],
   ...WALLS.map(([w, d, x, z]) => [x, z, w + .06, d, 2]), [-19, -11, .3, .3, 3], [9, -11, .3, .3, 3], [17, 5, .2, .2, 9], ...[-1, 1].map(s => [...gateS(s), 6.6, .4, 2.6, -9, GATE[2]]), ...TREES.map(([x, z]) => [x, z, .6, .6, 5])];
 bosco.clear = [[0, -83, 60, 60], [-3, -18, 72, 66], [2, 30, 64, 44], [-35.2, -77, 11, 42, .12]];
-
-/* ---------- Rajapur mandi. Local axes are the map axes, origin at MANDI ---------- */
-export const MANDI = [1470, 1800]; const Q = (x, z) => [x - MANDI[0], z - MANDI[1]];
-/** open auction sheds, from the open building footprints: centre, length, width, heading of the long side */
-export const SHEDS = [[1417, 1817, 92.9, 13.5, -3.78, 'veg'], [1422, 1867, 45.8, 12, -.68, 'veg'], [1556, 1892, 88.9, 13.3, -5.43, 'onion'], [1527, 1678, 60.9, 13.5, -5.41, 'grain'], [1658, 1773, 84.4, 13.4, -2.3, 'grain'], [1610, 1829, 88.6, 13.5, -5.41, 'grain'], [1584, 1860, 88.5, 13.4, -5.44, 'onion'], [1663, 1683, 42, 13.3, -2.31, 'grain']].map(([x0, z0, L, w, h, k]) => { const [x, z] = Q(x0, z0); return { x, z, h, L, w, k }; });
-const MG = { x: Q(1322, 0)[0], z: Q(0, 1872.2)[1], h: Math.atan2(-23, -5) }; // gate across the entry road, facing Kheri Road
-const at = (s, u, v) => [s.x + Math.cos(s.h) * u + Math.sin(s.h) * v, s.z - Math.sin(s.h) * u + Math.cos(s.h) * v]; // u across, v along
-export const mandiAt = (i, u, v) => { const [x, z] = at(SHEDS[i], u, v); return [x + MANDI[0], z + MANDI[1]]; };
-const frame = (b, s, f) => { const keep = b.base.clone(); b.base = keep.clone().multiply(new THREE.Matrix4().makeRotationY(s.h).setPosition(s.x, 0, s.z)); f(); b.base = keep; };
-const mix = (a, k) => a[(hash(k) * a.length) | 0];
-/** a heap of round things: a bumpy mound whose facets take slightly different colours */
-function heap(b, x, y, z, r, h, cols, seed) { const g = new THREE.SphereGeometry(1, 26, 11, 0, TAU, 0, Math.PI / 2).toNonIndexed(), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const k = 1 + (hash(Math.round(p.getX(i) * 40) + Math.round(p.getZ(i) * 40) * 3 + seed) - .5) * .22; p.setXYZ(i, p.getX(i) * k, p.getY(i) * k, p.getZ(i) * k); } let n = seed * 7; b.geo(g, () => mix(cols, n++), { x, y, z, sx: r, sy: h, sz: r }); }
-function crate(b, x, y, z, ry, c, fill, seed) { const keep = b.base.clone(); b.base = keep.clone().multiply(new THREE.Matrix4().makeRotationY(ry).setPosition(x, y, z)); b.box(.62, .3, .42, 0, 0, 0, c, { tx: 1.06, tz: 1.06 }); if (fill) for (let i = 0; i < 6; i++) b.geo(new THREE.IcosahedronGeometry(.11, 0), mix(fill, seed + i), { x: -.2 + (i % 3) * .2, y: .32, z: (i / 3 | 0) * .2 - .1 }); b.base = keep; }
-const sack = (b, x, y, z, ry, c) => b.geo(new THREE.SphereGeometry(1, 7, 5), c, { x, y: y + .2, z, ry, sx: .48, sy: .23, sz: .29 });
-const TOM = ['#d8321e', '#e2472a', '#c4281a', '#ea6a34'], ONI = ['#8f4a63', '#a05a70', '#7c3b52', '#b0707e'], GRN = ['#7fa63a', '#94b84a', '#648c2c', '#a9c45c'], POT = ['#c79a5c', '#b5874a', '#d8b070'], GAR = ['#efe8d8', '#e2d6bf', '#f6f1e6'], WHT = ['#d9b25c', '#cfa54c', '#e4c270'], GOOD = [TOM, GRN, POT, GAR, ONI, TOM];
-function shed(b, s, n, sign) {
-  const { L, w, k } = s, h = 4.6, top = h + w * .2, iron = '#5b5450', tin = ['#8d7f70', '#97897a', '#847564', '#7d8488'];
-  b.box(w, .45, L, 0, 0, 0, '#a89a86'); b.box(w + .3, .1, L + .3, 0, .38, 0, '#c4b8a2'); const bays = Math.round(L / 6), g = L / bays;
-  for (let i = 0; i <= bays; i++) { const z = (i - bays / 2) * g; for (const u of [-1, 1]) { b.box(.2, h - .4, .2, u * (w / 2 - .3), .45, z, iron); } b.box(w - .4, .14, .14, 0, h, z, iron, { bottom: true }); b.box(.12, top - h, .12, 0, h, z, iron); for (const u of [-1, 1]) { const a = u * (w / 2 - .3); b.quad([a, h, z - .06], [a, h + .16, z - .06], [0, top, z - .06], [0, top - .18, z - .06], iron); } }
-  for (const u of [-1, 1]) { const e = u * (w / 2 + .9), y0 = h - .25; for (let i = 0; i < L / 1.6; i++) { const z = -L / 2 + (i + .5) * 1.6, d = .8; const q = [[e, y0, z - d], [e, y0, z + d], [0, top + .12, z + d], [0, top + .12, z - d]], c = mix(tin, i * 3 + n * 17 + u); u > 0 ? b.quad(q[3], q[2], q[1], q[0], c) : b.quad(...q, c); } }
-  for (const v of [-1, 1]) { const z = v * (L / 2 + .02), c = '#8a6a52'; b.tri([-w / 2, h - .1, z], [w / 2, h - .1, z], [0, top, z], c); b.box(w, 1, .08, 0, h - 1, z, c); for (let i = 0; i < w / .5; i++) b.box(.05, 1.05, .1, -w / 2 + i * .5, h - 1.02, z, '#77583f'); }
-  b.box(.16, .16, L * .9, 0, h - .35, 0, '#f4f8ff', { glow: .5, bottom: true });
-  // banners of the traders (invented names) on the two ends
-  for (const v of [-1, 1]) for (let i = 0; i < 2; i++) { const u = (i - .5) * w * .46, th = v > 0 ? 0 : Math.PI, [x, z] = at(s, u, v * (L / 2 + .12)); sign('m' + (n * 2 + i + (v > 0 ? 0 : 1)) % 6, x, h - .75, z, w * .4, s.h + th, 1.15); }
-  // goods on the platform, a clear aisle down the middle
-  for (let i = 0; i < bays; i++) for (const u of [-1, 1]) { const z = (i + .5 - bays / 2) * g, x = u * w * .3, q = i * 5 + (u > 0 ? 2 : 0) + n * 31, r = hash(q); if (r < .1) continue;
-    if (k === 'veg') { const c = GOOD[(i + (u > 0 ? 3 : 0) + n) % GOOD.length]; if (r < .55) heap(b, x, .46, z, 1.5, .75, c, q); else for (let j = 0; j < 9; j++) crate(b, x - .8 + (j % 3) * .75, .46 + (j / 3 | 0) * (j % 3 === 1 ? 0 : .33), z - .9 + (j / 3 | 0) * .55, hash(q + j) * .3, mix(['#c4281e', '#2f8a45', '#2868b0', '#8a8d90'], q + j), j > 5 || j % 3 === 1 ? c : null, q + j); }
-    else { const c = k === 'onion' ? ONI : POT.concat(['#d9cfae', '#cdbf96']); if (k === 'grain' && r < .4) heap(b, x, .46, z, 1.7, .95, WHT, q); else for (let j = 0; j < 14; j++) { const a = j % 5, l = j / 5 | 0; sack(b, x - .9 + (l * .22) + a % 2 * .95 + (a > 3 ? .45 : 0), .46 + l * .38, z - 1.2 + (a / 2 | 0) * .72 + l * .2, hash(q + j) * .4, mix(c, q + j)); } } }
-}
-/** green gantry board and the stepped gate behind it, as photographed; one opening is the road */
-function mandiGate(b, sign) {
-  const C = '#efe3c2', O = '#c8502c', p = [-5.4, 3.4, 11.2]; for (const x of p) { b.box(1.3, 5.2, 1.5, x, 0, 0, C); for (const s of [-1, 1]) b.box(.16, 5.3, 1.6, x + s * .66, 0, 0, O); b.box(1, 1.5, .08, x, 1.2, .8, '#d9cba0'); b.box(1.7, .4, 1.9, x, 0, 0, O); }
-  b.box(18.6, .9, 1.5, 2.9, 5.9, 0, C, { bottom: true }); b.box(18.9, .16, 1.7, 2.9, 6.8, 0, O); b.box(5, .5, 1.5, -1, 6.9, 0, C); b.box(5.2, .14, 1.6, -1, 7.4, 0, O); b.box(5, .5, 1.5, 7.3, 6.9, 0, C); b.box(5.2, .14, 1.6, 7.3, 7.4, 0, O); for (const x of p) for (const s of [-1, 1]) for (let i = 0; i < 3; i++) if (x + s > -7 && x + s < 13) b.box(.6, .75 - i * .22, 1.45, x + s * (.95 + i * .6), 5.2 + i * .23, 0, i % 2 ? '#e6d8b2' : C, { bottom: true });
-  for (const x of [-7.4, 5.6]) for (const [u, v] of [[-.35, -.35], [.35, -.35], [.35, .35], [-.35, .35]]) b.box(.09, 8.6, .09, x + u, 0, 4.4 + v, '#3a4640'); for (const x of [-7.4, 5.6]) for (let i = 0; i < 10; i++) for (const v of [-.35, .35]) { b.quad([x - .35, i * .85, 4.4 + v], [x - .28, i * .85, 4.4 + v], [x + .35, i * .85 + .85, 4.4 + v], [x + .28, i * .85 + .85, 4.4 + v], '#3a4640'); } b.box(14.4, .18, .8, -.9, 7, 4.4, '#3a4640'); b.box(14.6, 2.1, .16, -.9, 7.1, 4.75, '#17603f', { bottom: true });
-  const [x, z] = at(MG, -.9, 4.85); sign('mandigate', x, 7.35, z, 7.2, MG.h, 1.75);
-}
-export function mandi(b, sign) {
-  SHEDS.forEach((s, n) => frame(b, s, () => shed(b, s, n, sign))); frame(b, MG, () => mandiGate(b, sign));
-  // yard around the vegetable sheds, spilled leaves, carts, tarpaulins, weighing scale and a truck being unloaded
-  for (const i of [0, 1, 2]) frame(b, SHEDS[i], () => { const s = SHEDS[i]; b.box(s.w + 9, .035, s.L + 6, 0, 0, 0, '#9d8c74'); for (let j = 0; j < 26; j++) { const u = (hash(j + i * 50) < .5 ? -1 : 1) * (s.w / 2 + .8 + hash(j * 3 + i) * 3), v = (hash(j * 7 + i) - .5) * s.L; b.box(.3 + hash(j) * .5, .02, .25, u, .03, v, mix(['#7f8d3f', '#c9b88f', '#b3473a', '#8d7a5c'], j)); }
-    for (let j = 0; j < 4; j++) { const v = (j - 1.5) * s.L * .24, u = -(s.w / 2 + 2.6); b.box(1.5, .1, 2.2, u, .75, v, '#7a5636', { bottom: true }); for (const q of [-.8, .8]) b.geo(new THREE.TorusGeometry(.42, .04, 5, 12).rotateY(Math.PI / 2), '#2a2320', { x: u + q, y: .45, z: v }); heap(b, u, .84, v, .75, .34, GOOD[(j + i * 2) % 6], j + i * 9); if (j % 2) { b.box(.05, 2.4, .05, u - .8, 0, v, '#8a5832'); b.box(2.2, .05, 2.2, u, 2.4, v, ['#2f8a45', '#e0742c', '#2f6db0'][(i + j) % 3], { bottom: true }); } } });
-  frame(b, SHEDS[1], () => { const s = SHEDS[1], u = -(s.w / 2 + 3); b.box(1.4, .14, 1.4, u, .03, 0, '#8f9a9c'); b.box(.1, 1.3, .1, u, .1, -.8, '#5b5f61'); b.box(.5, .36, .12, u, 1.4, -.8, '#c4281e'); b.box(.4, .2, .02, u, 1.48, -.73, '#e8f4e0', { glow: .8 }); });
-  for (const [x0, z0, r, s] of [[1465, 1905, 3, 1], [1490, 1850, 2.8, 2], [1502, 1800, 3.2, 3], [1540, 1790, 3, 4], [1600, 1820, 3.2, 5], [1566, 1900, 3, 6], [1620, 1800, 2.8, 7], [1350, 1850, 2.8, 8]]) { const [x, z] = Q(x0, z0); tree(b, x, z, 4.4, r, s); }
-}
-mandi.solids = [...SHEDS.flatMap(s => { const bays = Math.round(s.L / 6), g = s.L / bays, o = [[s.x, s.z, s.w + 1.5, s.L, 5.6, 4.1, s.h]]; for (let i = 0; i <= bays; i++) for (const u of [-1, 1]) o.push([...at(s, u * (s.w / 2 - .3), (i - bays / 2) * g), .3, .3, 4.6, -9, s.h]); for (let i = 0; i < bays; i++) for (const u of [-1, 1]) if (hash(i * 5 + (u > 0 ? 2 : 0) + SHEDS_I(s) * 31) >= .1) o.push([...at(s, u * s.w * .3, (i + .5 - bays / 2) * g), 2.5, 2.5, 1.3, -9, s.h]); return o; }),
-  ...[-5.4, 3.4, 11.2].map(x => [...at(MG, x, 0), 1.5, 1.7, 6, -9, MG.h]), ...[-7.4, 5.6].map(x => [...at(MG, x, 4.4), .8, .8, 8, -9, MG.h]), ...[0, 1, 2].flatMap(i => [0, 1, 2, 3].map(j => [...at(SHEDS[i], -(SHEDS[i].w / 2 + 2.6), (j - 1.5) * SHEDS[i].L * .24), 1.6, 2.2, 1.2, -9, SHEDS[i].h]))];
-function SHEDS_I(s) { return SHEDS.indexOf(s); }
-mandi.floors = SHEDS.map(s => [s.x, s.z, s.w + .2, s.L + .2, .47, .47, , s.h]);
-mandi.clear = SHEDS.map(s => [s.x, s.z, s.w + 9, s.L + 6, s.h]).concat([[MG.x, MG.z, 22, 8, MG.h]]);

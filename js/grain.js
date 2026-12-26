@@ -3,13 +3,13 @@
 import * as THREE from 'three';
 import { rng } from './util.js';
 
-const NAMES = ['plaster', 'cement', 'wood', 'metal', 'cloth', 'brick', 'tile', 'marble', 'grass', 'soil', 'asphalt', 'sheet', 'paver', 'stone', 'rubber', 'thatch', 'label'];
+const NAMES = ['plaster', 'cement', 'wood', 'metal', 'cloth', 'brick', 'tile', 'marble', 'grass', 'soil', 'asphalt', 'sheet', 'paver', 'stone', 'rubber', 'thatch', 'label', 'sacks', 'oldwall', 'produce'];
 /** surface numbers for Batch.mat: 1 = choose from the colour and shape, 0 = perfectly plain */
 export const MAT = { auto: 1, plain: 0 }; NAMES.forEach((n, i) => MAT[n] = i + 2);
 // metres covered by one repeat, strength of the relief, and the colour that shows in cracks, joints and worn spots
 const INFO = {
   plaster: [2.6, .5, '#8d8472'], cement: [2.2, .6, '#6d675c'], wood: [1.1, .8, '#3a2616'], metal: [1.5, .3, '#7a4526'], cloth: [.42, .7, '#ffffff'], brick: [1.28, 1.3, '#a79c8a'], tile: [1.2, .5, '#8b8274'], marble: [2.4, .15, '#8d8f94'],
-  grass: [1.7, 1.2, '#7c6a42'], soil: [2.4, 1, '#c9b48c'], asphalt: [1.7, .9, '#b3a78f'], sheet: [.8, 2.4, '#7a4526'], paver: [.9, 1.2, '#6e6456'], stone: [2.4, .8, '#5f5b52'], rubber: [.6, .5, '#555555'], thatch: [.9, 1.4, '#4a3a20'], label: [.5, .1, '#fff3da'] };
+  grass: [1.7, 1.2, '#7c6a42'], soil: [2.4, 1, '#c9b48c'], asphalt: [1.7, .9, '#b3a78f'], sheet: [.8, 2.4, '#7a4526'], paver: [.9, 1.2, '#6e6456'], stone: [2.4, .8, '#5f5b52'], rubber: [.6, .5, '#555555'], thatch: [.9, 1.4, '#4a3a20'], label: [.5, .1, '#fff3da'], sacks: [2.7, 2.6, '#5c4a30'], oldwall: [6.2, .7, '#4c4a3e'], produce: [1, 2.4, '#2a2a16'] };
 
 export function grainTexture(low, aniso) {
   const N = low ? 256 : 512, n = NAMES.length, data = new Uint8Array(N * N * 4 * n), sm = t => t * t * (3 - 2 * t), st = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
@@ -21,7 +21,7 @@ export function grainTexture(low, aniso) {
   const big = field(1, 5, 4, 4), mid = field(2, 4, 14, 14), fine = field(3, 2, 128, 128), long = field(4, 4, 40, 3), veins = field(5, 5, 3, 3), warp = field(6, 3, 5, 5), clump = field(7, 3, 34, 34), hair = field(8, 2, 180, 9);
   // scattered stones: distance to the nearest of k points per side, with a random number for each
   const cells = (seed, k) => { const r = rng(seed), P = Array.from({ length: k * k }, () => [r(), r(), r()]), d = new Float32Array(N * N), id = new Float32Array(N * N); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const u = x / N * k, v = y / N * k, a = u | 0, b = v | 0; let m = 9, m2 = 9, w = 0; for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) { const p = P[(b + j + k) % k * k + (a + i + k) % k], X = a + i + p[0] - u, Y = b + j + p[1] - v, D = X * X + Y * Y; if (D < m) { m2 = m; m = D; w = p[2]; } else if (D < m2) m2 = D; } d[y * N + x] = Math.sqrt(m2) - Math.sqrt(m); id[y * N + x] = w; } return [d, id]; };
-  const [sd, si] = cells(11, 46), [pd, pi] = cells(12, 20);
+  const [sd, si] = cells(11, 46), [pd, pi] = cells(12, 20), [vd, vi] = cells(13, 13);
   // t tone around 1, h height, c how much of the second colour; x and y run 0..512
   const crack = (i, w, m) => (1 - st(0, w, Math.abs(veins[i] + (mid[i] - .5) * .05 - .5))) * st(m, m + .06, big[i]); // short, jagged, and only in some places
   const grid = (x, y, w, h, off, g) => { const j = Math.floor(y / h), X = ((x + (j % 2) * off) % w + w) % w, Y = y % h, e = Math.min(X, w - X, Y, h - Y); return [st(g * .5, g + 2 * px, e), Math.floor(((x + (j % 2) * off) % 512) / w) * 7 + j * 13, X, Y]; };
@@ -43,6 +43,9 @@ export function grainTexture(low, aniso) {
     stone: (i, x, y) => { const [j, k] = grid(x + (warp[i] - .5) * 6, y + (warp[i] - .5) * 6, 256, 170.67, 128, 3.2), q = rnd(k + 2); return [j * (.86 + q * .2 + (mid[i] - .5) * .16 + (fine[i] - .5) * .1) + (1 - j) * .5, j * .6 + mid[i] * .3 + big[i] * .2, (1 - j) * .7]; },
     rubber: i => [.95 + (fine[i] - .5) * .14, fine[i] * .2, st(.6, .95, big[i]) * .35],
     label: (i, x, y) => { const X = x % 170.67 / 170.67, Y = y % 128 / 128, k = Math.floor(x / 170.67) * 5 + Math.floor(y / 128), q = rnd(k + 1), band = Y > .52 && Y < .8 && X > .1 && X < .9 ? 1 : 0, o = band && Y > .6 && Y < .73 && rnd(Math.floor(X * 14) + k * 31) > .3 && X > .18 && X < .82 ? 1 : 0, small = Y > .18 && Y < .4 && Math.floor(Y * 34) % 2 && X > .15 && X < .45 + q * .4 ? 1 : 0, spot = Math.hypot(X - .72, (Y - .28) * .8) < .1 ? 1 : 0; return [.95 + (fine[i] - .5) * .05 - o * .5, 0, Math.max(band - o, small * .8, spot)]; }, // printed packets
+    sacks: (i, x, y) => { const h = 51.2, j = Math.floor(y / h), o = rnd(j * 3 + 1) * 80, w = 170.67, X = (x + (j % 2) * w / 2 + (warp[i] - .5) * 26 + 512) % w / w * 2 - 1, Y = (y % h) / h * 2 - 1, q = rnd(Math.floor(((x + (j % 2) * w / 2 + (warp[i] - .5) * 26 + 512) % 512) / w) * 7 + j * 13), r = Math.max(0, 1 - Math.pow(Math.abs(X), 9) - Math.pow(Math.abs(Y), 4.5)), e = Math.sqrt(r), wv = (Math.floor(x / 3) + Math.floor(y / 3)) % 2; return [.52 + e * .36 + q * .22 + (wv - .5) * .05 + (big[i] - .5) * .1 - (Y < -.5 ? .12 : 0), e * 1.1 + mid[i] * .16, st(.5, .1, e) * .8]; }, // jute sacks laid like bricks
+    oldwall: (i, x, y) => { const run = Math.max(0, long[i] * 1.5 - .62) * st(.25, .8, big[i]), c = crack(i, .004, .62), bare = st(.74, .77, big[i] * .75 + mid[i] * .25); return [.86 + (big[i] - .5) * .26 + (mid[i] - .5) * .12 + (fine[i] - .5) * .08 - run * .5 - c * .2 - bare * .12, mid[i] * .3 + fine[i] * .1 - bare * .5 - c * .3, Math.min(1, run * 1.1 + bare * .55 + c * .4)]; }, // years of rain
+    produce: i => { const e = Math.sqrt(st(0, .5, vd[i])); return [.45 + e * .5 + (vi[i] - .5) * .3, e * 1.2, st(.35, .02, e) * .9]; }, // round things in a heap
     thatch: i => [.6 + hair[i] * .5 + long[i] * .3, hair[i] * .8 + long[i] * .4, st(.55, .8, 1 - hair[i]) * .5],
   };
   for (let l = 0; l < n; l++) {

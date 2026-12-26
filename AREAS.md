@@ -36,10 +36,12 @@ What stands where in the game compared with the real city. For every place: firs
 | Mishrana | Basic | | Google shows only news pictures of other places so far |
 | Bahadur Nagar, Idgah | Basic | | No photos found yet |
 
+Rajapur Mandi is a whole compound since 26 December 2026 (js/mandi.js). Real: the places and sizes of the eight sheds and about forty low buildings (open footprints). From news photos of 2020 to 2026: green steel posts, grey ribbed roofs, number on the gable, walls of jute sacks, blue sheets, hand pumps on round platforms, standing water, yellow walls with a dark red band, blue painted gate. Guesses: which building is the office, canteen and rest house, the weighbridge, water tank, trees, the line of the wall, all traders' names.
+
 All residential lanes were packed closer on 26 December 2026: about 14,000 more houses, plot walls with gates, and drains. These, and the sunshades, pipes, air conditioners and washing on every house near you, are invented. The lanes themselves are real.
 
 Since the fifth round every ordinary building also has an age. New ones have tiles, glass and steel rails; old ones have fallen plaster, bare brick, rain streaks, arched windows and creepers. The looks follow photographs of Lakhimpur, but which house is old or new is invented. Some lanes are paved with bricks or slabs; outside Hidayat Nagar that choice is invented too.
 
 ## Waiting for a photo search (needs a browser that can open Google Images)
 
-Raniganj gali behind the gate, Purani Galla Mandi, Garhi Road, Mishrana, Leela Kuan, Gandhi Vidyalaya road, Bahadur Nagar, Idgah, Jawahar Market, Gola Road, Lohia Bhawan, Vikas Bhawan, Collectorate, Nagar Palika, women's hospital, Rajapur Mandi inside, police Bolero and UP Roadways bus of the Lakhimpur depot, sugar cane trucks and trolleys.
+Raniganj gali behind the gate, Purani Galla Mandi, Garhi Road, Mishrana, Leela Kuan, Gandhi Vidyalaya road, Bahadur Nagar, Idgah, Jawahar Market, Gola Road, Lohia Bhawan, Vikas Bhawan, Collectorate, Nagar Palika, women's hospital, police Bolero and UP Roadways bus of the Lakhimpur depot, sugar cane trucks and trolleys.

@@ -1,5 +1,6 @@
 import { PLACES } from './places.js';
-import { bosco, mandi, MANDI } from './campus.js';
+import { bosco } from './campus.js';
+import { mandi, MANDI, WALL } from './mandi.js';
 import { lrp, bus, gandhi } from './civic.js';
 import { ggs, citycenter, gicpark, saujanya, divider, median, compound, gicgate, mela, bhui } from './chowks.js';
 import { kalamdawat, ashok, tyreshop, kooda, chakbandi } from './mohalla.js';
@@ -271,7 +272,7 @@ function ground(map, trees) {
     for (const e of W.coreRoads) { g.strokeStyle = 'rgba(158,143,122,.8)'; g.lineWidth = (e.w + 15) * sx; g.beginPath(); e.pts.forEach((p, i) => i ? g.lineTo(X(p.x), Z(p.z)) : g.moveTo(X(p.x), Z(p.z))); g.stroke(); }
     const poly = (P, col, st) => { g.fillStyle = col; g.beginPath(); P.forEach((p, i) => i ? g.lineTo(X(p[0]), Z(p[1])) : g.moveTo(X(p[0]), Z(p[1]))); g.closePath(); g.fill(); if (st) { g.strokeStyle = st; g.lineWidth = 3; g.stroke(); } };
     { const s = W.sites.station, c = Math.cos(s.h), q = Math.sin(s.h), D = Math.hypot(s.road.x - s.x, s.road.z - s.z); poly([[-46, 4], [46, 4], [46, D - 4], [-46, D - 4]].map(([u, v]) => [s.x + u * c + v * q, s.z - u * q + v * c]), '#a8a298'); } // paved forecourt
-    poly([[800, -603], [822, -655], [838, -690], [900, -688], [962, -672], [972, -640], [958, -606], [880, -596], [812, -588]], '#b5a076', '#c2ad83'); /* the open ground beside the Memorial Hall */ for (const [k, x0, z0, x1, z1] of [['mela', -36, -16, 30, 37], ['bhui', -12, 3, 12, 17]]) { const s = W.sites[k], c = Math.cos(s.h), q = Math.sin(s.h); poly([[x0, z0], [(x0 + x1) / 2, z0 - 3], [x1, z0], [x1 + 3, (z0 + z1) / 2], [x1, z1], [x0, z1], [x0 - 3, (z0 + z1) / 2]].map(([u, v]) => [s.x + u * c + v * q, s.z - u * q + v * c]), '#bfa77c', '#b39c74'); } poly(map.gic, '#9aa058', '#a88f62'); poly(map.ground, '#b39a68', '#c9b68c'); for (const q of map.water) poly(q, '#5d6b4a', '#6d6a48');
+    poly([[800, -603], [822, -655], [838, -690], [900, -688], [962, -672], [972, -640], [958, -606], [880, -596], [812, -588]], '#b5a076', '#c2ad83'); /* the open ground beside the Memorial Hall */ for (const [k, x0, z0, x1, z1] of [['mela', -36, -16, 30, 37], ['bhui', -12, 3, 12, 17]]) { const s = W.sites[k], c = Math.cos(s.h), q = Math.sin(s.h); poly([[x0, z0], [(x0 + x1) / 2, z0 - 3], [x1, z0], [x1 + 3, (z0 + z1) / 2], [x1, z1], [x0, z1], [x0 - 3, (z0 + z1) / 2]].map(([u, v]) => [s.x + u * c + v * q, s.z - u * q + v * c]), '#bfa77c', '#b39c74'); } poly(WALL, '#a5957a'); poly(map.gic, '#9aa058', '#a88f62'); poly(map.ground, '#b39a68', '#c9b68c'); for (const q of map.water) poly(q, '#5d6b4a', '#6d6a48');
   });
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   const m = new THREE.MeshLambertMaterial({ map: t }); m.onBeforeCompile = s => { s.uniforms.uN = { value: M.age }; grainUniforms(s);
@@ -469,7 +470,7 @@ async function landmarks() {
   W.placeLater = place;
   const solid = (s, x, z, w, d, h, b = -9, th = 0) => { const c = Math.cos(s.h), q = Math.sin(s.h); addSolid(s.x + x * c + z * q, s.z - x * q + z * c, w, d, s.h + th, h, b); };
   const put = (k, D = PLACES[k], reach = 110) => { const s = S[k], area = D.clear || D.solids.map(r => [r[0], r[1], r[2] + 2, r[3] + 2, r[6]]), c = Math.cos(s.h), q = Math.sin(s.h); // any house whose footprint touches the model makes way
-    const hits = (x, z) => area.some(r => { const a = r[4] || 0, C = Math.cos(a), Q = Math.sin(a), X = x - r[0], Z = z - r[1]; return Math.abs(X * C - Z * Q) < r[2] / 2 && Math.abs(X * Q + Z * C) < r[3] / 2; }); if (D.clear) (W.lots ||= []).push((x, z) => { const X = x - s.x, Z = z - s.z; return hits(X * c - Z * q, X * q + Z * c); });
+    const hits = (x, z) => D.within?.(x, z) || area.some(r => { const a = r[4] || 0, C = Math.cos(a), Q = Math.sin(a), X = x - r[0], Z = z - r[1]; return Math.abs(X * C - Z * Q) < r[2] / 2 && Math.abs(X * Q + Z * C) < r[3] / 2; }); if (D.clear) (W.lots ||= []).push((x, z) => { const X = x - s.x, Z = z - s.z; return hits(X * c - Z * q, X * q + Z * c); });
     W.buildings = W.buildings.filter(o => { if (Math.hypot(o.x - s.x, o.z - s.z) > reach) return true; const C = Math.cos(o.th), Q = Math.sin(o.th); for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) { const u = i / 6 * o.w, v = j / 6 * o.d, dx = o.x + u * C + v * Q - s.x, dz = o.z - u * Q + v * C - s.z, x = dx * c - dz * q, z = dx * q + dz * c; if (hits(x, z)) return false; } return true; });
     place(s, D); for (const q of D.solids) solid(S[k], ...q); for (const [x, z, w, d, h0, h1, ax, th = 0] of D.floors || []) PLATES.push({ x: s.x + x * c + z * q, z: s.z - x * q + z * c, c: Math.cos(s.h + th), s: Math.sin(s.h + th), hw: w / 2, hd: d / 2, R: (w * w + d * d) / 4, h0, h1, ax }); };
   const arches = (b, n, w, x0, z, y, h, col, dark = '#3f352b') => { for (let i = 0; i < n; i++) { const x = x0 + (i + .5 - n / 2) * w; b.box(w * .66, h * .78, .06, x, y, z, dark); b.box(w * .5, h * .14, .06, x, y + h * .78, z, dark, { tx: .55 }); } };
