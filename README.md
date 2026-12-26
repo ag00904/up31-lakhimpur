@@ -4,7 +4,8 @@ An open-world browser game on the real street map of Lakhimpur Kheri, Uttar Prad
 
 - Run locally: `python3 -m http.server` in this folder, then open http://localhost:8000
 - `js/world.js` city and streets, `js/people.js` skinned people and their movement, `js/actors.js` vehicles, `js/sim.js` driving, traffic, police, `js/missions.js` missions and fares, `js/ui.js` HUD and map, `js/audio.js` synthesised sound
-- `js/places.js` hand-built landmark models
+- `js/places.js`, `js/campus.js` hand-built landmark models
+- `js/rooms.js` the 15 kinds of rooms behind shop fronts and landmark doors, `js/inside.js` and `js/doing.js` what can be done there. All rooms are invented; none copies a real interior
 - `tools/build_map.py` rebuilds `data/` from Overture Maps extracts and the Open Buildings height raster
 
 Map data © OpenStreetMap contributors and Overture Maps Foundation, available under the Open Database License (ODbL). 

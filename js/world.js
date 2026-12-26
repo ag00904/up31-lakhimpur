@@ -19,7 +19,7 @@ export function addSolid(x, z, w, d, th, h, b = -9) { // th = three.js rotation.
 const local = (s, x, z) => { const dx = x - s.x, dz = z - s.z; return [dx * s.c - dz * s.s, dx * s.s + dz * s.c]; };
 /** push a circle out of every solid; returns null or the {nx,nz,depth} of the deepest contact and moves p */
 export function pushOut(p, r, y = 0) {
-  let hit = null;
+  if (y < -10 && W.room) return roomPush(p, r, y); let hit = null;
   for (let n = 0; n < 2; n++) {
     const i0 = Math.floor((p.x - r) / cell), i1 = Math.floor((p.x + r) / cell), j0 = Math.floor((p.z - r) / cell), j1 = Math.floor((p.z + r) / cell);
     for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
@@ -35,7 +35,10 @@ export function pushOut(p, r, y = 0) {
   }
   return hit;
 }
-export function solidAt(x, z, y = 0, pad = 0) { const L = W.solids.get(key(Math.floor(x / cell) + 2000, Math.floor(z / cell) + 2000)); if (L) for (const s of L) if (y < s.h && y >= s.b) { const [a, b] = local(s, x, z); if (Math.abs(a) < s.hw + pad && Math.abs(b) < s.hd + pad) return s; } return null; }
+/** inside a room below ground only its own walls and furniture count: W.room = { x, z, h, y, c, s, boxes } */
+const inRoom = (x, z) => { const r = W.room, dx = x - r.x, dz = z - r.z; return [dx * r.c - dz * r.s, dx * r.s + dz * r.c]; };
+function roomPush(p, r, y) { const [a, b] = inRoom(p.x, p.z); let u = a, v = b, hit = false; for (const [x, z, w, d, h] of W.room.boxes) { if (y - W.room.y > h - .02) continue; const A = u - x, B = v - z, qa = clamp(A, -w / 2, w / 2), qb = clamp(B, -d / 2, d / 2), l = Math.hypot(A - qa, B - qb); if (l >= r) continue; hit = true; if (l > 1e-5) { u += (A - qa) / l * (r - l); v += (B - qb) / l * (r - l); } else { const ea = w / 2 - Math.abs(A), eb = d / 2 - Math.abs(B); if (ea < eb) u += (Math.sign(A) || 1) * (ea + r); else v += (Math.sign(B) || 1) * (eb + r); } } if (!hit) return null; const { c, s } = W.room; p.x = W.room.x + u * c + v * s; p.z = W.room.z - u * s + v * c; return { nx: 0, nz: 0, depth: 0 }; }
+export function solidAt(x, z, y = 0, pad = 0) { if (y < -10 && W.room) { const [a, b] = inRoom(x, z); return W.room.boxes.find(q => y - W.room.y < q[4] && Math.abs(a - q[0]) < q[2] / 2 + pad && Math.abs(b - q[1]) < q[3] / 2 + pad) || null; } const L = W.solids.get(key(Math.floor(x / cell) + 2000, Math.floor(z / cell) + 2000)); if (L) for (const s of L) if (y < s.h && y >= s.b) { const [a, b] = local(s, x, z); if (Math.abs(a) < s.hw + pad && Math.abs(b) < s.hd + pad) return s; } return null; }
 export const lineClear = (a, b, y = 1.5) => { y += Math.min(a.y || 0, b.y || 0); const l = Math.hypot(a.x - b.x, a.z - b.z), n = Math.ceil(l / 2.5); for (let i = 1; i < n; i++) if (solidAt(a.x + (b.x - a.x) * i / n, a.z + (b.z - a.z) * i / n, y)) return false; return true; };
 
 /* ---------- the railway overbridge: the only road with a height ---------- */
@@ -51,11 +54,11 @@ function bridgeAt(x, z) { // nearest point of the bridge line: arc length, dista
 }
 const nearBridge = (x, z, r) => { const q = bridgeAt(x, z); return !!q && q.d < r; };
 /** ground height for something now at height y: the deck if it is on it, else 0 */
-export function floorAt(x, z, y = 0) { let f = 0; for (const p of PLATES) { const dx = x - p.x, dz = z - p.z; if (dx * dx + dz * dz > p.R) continue; const a = dx * p.c - dz * p.s, b = dx * p.s + dz * p.c; if (Math.abs(a) > p.hw || Math.abs(b) > p.hd) continue; const H = p.h0 + (p.h1 - p.h0) * (p.ax ? .5 - a / p.hw / 2 : .5 - b / p.hd / 2); if (H - .65 <= y && H > f) f = H; } return Math.max(f, deckAt(x, z, y)); }
+export function floorAt(x, z, y = 0) { if (y < -10 && W.room) return W.room.y; let f = 0; for (const p of PLATES) { const dx = x - p.x, dz = z - p.z; if (dx * dx + dz * dz > p.R) continue; const a = dx * p.c - dz * p.s, b = dx * p.s + dz * p.c; if (Math.abs(a) > p.hw || Math.abs(b) > p.hd) continue; const H = p.h0 + (p.h1 - p.h0) * (p.ax ? .5 - a / p.hw / 2 : .5 - b / p.hd / 2); if (H - .65 <= y && H > f) f = H; } return Math.max(f, deckAt(x, z, y)); }
 const PLATES = []; // raised floors, steps and stairs of the landmarks
 function deckAt(x, z, y) { const q = bridgeAt(x, z); if (!q || q.d > BR.half + .2) return 0; const H = lift(BR.e, q.s); return H - 1.3 <= y ? H : 0; }
 /** underside of the deck above a point, or Infinity */
-export function ceilAt(x, z, y = 0) { const q = bridgeAt(x, z); if (!q || q.d > BR.half + .6) return Infinity; const H = lift(BR.e, q.s); return H - 1.3 > y ? H - 1.3 : Infinity; }
+export function ceilAt(x, z, y = 0) { if (y < -10 && W.room) return W.room.y + 3.2; const q = bridgeAt(x, z); if (!q || q.d > BR.half + .6) return Infinity; const H = lift(BR.e, q.s); return H - 1.3 > y ? H - 1.3 : Infinity; }
 
 /* ---------- road graph ---------- */
 /** y: leave out for any road, or give a height to get only roads on that level */
@@ -295,6 +298,16 @@ export function streamWorld(x, z, budget = 1) {
   todo.sort((a, b) => a[0] - b[0]); for (const [, c] of todo.slice(0, budget)) buildChunk(c); M.glow.opacity = uniforms.uNight.value * .55; for (const l of W.landmarkMeshes) l.visible = Math.hypot(l.userData.x - x, l.userData.z - z) < W.view + (l.userData.r || 150); return todo.length - budget;
 }
 
+/** meshes for a room, from a drawing */
+export function roomMesh(draw, cast) { const b = new Batch(); b.at(0, 0, 0, 0); draw(b); const m = new THREE.Mesh(b.build(), M.fx); m.castShadow = cast; m.receiveShadow = true; m.frustumCulled = false; return m; }
+/** the open shop front you are standing at: { x, z, th, n: sign number, use, first } */
+export function shopAt(p) {
+  let best = null, bd = 2.3; if (!W.shopFronts) W.shopFronts = W.buildings.filter(b => b.kind === 1);
+  for (const b of W.shopFronts) { const dx = p.x - b.x, dz = p.z - b.z; if (Math.abs(dx) > 26 || Math.abs(dz) > 26) continue; const c = Math.cos(b.th), s = Math.sin(b.th), u = dx * c - dz * s, v = dx * s + dz * c - b.d / 2; if (v < -.3 || v > bd || Math.abs(u) > b.w / 2) continue;
+    const bays = Math.max(1, Math.floor(b.w / 3.3 + .5)), bay = clamp(Math.floor((u / b.w + .5) * bays), 0, bays - 1), k = clamp(Math.round(b.w / 4.4), 1, 4), a = clamp(Math.floor((u / b.w + .5) * k), 0, k - 1), f = q => q - Math.floor(q), seed = f(hash(b.i)) * 917, X = f((bay + seed) * .1031), Y = f(seed * .1030), d = X * (Y + 33.33) + Y * (X + 33.33), hh = f((X + d + Y + d) * (X + d) * 7.13);
+    if (hh >= .72 && b.i < 900000) continue; const uu = ((a + .5) / k - .5) * b.w; bd = v; best = { x: b.x + uu * c + b.d / 2 * s, z: b.z - uu * s + b.d / 2 * c, th: b.th, n: b.use && a === 0 ? pickSign(b, a) : (hash(b.i * 1.7) * 977 + a * 13 | 0) % 48, use: a === 0 ? b.use : 0 }; }
+  return best;
+}
 /* ---------- hand-built landmarks ---------- */
 async function landmarks() {
   W.keep = []; W.landmarkMeshes = []; const L = W.map.landmarks, S = W.sites;

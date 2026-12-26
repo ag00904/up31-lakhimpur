@@ -47,13 +47,14 @@ export const LANDMARK_SIGNS = { station: ['लखीमपुर  LAKHIMPUR', '#
 const PAL = [['#b3201b', '#ffe9b0'], ['#f3b61f', '#7a1410'], ['#0f5e7d', '#ffffff'], ['#1e5b34', '#ffe07a'], ['#ffffff', '#b3201b'], ['#e4572e', '#ffffff'], ['#fff3c4', '#17305e'], ['#6b2060', '#ffd34d'], ['#0e6b62', '#ffffff'], ['#17305e', '#f3b61f']];
 // Signs by real use of the building (codes from tools/build_map.py). Numbers point into SHOPS, words become new generic boards.
 const USES = { 1: ['विद्यालय  SCHOOL', 'इंटर कॉलेज', 'PUBLIC SCHOOL'], 2: ['क्लीनिक  CLINIC', 'नर्सिंग होम', 'अस्पताल  HOSPITAL'], 3: ['मेडिकल स्टोर  CHEMIST', 13], 4: ['बैंक  BANK', 'ए टी एम  ATM'], 5: ['होटल  HOTEL', 'GUEST HOUSE'], 6: [0, 1, 4, 5, 14, 16, 19, 31], 7: [6, 22, 30], 8: [3, 7, 37], 9: [8, 35, 17], 10: [10, 23, 38], 11: ['कोचिंग सेंटर  COACHING', 25, 32], 12: ['पैथोलॉजी लैब  LAB'], 13: ['पुस्तकालय  LIBRARY', 12], 14: ['ब्यूटी पार्लर', 2], 15: ['हार्डवेयर स्टोर', 27, 28], 16: ['ज्वैलर्स  JEWELLERS', 18, 'सर्राफा भंडार'], 17: ['साड़ी सेंटर', 'चूड़ी केंद्र  BANGLES', 'कपड़ा भंडार', 6], mandir: ['मंदिर'], masjid: ['मस्जिद'], gurudwara: ['गुरुद्वारा साहिब'] };
-export const useSigns = {};
+export const useSigns = {}; export const signText = [];
 export const SIGN_COLS = 4, SIGN_ROWS = 32, SHOP_COUNT = SHOPS.length, landmarkIndex = {};
 export function signAtlas(aniso) {
   const W = 512, H = 128, r = rng(5), list = SHOPS.map((t, i) => [t, ...PAL[(i * 7 + (i / 10 | 0)) % PAL.length]]);
   while (list.length < 48) list.push(list[list.length - SHOPS.length]);
   for (const k in LANDMARK_SIGNS) { landmarkIndex[k] = list.length; list.push(LANDMARK_SIGNS[k]); }
   for (const k in USES) useSigns[k] = USES[k].map((t, i) => typeof t === 'number' ? t : list.push([t, ...(k === 'mandir' ? ['#e8801c', '#fff6d8'] : k === 'masjid' ? ['#1e6b45', '#ffffff'] : k === 'gurudwara' ? ['#1d3f7a', '#ffd34d'] : k === '2' ? ['#ffffff', '#b3201b'] : k === '3' ? ['#1e7a4a', '#ffffff'] : k === '4' ? ['#17305e', '#ffffff'] : PAL[(+k * 3 + i) % PAL.length])]) - 1);
+  list.forEach((l, j) => { signText[j] = l[0]; });
   const c = canvas(W * SIGN_COLS, H * SIGN_ROWS, g => {
     g.fillStyle = '#777'; g.fillRect(0, 0, 9999, 9999); g.textAlign = 'center'; g.textBaseline = 'middle';
     list.forEach(([t, bg, fg], i) => {

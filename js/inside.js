@@ -1,0 +1,73 @@
+// Going in and out of rooms, and what can be done in them.
+import { W, roomMesh, shopAt } from './world.js';
+import { G, makePed, nearestCar } from './sim.js';
+import { ROOM, Y, buildRoom } from './rooms.js';
+import { signText } from './textures.js';
+import { L, pay, buy, once, quiz, timing, extra } from './doing.js';
+import { dist, pick, hash } from './util.js';
+const P = () => G.player, say = t => G.hooks.toast(t), ask = (...a) => G.hooks.ask(...a), sfx = n => G.hooks.sfx(n), heal = n => { G.hp = Math.min(100, G.hp + n); };
+const me = { bank: 0, gold: 0, paid: 0, look: null }, KEY = 'up31.me', keep = () => { try { localStorage.setItem(KEY, JSON.stringify(me)); } catch { } };
+const wear = l => { P().look = { ...P().look, cast: undefined, lin: undefined, hat: 0, ...l }; };
+/** the kind of room behind each shop board (row in SHOPS), and behind each real use of a building */
+const BY_SIGN = 'food food barber mobile food food clothes mobile repair hotel general general books chemist food mobile food repair jewel food gym repair clothes general general books general general general general clothes food books general general repair general mobile general books'.split(' ');
+const BY_USE = { 2: 'ward', 3: 'chemist', 4: 'bank', 5: 'hotel', 6: 'food', 7: 'clothes', 8: 'mobile', 9: 'repair', 10: 'general', 11: 'books', 12: 'chemist', 13: 'books', 14: 'barber', 15: 'general', 16: 'jewel', 17: 'clothes' };
+const DOORS = [['hospital', 0, 2.6, 'ward', 'District hospital'], ['tulsi', .6, 3.4, 'ward', 'Tulsi Hospital'], ['kotwali', 0, 2.2, 'thana', 'Kotwali'], ['police', -13.4, -13.4, 'thana', 'Police line office'], ['church', 2.45, 7.2, 'nave', 'Christ Church'], ['church', -2.45, 7.2, 'nave', 'Christ Church']];
+let scene = null, doors = [], cur = null, crew = [], tray = false, given = 0, shop = null, shopT = 0; const built = {};
+export function init(sc) {
+  scene = sc; doors = DOORS.map(([k, x, z, kind, name]) => { const q = L(k, x, z); return { x: q.x, z: q.z, th: q.h, kind, name, r: 2 }; });
+  try { Object.assign(me, JSON.parse(localStorage.getItem(KEY)) || {}); } catch { } if (me.look) wear(me.look); extra.spots = near;
+}
+/** the landmark door or shop front within reach */
+function door() {
+  const p = P(); if (Math.abs(p.y) > 1) return null; for (const d of doors) if (dist(d, p) < d.r) return d; if (G.t < shopT && G.t > shopT - 1) return shop;
+  shopT = G.t + .2; const s = shopAt(p); shop = s && { x: s.x + Math.sin(s.th) * .7, z: s.z + Math.cos(s.th) * .7, th: s.th, kind: BY_USE[s.use] || BY_SIGN[s.n % 40] || 'general', name: signText[s.n].replace(/ {2,}/g, ' ') }; return shop;
+}
+const local = p => { const r = W.room, dx = p.x - r.x, dz = p.z - r.z; return [dx * r.c - dz * r.s, dx * r.s + dz * r.c]; }, world = (x, z) => { const r = W.room; return { x: r.x + x * r.c + z * r.s, z: r.z - x * r.s + z * r.c }; };
+/** undefined lets the outdoor spots decide */
+function near() {
+  if (!cur) { const d = door(); if (d && d === shop && nearestCar(1.9)) return undefined; return d ? { label: `Enter ${d.name}`, run: () => enter(d) } : undefined; }
+  const R = ROOM[cur.kind], [u, v] = local(P()); if (v > R.d / 2 - 1.3 && Math.abs(u) < 1.2) return { label: 'Go out', run: leave };
+  let b = null, bd = 1.7; for (const [x, z, id] of R.spots) { const d = Math.hypot(u - x, v - z), A = DO[id.replace(/\d/, '')], i = +id.slice(-1); if (d < bd && (!A.when || A.when(i))) { bd = d; b = { label: typeof A.label === 'function' ? A.label() : A.label, run: () => A.run(i) }; } } return b;
+}
+const swap = fn => { sfx('door'); G.freeze = true; G.hooks.fade(() => { G.freeze = false; fn(); G.cam.pitch = .16; G.cam.snap = true; }); };
+export function enter(d) {
+  if (G.stars) return d.kind === 'thana' && G.stars < 3 ? chalan() : say('Nobody will let you in with the police behind you');
+  swap(() => {
+    const R = ROOM[d.kind], [g, boxes] = built[d.kind] ||= buildRoom(d.kind, roomMesh), c = Math.cos(d.th), s = Math.sin(d.th), z = -R.d / 2 - .6;
+    W.room = { x: d.x + z * s, z: d.z + z * c, y: Y, c, s, boxes }; if (!g.parent) scene.add(g); g.visible = true; g.position.set(W.room.x, Y, W.room.z); g.rotation.y = d.th; cur = d; tray = false; given = 0;
+    Object.assign(P(), world(0, R.d / 2 - .8), { y: Y, vy: 0, h: d.th + Math.PI }); G.cam.yaw = P().h;
+    crew = R.crew.map(([x, z, h, look, o = {}], i) => { const w = world(x, z); return makePed(w.x, w.z, d.th + h, { y: Y, keep: true, safe: true, act: !o.mode && !i ? 'talk' : null, look: { ...look, size: look.size + (hash(d.x * .37 + d.z * .91 + i) - .5) * .05 }, pose: o.mode, lift: o.lift }); }); say(d.name);
+  });
+}
+function out() { built[cur.kind][0].visible = false; for (const q of crew) q.gone = true; crew = []; W.room = null; const d = cur; cur = null; return d; }
+export const leave = () => swap(() => { if (!cur) return; const d = out(); Object.assign(P(), { x: d.x, z: d.z, y: 0, vy: 0, h: d.th }); G.cam.yaw = d.th; G.warp = true; });
+export function tick() { if (cur && P().y > Y + 10) out(); } // carried off by a jump on the map or an ambulance
+/* ---------- what can be done ---------- */
+const menu = (who, text, items) => ask(cur.name, who, text, items.map(i => i[2] ? `${i[0]}, ₹${i[2]}` : i[0]), a => { if (a === null) return; const i = items[a]; if (!i[2] || buy(i[2])) i[1](); });
+const goldRate = () => { const k = Math.floor(G.t / 300); return Math.round((690 + 90 * Math.sin(k * 1.9) + 50 * hash(k)) / 5) * 5; };
+function chalan() { const fee = G.stars * 100; ask('Kotwali', 'Settle it with the police', `Pay the ₹${fee} chalan and they will stop looking for you.`, [`Pay ₹${fee}`, 'Not now'], a => { if (a === 0 && buy(fee)) { G.hooks.clearStars(); say('Chalan paid. You are free to go.'); } }); }
+const OUTFIT = [['Hoodie and jeans', 180, { kind: 0, av: 'm17', pant: '#2f4a6d' }], ['Shirt and trousers', 200, { kind: 0, av: 'biz', pant: '#2b3442' }], ['Kurta pyjama', 250, { kind: 2, av: 'doc', pant: '#f3efe2' }], ['Track jacket', 220, { kind: 0, av: 'm10', pant: '#23262b' }]], DYE = [['White', '#f1f1ee'], ['Blue', '#2f6fa8'], ['Maroon', '#7a1c2c'], ['Saffron', '#e4722e']];
+const work = (label, word, n, speed, each, text) => ({ label, run: () => timing(word, n, speed, h => { pay(h * each); say(`${text(h)} You earn ₹${h * each}.`); }) });
+const DO = {
+  shop: { label: 'Buy something', run: () => menu('Shopkeeper', 'Kya chahiye, bhaiya?', [['Biscuits', () => { heal(15); say('Crunchy. A little better.'); }, 10], ['Cold drink', () => { heal(25); say('Thanda thanda. Health up.'); }, 20], ['Banana chips', () => { heal(20); say('Salty and fresh.'); }, 15], ['Just looking', () => say('"Take your time."')]]) },
+  eat: { label: 'Order food', run: () => menu('Halwai', 'Everything is hot and fresh.', [['Samosa plate', () => { heal(30); say('Two samosas with green chutney.'); }, 20], ['Lassi', () => { heal(40); say('Thick malai lassi. Health up.'); }, 40], ['Full thali', () => { heal(100); say('Dal, sabzi, roti, rice. Completely full.'); }, 80], ['Laddus', () => { heal(50); P().fit = G.t + 60; say('Sugar rush! You run faster for a minute.'); }, 60]]) },
+  cook: work('Fry samosas, earn money', 'Lift them out', 5, 2.4, 12, h => `${h} good batches.`),
+  medicine: { label: 'Buy medicine', run: () => menu('Chemist', 'What do you need?', [['ORS and rest', () => { heal(50); say('You feel better.'); }, 25], ['First aid kit', () => { heal(100); say('All patched up.'); }, 50]]) },
+  clothes: { label: 'Buy new clothes', run: () => ask(cur.name, 'New clothes', 'Pick a style. You put it on right away.', OUTFIT.map(o => `${o[0]}, ₹${o[1]}`), a => { if (a === null) return; const o = OUTFIT[a]; setTimeout(() => ask(cur.name, o[0], 'Which colour?', DYE.map(d => d[0]), c => { if (c === null || !buy(o[1])) return; me.look = { ...o[2], shirt: DYE[c][1] }; wear(me.look); keep(); say('Ekdum hero lag rahe ho!'); }), 60); }) },
+  repairphone: work('Repair phones, earn money', 'Solder the joint', 4, 3, 15, h => `${h} of 4 phones work again.`),
+  puncture: work('Fix punctures, earn money', 'Press the patch', 4, 2.6, 14, h => `${h} good patches.`),
+  type: work('Typing job, earn money', 'Press Enter', 5, 3.4, 10, h => `${h} forms typed without a mistake.`),
+  bank: { label: () => `Bank account: ₹${me.bank}`, run: () => ask(cur.name, 'Savings account', `You have ₹${me.bank} in the bank and ₹${Math.round(G.money)} in your pocket. Money in the bank is safe if you are hurt or arrested.`, ['Put in ₹200', 'Put in everything', 'Take out ₹200', 'Take out everything'], a => { if (a === null) return; const m = Math.max(0, Math.floor(G.money)), n = a === 0 ? Math.min(200, m) : a === 1 ? m : -(a === 2 ? Math.min(200, me.bank) : me.bank); me.bank += n; G.money -= n; keep(); G.hooks.save(); if (n) sfx('cash'); say(n > 0 ? `₹${n} put in` : n < 0 ? `₹${-n} taken out` : 'Nothing to move'); }) },
+  sleep: { label: 'Take a room and sleep, ₹150', run() { if (!buy(150)) return; swap(() => { G.clock = 6.5; G.hp = 100; G.hooks.save(); say('Good morning. It is half past six and you are rested.'); }); } },
+  haircut: { label: 'Haircut and champi, ₹40', run() { if (buy(40)) { heal(60); say(pick(['A sharp cut and a head massage. Ahh.', 'The barber has opinions on cricket. Nice cut though.'])); } } },
+  gym: { label: 'Work out', run: () => timing('Lift', 6, 2.8, h => { heal(h * 6); if (h >= 4) { P().fit = G.t + 300; say(`${h} clean lifts! You run faster for five minutes.`); } else say(`${h} clean lifts. Try again.`); }) },
+  quiz: { label: 'Sit the coaching test', run: quiz },
+  gold: { label: () => me.gold ? `Buy or sell silver (you own ${me.gold} coins)` : 'Buy silver', run() { const r = goldRate(), v = r * me.gold; ask(cur.name, 'Sunar', `Today one silver coin is ₹${r}. The price moves with time.${me.gold ? ` You own ${me.gold}, bought for ₹${me.paid}.` : ''}`, me.gold ? [`Buy one for ₹${r}`, `Sell all for ₹${v}`, 'Only looking'] : [`Buy one for ₹${r}`, 'Only looking'], a => { if (a === 0 && buy(r)) { me.gold++; me.paid += r; say('One silver coin, in a small red box.'); } else if (a === 1 && me.gold) { say(v >= me.paid ? `Sold. ₹${v - me.paid} profit.` : `Sold at a loss of ₹${me.paid - v}.`); pay(v); me.gold = me.paid = 0; } keep(); G.hooks.save(); }); } },
+  doctor: { label: 'See the doctor, ₹30', run() { if (G.hp >= 99) return say('"You are perfectly healthy. Next!"'); if (buy(30)) { G.hp = 100; say('Checked, bandaged and sent home. Health full.'); } } },
+  tray: { when: () => !tray && given < 7, label: 'Take medicines to the patients, ₹25 each', run() { tray = true; sfx('door'); say('Give the medicine to a patient by the bed.'); } },
+  give: { when: i => tray && !(given & 1 << i), label: 'Give the medicine', run(i) { tray = false; given |= 1 << i; pay(25); say(given === 7 ? 'All three patients are looked after. The sister thanks you.' : 'The patient smiles. Get the next one from the back table.'); } },
+  blood: { label: 'Donate blood', run() { if (!once('blood', 900)) return say('You have given blood recently. Rest first.'); G.hp = Math.max(30, G.hp - 25); sfx('good'); say('You gave one unit and may have saved a life. They hand you juice and a certificate.'); } },
+  thana: { label: 'Talk to the officer', run() { say(pick(['"No case against you. Drive carefully."', '"Wear a helmet. That is an order."', '"Lost something? Fill this form in three copies."'])); } },
+  lockup: { label: 'Look into the lock-up', run() { say(pick(['"Bhaiya, tell them it was not my goat!"', '"I only borrowed the tractor."'])); } },
+  candle: { label: 'Light a candle', run() { sfx('ding'); heal(100); say('It is quiet and cool. You feel at peace.'); } },
+};
