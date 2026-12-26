@@ -48,6 +48,9 @@ const PAL = [['#b3201b', '#ffe9b0'], ['#f3b61f', '#7a1410'], ['#0f5e7d', '#fffff
 // Signs by real use of the building (codes from tools/build_map.py). Numbers point into SHOPS, words become new generic boards.
 const USES = { 1: ['विद्यालय  SCHOOL', 'इंटर कॉलेज', 'PUBLIC SCHOOL'], 2: ['क्लीनिक  CLINIC', 'नर्सिंग होम', 'अस्पताल  HOSPITAL'], 3: ['मेडिकल स्टोर  CHEMIST', 13], 4: ['बैंक  BANK', 'ए टी एम  ATM'], 5: ['होटल  HOTEL', 'GUEST HOUSE'], 6: [0, 1, 4, 5, 14, 16, 19, 31], 7: [6, 22, 30], 8: [3, 7, 37], 9: [8, 35, 17], 10: [10, 23, 38], 11: ['कोचिंग सेंटर  COACHING', 25, 32], 12: ['पैथोलॉजी लैब  LAB'], 13: ['पुस्तकालय  LIBRARY', 12], 14: ['ब्यूटी पार्लर', 2], 15: ['हार्डवेयर स्टोर', 27, 28], 16: ['ज्वैलर्स  JEWELLERS', 18, 'सर्राफा भंडार'], 17: ['साड़ी सेंटर', 'चूड़ी केंद्र  BANGLES', 'कपड़ा भंडार', 6], mandir: ['मंदिर'], masjid: ['मस्जिद'], gurudwara: ['गुरुद्वारा साहिब'] };
 export const useSigns = {}; export const signText = [];
+/** the kind of room behind each shop board (row in SHOPS), and behind each real use of a building */
+export const BY_SIGN = 'food food barber mobile food food clothes mobile repair hotel general general books chemist food mobile food repair jewel food gym repair clothes general general books general general general general clothes food books general general repair general mobile general books'.split(' ');
+export const BY_USE = { 2: 'ward', 3: 'chemist', 4: 'bank', 5: 'hotel', 6: 'food', 7: 'clothes', 8: 'mobile', 9: 'repair', 10: 'general', 11: 'books', 12: 'chemist', 13: 'books', 14: 'barber', 15: 'general', 16: 'jewel', 17: 'clothes' };
 export const SIGN_COLS = 4, SIGN_ROWS = 32, SHOP_COUNT = SHOPS.length, landmarkIndex = {};
 export function signAtlas(aniso) {
   const W = 512, H = 128, r = rng(5), list = SHOPS.map((t, i) => [t, ...PAL[(i * 7 + (i / 10 | 0)) % PAL.length]]);
@@ -62,6 +65,21 @@ export function signAtlas(aniso) {
       if (t.includes('|')) { g.fillStyle = fg; t.split('|').forEach((q, j) => { let s = 58; do g.font = `700 ${s}px Khand, "Noto Sans Devanagari", sans-serif`; while (g.measureText(q).width > W - 40 && (s -= 3) > 20); g.fillText(q, x + W / 2, y + H * (j ? .73 : .31)); }); return; } let s = 68; do g.font = `700 ${s}px Khand, "Noto Sans Devanagari", "Kohinoor Devanagari", sans-serif`; while (g.measureText(t).width > W - 50 && (s -= 3) > 20);
       g.fillStyle = 'rgba(0,0,0,.35)'; g.fillText(t, x + W / 2 + 3, y + H / 2 + 7); g.fillStyle = fg; g.fillText(t, x + W / 2, y + H / 2 + 4);
       for (let k = 0; k < 30; k++) { g.fillStyle = `rgba(70,50,30,${r() * .12})`; g.fillRect(x + r() * W, y + r() * H, 3 + r() * 40, 2 + r() * 5); }
+    });
+  });
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; return t;
+}
+/** the boards with real business names: rows of [x, z, text, room kind], drawn on one sheet */
+export const NAME_COLS = 12;
+const KIND_PAL = { ward: [['#ffffff', '#b3201b'], ['#1d6fa5', '#ffffff']], chemist: [['#1e7a4a', '#ffffff'], ['#ffffff', '#1e7a4a']], bank: [['#17305e', '#ffffff'], ['#ffffff', '#17305e']], jewel: [['#5a1220', '#ffd98a'], ['#1c1a17', '#e9c46a']], hotel: [['#6b2060', '#ffd34d'], ['#1c2b3a', '#ffffff']], '': [['#fbf7ec', '#17305e'], ['#1d3f7a', '#ffffff'], ['#fff3c4', '#7a1410']] };
+export function nameAtlas(list, aniso, low) {
+  const W = low ? 168 : 336, H = low ? 38 : 76, rows = Math.max(1, Math.ceil(list.length / NAME_COLS)), k = W / 336;
+  const c = canvas(W * NAME_COLS, H * rows, g => {
+    g.textAlign = 'center'; g.textBaseline = 'middle'; const r = rng(11);
+    list.forEach(([, , t, kind], i) => {
+      const P = KIND_PAL[kind] || PAL, [bg, fg] = P[(i * 7 + (i / 10 | 0)) % P.length], L = t.split('|'); g.setTransform(k, 0, 0, k, i % NAME_COLS * W, (i / NAME_COLS | 0) * H); g.fillStyle = bg; g.fillRect(0, 0, 336, 76); g.strokeStyle = fg; g.lineWidth = 2.5; g.strokeRect(5, 5, 326, 66); g.fillStyle = fg;
+      L.forEach((q, j) => { let s = L.length > 1 ? (j ? 28 : 34) : 44; do g.font = `700 ${s}px Khand, "Noto Sans Devanagari", "Kohinoor Devanagari", sans-serif`; while (g.measureText(q).width > 308 && (s -= 2) > 12); g.fillText(q, 168, L.length > 1 ? (j ? 56 : 25) : 41); });
+      for (let n = 0; n < 8; n++) { g.fillStyle = `rgba(70,50,30,${r() * .1})`; g.fillRect(r() * 300, r() * 72, 3 + r() * 30, 1 + r() * 3); }
     });
   });
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; return t;

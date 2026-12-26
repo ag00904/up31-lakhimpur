@@ -5,10 +5,11 @@ An open-world browser game on the real street map of Lakhimpur Kheri, Uttar Prad
 - Run locally: `python3 -m http.server` in this folder, then open http://localhost:8000
 - `js/world.js` city and streets, `js/people.js` skinned people and their movement, `js/actors.js` vehicles, `js/sim.js` driving, traffic, police, `js/missions.js` missions and fares, `js/ui.js` HUD and map, `js/audio.js` synthesised sound
 - `js/places.js`, `js/campus.js` hand-built landmark models
+- `data/names.json` real names of shops, banks, clinics and offices from the Overture Maps places theme, made by `tools/build_names.py` and hung on the nearest shop front by `hangNames` in `js/world.js`. The pins are often a house or two off, so a board is close to its real spot, not exact. Board colours and the painted fronts in `js/fronts.js` are invented
 - `js/rooms.js` the 15 kinds of rooms behind shop fronts and landmark doors, `js/inside.js` and `js/doing.js` what can be done there. All rooms are invented; none copies a real interior
 - `tools/build_map.py` rebuilds `data/` from Overture Maps extracts and the Open Buildings height raster
 
-Map data © OpenStreetMap contributors and Overture Maps Foundation, available under the Open Database License (ODbL). 
+Map data © OpenStreetMap contributors and Overture Maps Foundation, available under the Open Database License (ODbL).  Shop names: Overture Maps places theme (Meta, Microsoft, Foursquare and others), CDLA Permissive 2.0 and Apache 2.0.
 
 Building heights are estimates sampled from Google Open Buildings 2.5D Temporal (2023), CC BY 4.0, https://sites.research.google/gr/open-buildings/temporal/, which uses modified Copernicus Sentinel data (Sirko et al., arXiv:2310.11622). Facades, shop names, characters and events are invented.
 

@@ -3,6 +3,7 @@ import { bosco, mandi, MANDI } from './campus.js';
 import * as THREE from 'three';
 import { Batch, fxMaterial, uniforms, hash, rng, clamp, canvas, TAU } from './util.js';
 import { bridgePiece, galiDress } from './streets.js';
+import { FRONT, FRONT_COLS, FRONT_ROWS, frontAtlas } from './fronts.js';
 import * as TX from './textures.js';
 export const CH = 200, FLOOR = 3.2;
 const V = THREE.Vector3;
@@ -97,7 +98,7 @@ export const inWater = (x, z) => W.water.some(w => x > w.x0 && x < w.x1 && z > w
 /* ---------- loading ---------- */
 export async function loadWorld(scene, opt, progress) {
   W.scene = scene; W.view = opt.view; W.low = opt.low; const get = async (n, a, b) => { const r = await fetch(`data/${n}.json`); if (!r.ok) throw Error(n + ' ' + r.status); const j = await r.json(); progress(b); return j; };
-  const [map, B, trees] = await Promise.all([get('map', 0, .2), get('buildings', .2, .5), get('trees', .5, .55)]);
+  const [map, B, trees, names] = await Promise.all([get('map', 0, .2), get('buildings', .2, .5), get('trees', .5, .55), get('names', .55, .56)]);
   const [x0, z0, x1, z1] = map.bounds; W.bounds = { x0, z0, x1, z1 }; W.map = map;
   W.nodes = map.nodes.map(([x, z]) => ({ x: x / 10, z: z / 10 })); W.adj = W.nodes.map(() => []);
   const moved = layBridge(map);
@@ -111,7 +112,7 @@ export async function loadWorld(scene, opt, progress) {
   W.water = map.water.map(p => ({ p, x0: Math.min(...p.map(a => a[0])), x1: Math.max(...p.map(a => a[0])), z0: Math.min(...p.map(a => a[1])), z1: Math.max(...p.map(a => a[1])) }));
   W.rails = map.rails.filter(r => r.length > 1 && Math.hypot(r[0][0] - r[r.length - 1][0], r[0][1] - r[r.length - 1][1]) > 30);
   W.buildings = B.map(([x, z, w, d, a, fl, kind, fh, use = 0, back = 0], i) => ({ x: x / 10, z: z / 10, w: w / 10, d: d / 10, th: -a * Math.PI / 1800, fl, kind, fh: fh / 10, use, part: back > 0, i: i - back, h: fl * fh / 10 + .75 })); // storeys and heights are measured estimates
-  clearBridge(); materials(opt); await landmarks(opt); progress(.7);
+  W.names = names; clearBridge(); materials(opt); await landmarks(opt); hangNames(); progress(.7);
   for (const b of W.buildings) addSolid(b.x, b.z, b.w, b.d, b.th, b.h);
   ground(map, trees); progress(.85);
   // sort static content into chunks
@@ -146,7 +147,9 @@ function claim(x, z, r) { W.keep.push({ x, z, r }); W.buildings = W.buildings.fi
 let M = {};
 function materials(opt) {
   const a = opt.aniso; M.facade = TX.facadeArray(a); M.sign = new THREE.MeshLambertMaterial({ map: TX.signAtlas(a) }); W.M = M;
-  M.sign.onBeforeCompile = s => { s.uniforms.uNight = uniforms.uNight; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNight;').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += diffuseColor.rgb*uNight*.55;'); };
+  M.names = new THREE.MeshLambertMaterial({ map: TX.nameAtlas(W.names, a, opt.low) });
+  M.front = new THREE.MeshLambertMaterial({ map: frontAtlas(a, opt.low) });
+  M.sign.onBeforeCompile = M.names.onBeforeCompile = M.front.onBeforeCompile = s => { s.uniforms.uNight = uniforms.uNight; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNight;').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += diffuseColor.rgb*uNight*.55;'); };
   M.road = new THREE.MeshLambertMaterial({ map: TX.roadTexture(a), vertexColors: true }); M.fx = fxMaterial(THREE.MeshLambertMaterial, { side: THREE.DoubleSide }); M.noise = TX.noiseTexture();
   M.crop = new THREE.MeshLambertMaterial({ map: TX.cropTexture() }); M.wire = new THREE.LineBasicMaterial({ color: 0x1d1a18 }); M.glow = new THREE.MeshBasicMaterial({ map: TX.glowTexture(), color: 0xffb45a, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
   const m = M.wall = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide });
@@ -162,10 +165,10 @@ function materials(opt) {
       precision highp sampler2DArray; uniform sampler2DArray uFac; uniform float uNight; varying vec2 vUvB; flat varying vec4 vInfo; flat varying float vBays; float gGlow; float gSeed; float gLayer;
       float h21(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x*7.13); }`)
       .replace('#include <map_fragment>', `
-      float seed=vInfo.z*917.; vec2 cid=floor(vUvB); float hh=h21(cid+seed); float layer; vec3 tint=vColor; gGlow=0.;
+      float seed=fract(vInfo.z)*917.; vec2 cid=floor(vUvB); float hh=h21(cid+seed); float layer; vec3 tint=vColor; gGlow=0.;
       if(vInfo.y>1.5){ layer=6.; tint=mix(vec3(.95),tint,.25); }
       else if(vUvB.y>=vInfo.w){ layer=6.; tint*=1.35; }
-      else if(vInfo.x>.5&&vInfo.x<1.5&&cid.y<.5&&vInfo.y>.5){ layer=hh<.72?4.:3.; tint=vec3(1.); }
+      else if(vInfo.x>.5&&vInfo.x<1.5&&cid.y<.5&&vInfo.y>.5){ layer=hh<.72||vInfo.z>1.5?4.:3.; tint=vec3(1.); }
       else if(vInfo.x>2.5){ layer=vInfo.y>.5||hh<.4?5.:10.; tint=mix(vec3(1.),tint,.4); }
       else if(vInfo.y<.5){ float s=h21(vec2(seed,9.)); // side and back walls are rarely painted: brick, cement, a few windows
         if(s<.36||vInfo.x>1.5){ layer=hh<.2?7.:9.; tint=vec3(1.); } else if(s<.64){ layer=hh<.25?0.:10.; tint=vec3(.76,.74,.7); } else layer=hh<.22?0.:hh<.38?2.:10.; }
@@ -235,9 +238,22 @@ const AWN = ['#c4391d', '#0f5e7d', '#f3b61f', '#2f7d4f', '#7a3c86', '#e4722e', '
 const box = (() => { const g = new THREE.BoxGeometry(1, 1, 1).translate(0, .5, 0); const i = g.index.array; g.setIndex([...i].slice(0, 18).concat([...i].slice(24))); return g; })();
 let tplReady = false;
 
-export function signQuad(o, idx, x, y, z, th, w, h, out = .14) {
-  const c = Math.cos(th), s = Math.sin(th), b = o.pos.length / 3, u = idx % TX.SIGN_COLS / TX.SIGN_COLS, v = 1 - ((idx / TX.SIGN_COLS | 0) + 1) / TX.SIGN_ROWS, X = x + s * out, Z = z + c * out;
-  for (const [a, e, uu, vv] of [[-1, 0, 0, 0], [1, 0, 1, 0], [1, 1, 1, 1], [-1, 1, 0, 1]]) { o.pos.push(X + c * a * w / 2, y + e * h, Z - s * a * w / 2); o.nor.push(s, 0, c); o.uv.push(u + uu / TX.SIGN_COLS, v + vv / TX.SIGN_ROWS); o.col.push(1, 1, 1); } o.idx.push(b, b + 1, b + 2, b, b + 2, b + 3);
+export function signQuad(o, idx, x, y, z, th, w, h, out = .14, C = TX.SIGN_COLS, R = TX.SIGN_ROWS) {
+  const c = Math.cos(th), s = Math.sin(th), b = o.pos.length / 3, u = idx % C / C, v = 1 - ((idx / C | 0) + 1) / R, X = x + s * out, Z = z + c * out;
+  for (const [a, e, uu, vv] of [[-1, 0, 0, 0], [1, 0, 1, 0], [1, 1, 1, 1], [-1, 1, 0, 1]]) { o.pos.push(X + c * a * w / 2, y + e * h, Z - s * a * w / 2); o.nor.push(s, 0, c); o.uv.push(u + uu / C, v + vv / R); o.col.push(1, 1, 1); } o.idx.push(b, b + 1, b + 2, b, b + 2, b + 3);
+}
+/** the shop fronts (a board's width each) of a building */
+const fronts = b => b.kind === 3 ? 1 : clamp(Math.round(b.w / 4.4), 1, 4);
+/** is this front open, or has its shutter down? */
+const isOpen = (b, a) => b.i >= 900000 || b.use && a === 0 || hash(b.i * 2.9 + a * 5.3) < .76;
+/** Hangs every real name on the nearest free shop front. The pins are good to about a house or two, so this is close, not exact. */
+function hangNames() {
+  const near = new Map(), K = 40, k = (x, z) => Math.floor(x / K) + ',' + Math.floor(z / K); for (const b of W.buildings) if (!b.part && b.w > 2.6 && b.i < 900000) { const q = k(b.x, b.z); near.get(q)?.push(b) ?? near.set(q, [b]); }
+  W.nameAt = []; W.names.forEach(([x, z, , kind], n) => {
+    let best = null, bd = 34; for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const b of near.get(k(x + i * K, z + j * K)) || []) {
+      const m = fronts(b), c = Math.cos(b.th), s = Math.sin(b.th); for (let a = 0; a < m; a++) { if (b.names?.[a] !== undefined) continue; const u = ((a + .5) / m - .5) * b.w, X = b.x + u * c + b.d / 2 * s, Z = b.z - u * s + b.d / 2 * c, inside = Math.abs((x - b.x) * c - (z - b.z) * s) < b.w / 2 && Math.abs((x - b.x) * s + (z - b.z) * c) < b.d / 2, d = (inside ? .3 : 1) * Math.hypot(X - x, Z - z) + (b.kind === 1 ? 0 : b.kind === 3 ? 4 : 9); if (d >= bd) continue; if (b.front === undefined) b.front = !solidAt(b.x + (b.d / 2 + 1.6) * s, b.z + (b.d / 2 + 1.6) * c, 0, .3) && nearestRoad(b.x + b.d / 2 * s, b.z + b.d / 2 * c, 0, 40, 0)?.d < 14; if (b.front) { bd = d; best = { b, a, x: X, z: Z }; } } }
+    if (!best) return; const { b, a } = best; (b.names ||= {})[a] = n; if (b.kind !== 3) b.kind = 1; W.nameAt.push({ x: best.x, z: best.z, h: b.th, n, name: W.names[n][2].replace('|', ' '), kind, off: Math.hypot(best.x - x, best.z - z) });
+  });
 }
 const pickSign = (b, a) => { const L = TX.useSigns[b.use]; return L[(b.i + a) % L.length]; };
 /** cantilevered balcony on the street side, with a grille or a low wall */
@@ -252,15 +268,16 @@ function balcony(p, b, H) {
 /** columns left standing for a floor still to be built, a common sight on UP rooftops */
 function rebar(p, b) { p.at(b.x, 0, b.z, b.th); const y = b.h - .75, n = b.w > 9 ? 3 : 2; for (let i = 0; i < n; i++) for (const s of [-1, 1]) { const x = (i / (n - 1) - .5) * (b.w - .5), z = s * (b.d / 2 - .25); p.box(.26, 1.15, .26, x, y, z, '#a39c90'); for (const q of [-.08, .08]) p.quad([x + q - .014, y + 1.1, z + q], [x + q + .014, y + 1.1, z + q], [x + q + .05, y + 1.95, z + q], [x + q + .02, y + 1.95, z + q], '#6b3a24'); } }
 function buildChunk(c) {
-  if (!tplReady) { templates(); tplReady = true; } const G = new THREE.Group(), p = new Batch(), sg = newFlat(), rd = newFlat(), wires = [], gl = newFlat(), r = rng((c.x * 73 + c.z * 191) | 0);
+  if (!tplReady) { templates(); tplReady = true; } const G = new THREE.Group(), p = new Batch(), sg = newFlat(), nm = newFlat(), fr = newFlat(), rd = newFlat(), wires = [], gl = newFlat(), r = rng((c.x * 73 + c.z * 191) | 0);
   if (c.b.length) {
     const g = new THREE.InstancedBufferGeometry(); g.index = box.index; g.attributes = { ...box.attributes }; const n = c.b.length, dim = new Float32Array(n * 4), kind = new Float32Array(n * 3), me = new THREE.InstancedMesh(g, M.wall, n), m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new V(0, 1, 0);
     c.b.forEach((b, i) => {
-      me.setMatrixAt(i, m.compose(new V(b.x, 0, b.z), q.setFromAxisAngle(up, b.th), new V(b.w, b.h, b.d))); me.setColorAt(i, COLORS[hash(b.i * 3.1) * COLORS.length | 0]); dim.set([b.w, b.h, b.d, hash(b.i)], i * 4); kind.set([b.kind, b.fl, b.fh], i * 3);
+      me.setMatrixAt(i, m.compose(new V(b.x, 0, b.z), q.setFromAxisAngle(up, b.th), new V(b.w, b.h, b.d))); me.setColorAt(i, COLORS[hash(b.i * 3.1) * COLORS.length | 0]); dim.set([b.w, b.h, b.d, b.names ? hash(b.i) + 2 : hash(b.i)], i * 4); kind.set([b.kind, b.fl, b.fh], i * 3);
       const co = Math.cos(b.th), si = Math.sin(b.th), at = (x, z) => [b.x + x * co + z * si, b.z - x * si + z * co], H = hash(b.i * 1.7);
       const bal = b.kind < 2 && b.fl > 1 && b.w > 3.4 && !b.part && hash(b.i * 2.3) < (W.low ? .34 : .6); if (bal) balcony(p, b, H); if (b.kind === 2 && b.w * b.d > 28 && H < .75 || b.kind === 0 && H > .86) rebar(p, b);
-      if (b.kind === 3 && b.use === 1 && !b.part) { const [x, z] = at(0, b.d / 2); signQuad(sg, pickSign(b, 0), x, b.fh - .5, z, b.th, Math.min(5.6, b.w * .8), 1.4, .2); }
-      if (b.kind === 1) { const k = clamp(Math.round(b.w / 4.4), 1, 4), w = b.w / k; for (let a = 0; a < k; a++) { const [x, z] = at((a + .5 - k / 2) * w, b.d / 2); signQuad(sg, b.use && a === 0 ? pickSign(b, a) : (H * 977 + a * 13 | 0) % 48, x, bal ? b.fh - .06 : 2.62, z, b.th, Math.min(w * .94, 4.6), .98, bal ? 1.02 : .14); if (hash(b.i + a * 9) < .6) { p.at(x, 0, z, b.th); const col = AWN[hash(b.i * 5 + a) * AWN.length | 0], hw = w * .46, L = 1.15; const st = Math.max(2, Math.round(w / .8)); for (let q = 0; q < st; q++) { const xa = -hw + 2 * hw * q / st, xb = -hw + 2 * hw * (q + 1) / st; p.quad([xa, 2.2, L], [xb, 2.2, L], [xb, 2.68, .05], [xa, 2.68, .05], q % 2 ? '#f4ead6' : col); } } } }
+      const board = (a, x, y, z, w, h, out) => signQuad(nm, b.names[a], x, y, z, b.th, w, h, out, TX.NAME_COLS, Math.max(1, Math.ceil(W.names.length / TX.NAME_COLS)));
+      if (b.kind === 3 && b.names) { const [x, z] = at(0, b.d / 2); board(0, x, b.fh - .4, z, Math.min(6.2, b.w * .8), 1.4, .2); } else if (b.kind === 3 && b.use === 1 && !b.part) { const [x, z] = at(0, b.d / 2); signQuad(sg, pickSign(b, 0), x, b.fh - .5, z, b.th, Math.min(5.6, b.w * .8), 1.4, .2); }
+      if (b.kind === 1) { const k = clamp(Math.round(b.w / 4.4), 1, 4), w = b.w / k; for (let a = 0; a < k; a++) { const [x, z] = at((a + .5 - k / 2) * w, b.d / 2); const sn = b.use && a === 0 ? pickSign(b, a) : (H * 977 + a * 13 | 0) % 48, kd = b.names?.[a] !== undefined ? W.names[b.names[a]][3] : isOpen(b, a) ? b.use && a === 0 && TX.BY_USE[b.use] || TX.BY_SIGN[sn % 40] : 'shut'; signQuad(fr, FRONT[kd], x, .06, z, b.th, w * .97, Math.min(2.75, b.fh - .3), .06, FRONT_COLS, FRONT_ROWS); if (b.names?.[a] !== undefined) board(a, x, bal ? b.fh - .06 : 2.62, z, Math.min(w * .96, 4.8), 1.05, bal ? 1.02 : .14); else signQuad(sg, sn, x, bal ? b.fh - .06 : 2.62, z, b.th, Math.min(w * .94, 4.6), .98, bal ? 1.02 : .14); if (hash(b.i + a * 9) < .6) { p.at(x, 0, z, b.th); const col = AWN[hash(b.i * 5 + a) * AWN.length | 0], hw = w * .46, L = 1.15; const st = Math.max(2, Math.round(w / .8)); for (let q = 0; q < st; q++) { const xa = -hw + 2 * hw * q / st, xb = -hw + 2 * hw * (q + 1) / st; p.quad([xa, 2.2, L], [xb, 2.2, L], [xb, 2.68, .05], [xa, 2.68, .05], q % 2 ? '#f4ead6' : col); } } } }
       if (b.w * b.d > 34 && b.kind < 2 && H > .3 && H < .5) { const [x, z] = at(b.w * .3, b.d * .2); p.stamp(T.dish, x, b.h - .75, z, H * 40); }
       if (b.w * b.d > 30 && b.kind < 3 && H < .42) { const [x, z] = at((H - .2) * b.w, -b.d * .25); p.stamp(T.tank, x, b.h - .75, z, H * 9); }
       if (b.kind === 0 && b.w * b.d > 45 && H > .6) { p.at(...[at(0, -b.d * .25)].map(a => [a[0], b.h - .75, a[1]])[0], b.th); p.box(Math.min(3, b.w * .5), 2.2, Math.min(2.8, b.d * .4), 0, 0, 0, '#d9d0bd'); }
@@ -286,7 +303,7 @@ function buildChunk(c) {
   if (c.f.length) { const o = newFlat(); for (const [x, z, w, d, k] of c.f) { const h = [2.5, 1.05, .55][k], u = k / 3 + .01, v = u + .31, a = w / 2, b = d / 2; const Q = (P, n, L, H) => { const m = Math.max(1, Math.round(L / 4.5)); for (let i = 0; i < m; i++) { const t0 = i / m, t1 = (i + 1) / m, L3 = (A, B, t) => A.map((q, j) => q + (B[j] - q) * t), B0 = o.pos.length / 3; o.pos.push(...L3(P[0], P[1], t0), ...L3(P[0], P[1], t1), ...L3(P[3], P[2], t1), ...L3(P[3], P[2], t0)); for (let q = 0; q < 4; q++) { o.nor.push(...n); o.col.push(1, 1, 1); } o.uv.push(u, 0, v, 0, v, H, u, H); o.idx.push(B0, B0 + 1, B0 + 2, B0, B0 + 2, B0 + 3); } };
     const X = [x - a, x + a], Z = [z - b, z + b]; Q([[X[0], 0, Z[1]], [X[1], 0, Z[1]], [X[1], h, Z[1]], [X[0], h, Z[1]]], [0, .4, 1], w, h / 3); Q([[X[1], 0, Z[0]], [X[0], 0, Z[0]], [X[0], h, Z[0]], [X[1], h, Z[0]]], [0, .4, -1], w, h / 3); Q([[X[1], 0, Z[1]], [X[1], 0, Z[0]], [X[1], h, Z[0]], [X[1], h, Z[1]]], [1, .4, 0], d, h / 3); Q([[X[0], 0, Z[0]], [X[0], 0, Z[1]], [X[0], h, Z[1]], [X[0], h, Z[0]]], [-1, .4, 0], d, h / 3); const rows = Math.round(d / 4.5); for (let i = 0; i < rows; i++) { const za = Z[1] - d * i / rows, zb = Z[1] - d * (i + 1) / rows; Q([[X[0], h, za], [X[1], h, za], [X[1], h, zb], [X[0], h, zb]], [0, 1, 0], w, 1); } } const f = new THREE.Mesh(flat(o), M.crop); f.receiveShadow = true; G.add(f); }
   if (rd.pos.length) { const f = new THREE.Mesh(flat(rd), M.road); f.receiveShadow = true; G.add(f); }
-  if (sg.pos.length) G.add(new THREE.Mesh(flat(sg), M.sign));
+  if (sg.pos.length) G.add(new THREE.Mesh(flat(sg), M.sign)); if (nm.pos.length) G.add(new THREE.Mesh(flat(nm), M.names)); if (fr.pos.length) { const f = new THREE.Mesh(flat(fr), M.front); f.receiveShadow = true; G.add(f); }
   if (p.pos.length) { const f = new THREE.Mesh(p.build(), M.fx); f.castShadow = f.receiveShadow = true; G.add(f); }
   if (wires.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(wires, 3)); G.add(new THREE.LineSegments(g, M.wire)); }
   if (gl.pos.length) { const f = c.lights = new THREE.Mesh(flat(gl), M.glow); f.renderOrder = 3; G.add(f); }
@@ -302,10 +319,10 @@ export function streamWorld(x, z, budget = 1) {
 export function roomMesh(draw, cast) { const b = new Batch(); b.at(0, 0, 0, 0); draw(b); const m = new THREE.Mesh(b.build(), M.fx); m.castShadow = cast; m.receiveShadow = true; m.frustumCulled = false; return m; }
 /** the open shop front you are standing at: { x, z, th, n: sign number, use, first } */
 export function shopAt(p) {
-  let best = null, bd = 2.3; if (!W.shopFronts) W.shopFronts = W.buildings.filter(b => b.kind === 1);
+  let best = null, bd = 2.3; if (!W.shopFronts) W.shopFronts = W.buildings.filter(b => b.kind === 1 || b.names);
   for (const b of W.shopFronts) { const dx = p.x - b.x, dz = p.z - b.z; if (Math.abs(dx) > 26 || Math.abs(dz) > 26) continue; const c = Math.cos(b.th), s = Math.sin(b.th), u = dx * c - dz * s, v = dx * s + dz * c - b.d / 2; if (v < -.3 || v > bd || Math.abs(u) > b.w / 2) continue;
-    const bays = Math.max(1, Math.floor(b.w / 3.3 + .5)), bay = clamp(Math.floor((u / b.w + .5) * bays), 0, bays - 1), k = clamp(Math.round(b.w / 4.4), 1, 4), a = clamp(Math.floor((u / b.w + .5) * k), 0, k - 1), f = q => q - Math.floor(q), seed = f(hash(b.i)) * 917, X = f((bay + seed) * .1031), Y = f(seed * .1030), d = X * (Y + 33.33) + Y * (X + 33.33), hh = f((X + d + Y + d) * (X + d) * 7.13);
-    if (hh >= .72 && b.i < 900000) continue; const uu = ((a + .5) / k - .5) * b.w; bd = v; best = { x: b.x + uu * c + b.d / 2 * s, z: b.z - uu * s + b.d / 2 * c, th: b.th, n: b.use && a === 0 ? pickSign(b, a) : (hash(b.i * 1.7) * 977 + a * 13 | 0) % 48, use: a === 0 ? b.use : 0 }; }
+    const k = fronts(b), a = clamp(Math.floor((u / b.w + .5) * k), 0, k - 1), nm = b.names?.[a];
+    if (nm === undefined ? b.kind !== 1 || !isOpen(b, a) : !W.names[nm][3]) continue; const uu = ((a + .5) / k - .5) * b.w; bd = v; best = { x: b.x + uu * c + b.d / 2 * s, z: b.z - uu * s + b.d / 2 * c, th: b.th, n: b.use && a === 0 ? pickSign(b, a) : (hash(b.i * 1.7) * 977 + a * 13 | 0) % 48, use: a === 0 ? b.use : 0, real: nm === undefined ? null : W.names[nm] }; }
   return best;
 }
 /* ---------- hand-built landmarks ---------- */

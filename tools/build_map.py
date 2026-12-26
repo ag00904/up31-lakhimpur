@@ -80,7 +80,7 @@ def heights(geoms):
     pt_=shapely.points([g.centroid.coords[0] for g in geoms]); ok=np.where(~np.isnan(out))[0]; t=STRtree(pt_[ok]); miss=np.where(np.isnan(out))[0]
     for i in miss: q=t.query(pt_[i],'dwithin',45); out[i]=np.median(out[ok[q]]) if len(q) else 3.5
     print('heights: measured',len(ok),'filled from neighbours',len(miss)); return out
-# --- places: only used as a density signal (where the bazaars are); and what a building is used for; no business names are exported
+# --- places: only used as a density signal (where the bazaars are); and what a building is used for; names for the boards come from build_names.py
 pl=[P(*shapely.from_wkb(r['geometry']).coords[0]) for r in R('place')]
 pt=STRtree([Point(p) for p in pl])
 USE=dict(school=1,health=2,pharmacy=3,bank=4,hotel=5,food=6,clothes=7,electric=8,auto=9,grocery=10,coaching=11,lab=12,library=13,beauty=14,hardware=15)

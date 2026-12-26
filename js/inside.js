@@ -2,15 +2,12 @@
 import { W, roomMesh, shopAt } from './world.js';
 import { G, makePed, nearestCar } from './sim.js';
 import { ROOM, Y, buildRoom } from './rooms.js';
-import { signText } from './textures.js';
+import { signText, BY_SIGN, BY_USE } from './textures.js';
 import { L, pay, buy, once, quiz, timing, extra } from './doing.js';
 import { dist, pick, hash } from './util.js';
 const P = () => G.player, say = t => G.hooks.toast(t), ask = (...a) => G.hooks.ask(...a), sfx = n => G.hooks.sfx(n), heal = n => { G.hp = Math.min(100, G.hp + n); };
 const me = { bank: 0, gold: 0, paid: 0, look: null }, KEY = 'up31.me', keep = () => { try { localStorage.setItem(KEY, JSON.stringify(me)); } catch { } };
 const wear = l => { P().look = { ...P().look, cast: undefined, lin: undefined, hat: 0, ...l }; };
-/** the kind of room behind each shop board (row in SHOPS), and behind each real use of a building */
-const BY_SIGN = 'food food barber mobile food food clothes mobile repair hotel general general books chemist food mobile food repair jewel food gym repair clothes general general books general general general general clothes food books general general repair general mobile general books'.split(' ');
-const BY_USE = { 2: 'ward', 3: 'chemist', 4: 'bank', 5: 'hotel', 6: 'food', 7: 'clothes', 8: 'mobile', 9: 'repair', 10: 'general', 11: 'books', 12: 'chemist', 13: 'books', 14: 'barber', 15: 'general', 16: 'jewel', 17: 'clothes' };
 const DOORS = [['hospital', 0, 2.6, 'ward', 'District hospital'], ['tulsi', .6, 3.4, 'ward', 'Tulsi Hospital'], ['kotwali', 0, 2.2, 'thana', 'Kotwali'], ['police', -13.4, -13.4, 'thana', 'Police line office'], ['church', 2.45, 7.2, 'nave', 'Christ Church'], ['church', -2.45, 7.2, 'nave', 'Christ Church']];
 let scene = null, doors = [], cur = null, crew = [], tray = false, given = 0, shop = null, shopT = 0; const built = {};
 export function init(sc) {
@@ -20,7 +17,7 @@ export function init(sc) {
 /** the landmark door or shop front within reach */
 function door() {
   const p = P(); if (Math.abs(p.y) > 1) return null; for (const d of doors) if (dist(d, p) < d.r) return d; if (G.t < shopT && G.t > shopT - 1) return shop;
-  shopT = G.t + .2; const s = shopAt(p); shop = s && { x: s.x + Math.sin(s.th) * .7, z: s.z + Math.cos(s.th) * .7, th: s.th, kind: BY_USE[s.use] || BY_SIGN[s.n % 40] || 'general', name: signText[s.n].replace(/ {2,}/g, ' ') }; return shop;
+  shopT = G.t + .2; const s = shopAt(p); shop = s && { x: s.x + Math.sin(s.th) * .7, z: s.z + Math.cos(s.th) * .7, th: s.th, kind: s.real ? s.real[3] : BY_USE[s.use] || BY_SIGN[s.n % 40] || 'general', name: (s.real ? s.real[2].replace('|', ' ') : signText[s.n]).replace(/ {2,}/g, ' ') }; return shop;
 }
 const local = p => { const r = W.room, dx = p.x - r.x, dz = p.z - r.z; return [dx * r.c - dz * r.s, dx * r.s + dz * r.c]; }, world = (x, z) => { const r = W.room; return { x: r.x + x * r.c + z * r.s, z: r.z - x * r.s + z * r.c }; };
 /** undefined lets the outdoor spots decide */
