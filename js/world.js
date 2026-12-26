@@ -98,7 +98,7 @@ export const inWater = (x, z) => W.water.some(w => x > w.x0 && x < w.x1 && z > w
 /* ---------- loading ---------- */
 export async function loadWorld(scene, opt, progress) {
   W.scene = scene; W.view = opt.view; W.low = opt.low; const get = async (n, a, b) => { const r = await fetch(`data/${n}.json`); if (!r.ok) throw Error(n + ' ' + r.status); const j = await r.json(); progress(b); return j; };
-  const [map, B, trees, names] = await Promise.all([get('map', 0, .2), get('buildings', .2, .5), get('trees', .5, .55), get('names', .55, .56)]);
+  const [map, B, trees, names, streets] = await Promise.all([get('map', 0, .2), get('buildings', .2, .5), get('trees', .5, .55), get('names', .55, .56), get('streets', .56, .57)]);
   const [x0, z0, x1, z1] = map.bounds; W.bounds = { x0, z0, x1, z1 }; W.map = map;
   W.nodes = map.nodes.map(([x, z]) => ({ x: x / 10, z: z / 10 })); W.adj = W.nodes.map(() => []);
   const moved = layBridge(map);
@@ -112,7 +112,7 @@ export async function loadWorld(scene, opt, progress) {
   W.water = map.water.map(p => ({ p, x0: Math.min(...p.map(a => a[0])), x1: Math.max(...p.map(a => a[0])), z0: Math.min(...p.map(a => a[1])), z1: Math.max(...p.map(a => a[1])) }));
   W.rails = map.rails.filter(r => r.length > 1 && Math.hypot(r[0][0] - r[r.length - 1][0], r[0][1] - r[r.length - 1][1]) > 30);
   W.buildings = B.map(([x, z, w, d, a, fl, kind, fh, use = 0, back = 0], i) => ({ x: x / 10, z: z / 10, w: w / 10, d: d / 10, th: -a * Math.PI / 1800, fl, kind, fh: fh / 10, use, part: back > 0, i: i - back, h: fl * fh / 10 + .75 })); // storeys and heights are measured estimates
-  W.names = names; clearBridge(); materials(opt); await landmarks(opt); hangNames(); progress(.7);
+  W.streets = streets; W.pinned = streets.flatMap(s => s.shops); W.names = [...W.pinned, ...names]; clearBridge(); materials(opt); await landmarks(opt); hangNames(); progress(.7);
   for (const b of W.buildings) addSolid(b.x, b.z, b.w, b.d, b.th, b.h);
   ground(map, trees); progress(.85);
   // sort static content into chunks
@@ -243,16 +243,37 @@ export function signQuad(o, idx, x, y, z, th, w, h, out = .14, C = TX.SIGN_COLS,
   for (const [a, e, uu, vv] of [[-1, 0, 0, 0], [1, 0, 1, 0], [1, 1, 1, 1], [-1, 1, 0, 1]]) { o.pos.push(X + c * a * w / 2, y + e * h, Z - s * a * w / 2); o.nor.push(s, 0, c); o.uv.push(u + uu / C, v + vv / R); o.col.push(1, 1, 1); } o.idx.push(b, b + 1, b + 2, b, b + 2, b + 3);
 }
 /** the shop fronts (a board's width each) of a building */
-const fronts = b => b.kind === 3 ? 1 : clamp(Math.round(b.w / 4.4), 1, 4);
+const fronts = b => b.kind === 3 || b.wide ? 1 : clamp(Math.round(b.w / 4.4), 1, 4);
 /** is this front open, or has its shutter down? */
-const isOpen = (b, a) => b.i >= 900000 || b.use && a === 0 || hash(b.i * 2.9 + a * 5.3) < .76;
+const isOpen = (b, a) =>  b.i >= 900000 || b.use && a === 0 || hash(b.i * 2.9 + a * 5.3) < .76;
+/** A street from data/streets.json: every shop keeps its side of the road and its place in the order. Shops are [x, z, name, kind, side, large]. */
+function hangStreet(st, hang) {
+  const L = st.line, cum = [0]; for (let i = 1; i < L.length; i++) cum.push(cum[i - 1] + Math.hypot(L[i][0] - L[i - 1][0], L[i][1] - L[i - 1][1]));
+  const on = (x, z) => { let q = null; for (let i = 1; i < L.length; i++) { const [ax, az] = L[i - 1], ux = L[i][0] - ax, uz = L[i][1] - az, l = Math.hypot(ux, uz), t = clamp(((x - ax) * ux + (z - az) * uz) / l / l, 0, 1), dx = x - ax - ux * t, dz = z - az - uz * t, d = Math.hypot(dx, dz); if (!q || d < q.d) q = { d, s: cum[i - 1] + l * t, side: Math.sign(dx * -uz + dz * ux), px: -dx / d, pz: -dz / d }; } return q; };
+  const at = s => { let i = 1; while (i < L.length - 1 && cum[i] < s) i++; const t = clamp((s - cum[i - 1]) / (cum[i] - cum[i - 1]), 0, 1), [a, b] = L[i - 1], [c, d] = L[i], l = cum[i] - cum[i - 1]; return { x: a + (c - a) * t, z: b + (d - b) * t, ux: (c - a) / l, uz: (d - b) / l }; };
+  const lot = (q, side, n) => { const rw = nearestRoad(q.x, q.z, 0, 20, 0)?.e.w || 11, w = 5, d = 6.5, nx = -q.uz * side, nz = q.ux * side, th = Math.atan2(-nx, -nz), c = Math.cos(th), s = Math.sin(th); for (let set = 2.6; set < 9; set += 1.6) { const o = rw / 2 + set + d / 2, x = q.x + nx * o, z = q.z + nz * o; let ok = true; for (let i = -2; i <= 2 && ok; i++) for (let j = -2; j <= 3 && ok; j++) { const u = i / 4 * (w + .3), v = j / 4 * d, X = x + u * c + v * s, Z = z - u * s + v * c; if (solidAt(X, Z, 0, .35) || nearBridge(X, Z, 6) || (nearestRoad(X, Z, 0, 40, 0)?.d ?? 99) < (nearestRoad(X, Z, 0, 40, 0)?.e.w || 0) / 2 + 1.2) ok = false; }
+    if (ok) { const fl = 1 + (hash(n * 3.3) < .55), b = { x, z, w, d, th, fl, kind: 1, fh: 3.3, use: 0, part: false, i: 950000 + n * 7, h: fl * 3.3 + .75 }; W.buildings.push(b); addSolid(x, z, w, d, th, b.h); return { b, a: 0, x: x + d / 2 * s, z: z + d / 2 * c }; } } return null; };
+  const near = W.buildings.filter(b => !b.part && b.w > 2.6 && b.i < 900000).map(b => { const x = b.x + b.d / 2 * Math.sin(b.th), z = b.z + b.d / 2 * Math.cos(b.th), q = on(x, z); return { b, x, z, q }; }).filter(o => o.q.d < 24 && o.q.px * Math.sin(o.b.th) + o.q.pz * Math.cos(o.b.th) > .6 && !solidAt(o.x + 1.6 * Math.sin(o.b.th), o.z + 1.6 * Math.cos(o.b.th), 0, .3)), first = W.names.indexOf(st.shops[0]);
+  const shops = st.shops.map((r, i) => ({ n: first + i, s: on(r[0], r[1]).s, side: r[4], large: r[5] }));
+  for (const p of shops) if (p.large) { const o = near.filter(o => o.q.side === p.side && !o.b.wide && Math.abs(o.q.s - p.s) < 45).sort((a, b) => Math.abs(a.q.s - p.s) - a.b.w * 1.5 - Math.abs(b.q.s - p.s) + b.b.w * 1.5)[0]; if (o) { o.b.wide = true; if (o.b.fl < 3) { o.b.fl = 3; o.b.h = 3 * o.b.fh + .75; addSolid(o.b.x, o.b.z, o.b.w, o.b.d, o.b.th, o.b.h); } hang(p.n, { b: o.b, a: 0, x: o.x, z: o.z }); } }
+  for (const side of [-1, 1]) {
+    const F = near.filter(o => o.q.side === side && !o.b.wide).flatMap(({ b }) => { const m = fronts(b), c = Math.cos(b.th), s = Math.sin(b.th); return Array.from({ length: m }, (_, a) => { const u = ((a + .5) / m - .5) * b.w, x = b.x + u * c + b.d / 2 * s, z = b.z - u * s + b.d / 2 * c; return { b, a, x, z, s: on(x, z).s }; }); }).sort((a, b) => a.s - b.s), P = shops.filter(p => p.side === side && !p.large).sort((a, b) => a.s - b.s);
+    // cheapest matching that never swaps two neighbours; leaving a shop out costs 24 m
+    const C = [Array(F.length + 1).fill(0)], pick = []; for (let i = 1; i <= P.length; i++) { C[i] = [i * 24]; pick[i] = [0]; for (let j = 1; j <= F.length; j++) { const o = [C[i][j - 1], C[i - 1][j] + 24, C[i - 1][j - 1] + Math.abs(F[j - 1].s - P[i - 1].s)], k = o.indexOf(Math.min(...o)); C[i][j] = o[k]; pick[i][j] = k; } }
+    for (let i = P.length, j = F.length; i > 0 && j > 0;) { const k = pick[i][j]; if (k === 0) j--; else { if (k === 2) { hang(P[i - 1].n, F[j - 1]); P[i - 1].done = true; j--; } i--; } }
+    // the footprints miss some shops: those get a small building of their own in the gap where the pin is
+    for (const p of P) if (!p.done) for (let t = 0; t < 21 && !p.done; t++) { const o = lot(at(p.s + (t % 2 ? -1 : 1) * Math.ceil(t / 2) * 2), side, p.n); if (o) { hang(p.n, o); p.done = true; } }
+  }
+}
 /** Hangs every real name on the nearest free shop front. The pins are good to about a house or two, so this is close, not exact. */
 function hangNames() {
   const near = new Map(), K = 40, k = (x, z) => Math.floor(x / K) + ',' + Math.floor(z / K); for (const b of W.buildings) if (!b.part && b.w > 2.6 && b.i < 900000) { const q = k(b.x, b.z); near.get(q)?.push(b) ?? near.set(q, [b]); }
-  W.nameAt = []; W.names.forEach(([x, z, , kind], n) => {
+  W.nameAt = []; const hang = (n, { b, a, x, z }) => { (b.names ||= {})[a] = n; if (b.kind !== 3) b.kind = 1; W.nameAt.push({ x, z, h: b.th, n, name: W.names[n][2].replace('|', ' '), kind: W.names[n][3], off: Math.hypot(x - W.names[n][0], z - W.names[n][1]) }); };
+  for (const st of W.streets) hangStreet(st, hang);
+  W.names.forEach(([x, z], n) => { if (n < W.pinned.length) return;
     let best = null, bd = 34; for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const b of near.get(k(x + i * K, z + j * K)) || []) {
       const m = fronts(b), c = Math.cos(b.th), s = Math.sin(b.th); for (let a = 0; a < m; a++) { if (b.names?.[a] !== undefined) continue; const u = ((a + .5) / m - .5) * b.w, X = b.x + u * c + b.d / 2 * s, Z = b.z - u * s + b.d / 2 * c, inside = Math.abs((x - b.x) * c - (z - b.z) * s) < b.w / 2 && Math.abs((x - b.x) * s + (z - b.z) * c) < b.d / 2, d = (inside ? .3 : 1) * Math.hypot(X - x, Z - z) + (b.kind === 1 ? 0 : b.kind === 3 ? 4 : 9); if (d >= bd) continue; if (b.front === undefined) b.front = !solidAt(b.x + (b.d / 2 + 1.6) * s, b.z + (b.d / 2 + 1.6) * c, 0, .3) && nearestRoad(b.x + b.d / 2 * s, b.z + b.d / 2 * c, 0, 40, 0)?.d < 14; if (b.front) { bd = d; best = { b, a, x: X, z: Z }; } } }
-    if (!best) return; const { b, a } = best; (b.names ||= {})[a] = n; if (b.kind !== 3) b.kind = 1; W.nameAt.push({ x: best.x, z: best.z, h: b.th, n, name: W.names[n][2].replace('|', ' '), kind, off: Math.hypot(best.x - x, best.z - z) });
+    if (best) hang(n, best);
   });
 }
 const pickSign = (b, a) => { const L = TX.useSigns[b.use]; return L[(b.i + a) % L.length]; };
@@ -274,10 +295,10 @@ function buildChunk(c) {
     c.b.forEach((b, i) => {
       me.setMatrixAt(i, m.compose(new V(b.x, 0, b.z), q.setFromAxisAngle(up, b.th), new V(b.w, b.h, b.d))); me.setColorAt(i, COLORS[hash(b.i * 3.1) * COLORS.length | 0]); dim.set([b.w, b.h, b.d, b.names ? hash(b.i) + 2 : hash(b.i)], i * 4); kind.set([b.kind, b.fl, b.fh], i * 3);
       const co = Math.cos(b.th), si = Math.sin(b.th), at = (x, z) => [b.x + x * co + z * si, b.z - x * si + z * co], H = hash(b.i * 1.7);
-      const bal = b.kind < 2 && b.fl > 1 && b.w > 3.4 && !b.part && hash(b.i * 2.3) < (W.low ? .34 : .6); if (bal) balcony(p, b, H); if (b.kind === 2 && b.w * b.d > 28 && H < .75 || b.kind === 0 && H > .86) rebar(p, b);
+      const bal = !b.wide && b.kind < 2 && b.fl > 1 && b.w > 3.4 && !b.part && hash(b.i * 2.3) < (W.low ? .34 : .6); if (bal) balcony(p, b, H); if (b.kind === 2 && b.w * b.d > 28 && H < .75 || b.kind === 0 && H > .86) rebar(p, b);
       const board = (a, x, y, z, w, h, out) => signQuad(nm, b.names[a], x, y, z, b.th, w, h, out, TX.NAME_COLS, Math.max(1, Math.ceil(W.names.length / TX.NAME_COLS)));
-      if (b.kind === 3 && b.names) { const [x, z] = at(0, b.d / 2); board(0, x, b.fh - .4, z, Math.min(6.2, b.w * .8), 1.4, .2); } else if (b.kind === 3 && b.use === 1 && !b.part) { const [x, z] = at(0, b.d / 2); signQuad(sg, pickSign(b, 0), x, b.fh - .5, z, b.th, Math.min(5.6, b.w * .8), 1.4, .2); }
-      if (b.kind === 1) { const k = clamp(Math.round(b.w / 4.4), 1, 4), w = b.w / k; for (let a = 0; a < k; a++) { const [x, z] = at((a + .5 - k / 2) * w, b.d / 2); const sn = b.use && a === 0 ? pickSign(b, a) : (H * 977 + a * 13 | 0) % 48, kd = b.names?.[a] !== undefined ? W.names[b.names[a]][3] : isOpen(b, a) ? b.use && a === 0 && TX.BY_USE[b.use] || TX.BY_SIGN[sn % 40] : 'shut'; signQuad(fr, FRONT[kd], x, .06, z, b.th, w * .97, Math.min(2.75, b.fh - .3), .06, FRONT_COLS, FRONT_ROWS); if (b.names?.[a] !== undefined) board(a, x, bal ? b.fh - .06 : 2.62, z, Math.min(w * .96, 4.8), 1.05, bal ? 1.02 : .14); else signQuad(sg, sn, x, bal ? b.fh - .06 : 2.62, z, b.th, Math.min(w * .94, 4.6), .98, bal ? 1.02 : .14); if (hash(b.i + a * 9) < .6) { p.at(x, 0, z, b.th); const col = AWN[hash(b.i * 5 + a) * AWN.length | 0], hw = w * .46, L = 1.15; const st = Math.max(2, Math.round(w / .8)); for (let q = 0; q < st; q++) { const xa = -hw + 2 * hw * q / st, xb = -hw + 2 * hw * (q + 1) / st; p.quad([xa, 2.2, L], [xb, 2.2, L], [xb, 2.68, .05], [xa, 2.68, .05], q % 2 ? '#f4ead6' : col); } } } }
+      if (b.kind === 3 && b.names && !b.wide) { const [x, z] = at(0, b.d / 2); board(0, x, b.fh - .4, z, Math.min(6.2, b.w * .8), 1.4, .2); } else if (b.kind === 3 && b.use === 1 && !b.part) { const [x, z] = at(0, b.d / 2); signQuad(sg, pickSign(b, 0), x, b.fh - .5, z, b.th, Math.min(5.6, b.w * .8), 1.4, .2); }
+      if (b.wide) { const m = Math.max(1, Math.round(b.w / 5.2)), kd = W.names[b.names[0]][3], fh = Math.min(b.h - .8, 3.1); for (let a = 0; a < m; a++) { const [x, z] = at((a + .5 - m / 2) * b.w / m, b.d / 2); signQuad(fr, FRONT[kd], x, .06, z, b.th, b.w / m, fh, .06, FRONT_COLS, FRONT_ROWS); } const [x, z] = at(0, b.d / 2), W1 = Math.min(b.w * .94, 11); board(0, x, b.h - 1.4 - W1 / 4.8, z, W1, W1 / 4.8, .25); } else if (b.kind === 1) { const k = clamp(Math.round(b.w / 4.4), 1, 4), w = b.w / k; for (let a = 0; a < k; a++) { const [x, z] = at((a + .5 - k / 2) * w, b.d / 2); const sn = b.use && a === 0 ? pickSign(b, a) : (H * 977 + a * 13 | 0) % 48, kd = b.names?.[a] !== undefined ? W.names[b.names[a]][3] : isOpen(b, a) ? b.use && a === 0 && TX.BY_USE[b.use] || TX.BY_SIGN[sn % 40] : 'shut'; signQuad(fr, FRONT[kd], x, .06, z, b.th, w * .97, Math.min(2.75, b.fh - .3), .06, FRONT_COLS, FRONT_ROWS); if (b.names?.[a] !== undefined) board(a, x, bal ? b.fh - .06 : 2.62, z, Math.min(w * .96, 4.8), 1.05, bal ? 1.02 : .14); else signQuad(sg, sn, x, bal ? b.fh - .06 : 2.62, z, b.th, Math.min(w * .94, 4.6), .98, bal ? 1.02 : .14); if (hash(b.i + a * 9) < .6) { p.at(x, 0, z, b.th); const col = AWN[hash(b.i * 5 + a) * AWN.length | 0], hw = w * .46, L = 1.15; const st = Math.max(2, Math.round(w / .8)); for (let q = 0; q < st; q++) { const xa = -hw + 2 * hw * q / st, xb = -hw + 2 * hw * (q + 1) / st; p.quad([xa, 2.2, L], [xb, 2.2, L], [xb, 2.68, .05], [xa, 2.68, .05], q % 2 ? '#f4ead6' : col); } } } }
       if (b.w * b.d > 34 && b.kind < 2 && H > .3 && H < .5) { const [x, z] = at(b.w * .3, b.d * .2); p.stamp(T.dish, x, b.h - .75, z, H * 40); }
       if (b.w * b.d > 30 && b.kind < 3 && H < .42) { const [x, z] = at((H - .2) * b.w, -b.d * .25); p.stamp(T.tank, x, b.h - .75, z, H * 9); }
       if (b.kind === 0 && b.w * b.d > 45 && H > .6) { p.at(...[at(0, -b.d * .25)].map(a => [a[0], b.h - .75, a[1]])[0], b.th); p.box(Math.min(3, b.w * .5), 2.2, Math.min(2.8, b.d * .4), 0, 0, 0, '#d9d0bd'); }

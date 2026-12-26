@@ -1,10 +1,10 @@
 """Real shop, bank, clinic and office names for the sign boards, from the Overture Maps places theme.
-usage: python -I build_names.py <parquet dir> <output json>
+usage: python -I build_names.py <parquet dir> <streets.json> <output json>
 Rows: [x, z, board text, room kind or '']. Pins that several businesses share are town-level guesses and are left out, and so are
 people's own names (advocates, agents), second pins of the same shop (banks may have several), chaurahas, temples, villages and places the game already models by hand."""
 import sys, json, re, collections, math
 import shapely, pyarrow.parquet as pq
-SRC, OUT = sys.argv[1:3]
+SRC, ST, OUT = sys.argv[1:4]
 MIN = .35
 DROP = re.compile(r"advocate|\badv\b|adv\.|insurance agent|angel one|law office|\d{7}|chauraha|chowk|chowki|mandir|temple|masjid|gurudwara|church|मंदिर|मन्दिर|satsang|colony|nagar$|gram |ग्राम|panchayat|national park|jail|railway|bus ?st|\bpark$|udyan|bagh|police|thana|district hospital|district women|district court|tulsi mem|तुलसी|don bosco|sankat|gandhi stadium|mandi$|भारत|प्यारे|उदयपुर|आपका|चंद्र|समिति|sitapur|sandilwa|bhaunt|mahmoodpur|hargaon|dubagga|दुबग्गा|neemgaon|vaslipur|bijhouli|ramapur|^gola|mohammdi|majhgain|^lakhimpur up|^lakhimpur kh|^up31|khaprail|mela maidan|hidayat|naurangabad|peeth|iskcon|श्याम|asang dev|raghvendra kumar|viral reels|little riders|hargaon|कार्ट|madrasa|palia|kothi|gulf carstop|revana|danish|wedding|sant ", re.I)
 SKIP = {'park','monument','historic_site','hindu_place_of_worship','muslim_place_of_worship','christian_place_of_worship','place_of_worship','train_station','jail_or_prison','police_station','national_park','stadium_arena','farm','public_fountain','attorney_or_law_firm','legal_service','community_and_government','arts_and_entertainment'}
@@ -24,6 +24,8 @@ def clean(n):
         w = n.split(' '); b = min(range(1, len(w)), key=lambda i: abs(len(' '.join(w[:i])) - len(n) / 2)) if len(w) > 1 else 0
         if b: n = ' '.join(w[:b]) + '|' + ' '.join(w[b:])
     return n
+norm = lambda t: re.sub(r'\W|lakhimpur|kheri', '', t.lower())
+STREET = [norm(q) for s in json.load(open(ST)) for r in s['shops'] for q in r[2].split('|')]   # placed by hand, in order
 rows, spots = [], collections.Counter()
 for r in pq.read_table(f'{SRC}/place.parquet').to_pylist():
     g = shapely.from_wkb(r['geometry']); x, z = (g.x - 80.778) * 98340, -(g.y - 27.945) * 110800
@@ -35,7 +37,8 @@ for x, z, n, conf, cat, st in sorted(rows, key=lambda r: -r[3]):
     if spots[round(x), round(z)] > 2: why['shared pin'] += 1; continue
     if cat == 'gas_station' and 'agency' not in n.lower() and 'gas' not in n.lower(): why['petrol pump'] += 1; continue
     if cat in SKIP or DROP.search(n): why['not a shop board'] += 1; continue
-    t = clean(n); key = re.sub(r'\W|lakhimpur|kheri', '', t.lower())
+    t = clean(n); key = norm(t)
+    if -170 < x < 60 and -1330 < z < -540 and any(len(q) > 5 and (q in key or key in q) for q in STREET): why['on a street list'] += 1; continue
     if any(key == k and (not re.search(r'bank|atm', key) or math.hypot(x - a, z - b) < 120) for a, b, *_, k in out): why['twice'] += 1; continue
     kind = next((k for p, k in BYNAME if re.search(p, n, re.I) and cat not in ('hospital', 'bank_or_credit_union', 'financial_service', 'hotel')), None)
     if kind is None: kind = KIND.get(cat, '')
