@@ -84,8 +84,10 @@ The models in `js/places.js` are original geometry. Photographs were only looked
 | Mudia Mahant Mandir | One photograph of the street front: long cream arcade, painted gate, veranda, pierced parapet | Sides and back |
 | Durga Mandir, Sikatiha Road | One news photograph: pink shrine, salmon spire, brick-red gate posts, blue door | Inside of the court |
 | Hanumat Sarkar | Three news photographs: orange stepped gate, small yellow temple with gilded ribbed dome, banyan | Where it is: placed near Vikas Bhawan |
+| Kachehri Masjid | One news photograph of the prayer hall: cement walls, brick pillars, curtains, mats | The outside, the plot |
+| Rifaqati Masjid | Photograph of another mosque, in Kheri town: pink arcade, carpet rows | Everything else |
 | Bhuiforwanath street gate | One visitor photograph | Distance to the temple |
 
-All other temples and the mosques: name and place from open data, own shape for each, looks are guesses. Two temples have no name in the open data. Petrol pump and sugar mill are generic.
+All other temples and mosques: name and place from open data, own shape for each, looks are guesses. Two temples have no name in the open data. Petrol pump and sugar mill are generic.
 
 Sankata Devi Mandir is pink inside, with the bells, railings and covered lane of puja shops, after news photographs of March 2026. The yellow front is from 2018 and may have been repainted since.

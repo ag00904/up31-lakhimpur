@@ -12,10 +12,10 @@ export function lathe(b, x, y, z, P, seg, col, turn = 0, glow = 0) {
   const at = (i, j) => { const a = i / seg * TAU + turn; return [x + Math.sin(a) * P[j][0], y + P[j][1], z + Math.cos(a) * P[j][0]]; }, f = typeof col === 'function' ? col : () => col;
   for (let j = 0; j < P.length - 1; j++) for (let i = 0; i < seg; i++) { const A = at(i, j), B = at(i + 1, j), C = at(i + 1, j + 1), D = at(i, j + 1), c = f(i, j); if (P[j][0] > .001) b.tri(A, B, C, c, 0, glow); if (P[j + 1][0] > .001) b.tri(A, C, D, c, 0, glow); }
 }
-const kalash = (b, x, y, z, s = 1, c = GOLD) => lathe(b, x, y, z, [[.12 * s, 0], [.34 * s, .16 * s], [.36 * s, .34 * s], [.14 * s, .56 * s], [.2 * s, .66 * s], [.05 * s, .82 * s], [.02 * s, 1.35 * s], [0, 1.4 * s]], 8, c);
+export const kalash = (b, x, y, z, s = 1, c = GOLD) => lathe(b, x, y, z, [[.12 * s, 0], [.34 * s, .16 * s], [.36 * s, .34 * s], [.14 * s, .56 * s], [.2 * s, .66 * s], [.05 * s, .82 * s], [.02 * s, 1.35 * s], [0, 1.4 * s]], 8, c);
 const amla = (b, x, y, z, r, c) => lathe(b, x, y, z, [[r * .6, 0], [r, r * .18], [r, r * .32], [r * .6, r * .5], [0, r * .52]], 14, i => i % 2 ? c : '#e9e2d2');
 /** the ribbed onion dome of the Terai temples */
-const onion = (b, x, y, z, R, c, c2 = c, seg = 16) => lathe(b, x, y, z, [[R * .9, 0], [R * 1.02, R * .25], [R * 1.05, R * .5], [R * .96, R * .8], [R * .76, R * 1.06], [R * .48, R * 1.26], [R * .2, R * 1.4], [R * .1, R * 1.5]], seg, i => i % 2 ? c : c2);
+export const onion = (b, x, y, z, R, c, c2 = c, seg = 16) => lathe(b, x, y, z, [[R * .9, 0], [R * 1.02, R * .25], [R * 1.05, R * .5], [R * .96, R * .8], [R * .76, R * 1.06], [R * .48, R * 1.26], [R * .2, R * 1.4], [R * .1, R * 1.5]], seg, i => i % 2 ? c : c2);
 /** a curved tower: straight-sided at the foot, drawn in at the top; bands every other course, a rib on each face */
 function shikhara(b, x, y, z, w, h, o = {}) {
   const { a = WHITE, c = '#e8872a', rib = a, n = 10, top = GOLD, k = .72 } = o; let Y = y; const W = t => w * (1 - k * t ** 1.7);
@@ -232,13 +232,3 @@ const area = { koop: [12, 12, 0], shivgali: [7, 8, -.4], krishna: [14, 14, 0], h
 const floor = { shivgali: [[0, -.4, 6.4, 7.6, .5, .5]], deveshwar: [[0, -1.4, 8, 10, .9, .9]], shyam: [[0, -1.6, 9, 9, 1, 1]], janki: [[0, 0, 10, 9.4, .4, .4]], balaji: [[0, -.6, 13.2, 10.2, .6, .6]], shivala: [[0, -.6, 9.2, 9.2, .9, .9]] };
 export const MANDIR = { veerbaba, hanumat, jangali, mudia, durga, sai, marwari, gayatri };
 for (const k in G) { const f = (b, sign) => { b.framed = true; G[k](b, sign); }; f.solids = box[k]; f.clear = [[0, area[k][2], area[k][0], area[k][1]]]; f.floors = floor[k]; MANDIR[k] = f; }
-
-/** mosques: own colours, domes and minarets for each. The names and places are from the open map, the looks are guesses */
-export function masjid(b, sign, o) {
-  b.framed = true; const { W = '#f4f5ee', D = '#2f8a5f', T = '#2f8a5f', key, tall = 12, pale = '#dff0e6', w = 13, onions = [2.1, 1.25] } = o; b.box(w + 3, .3, 15, 0, 0, 0, '#d8d3c4'); b.box(w, 5, 7.4, 0, .3, -3, W); b.box(w + .6, .35, 8, 0, 5.3, -3, T, { bottom: true });
-  const n = 5; for (let i = 0; i < n; i++) { const x = (i - 2) * w / 5.1, m = i === 2; arch(b, x, .3, .73, m ? 2.1 : 1.65, m ? 4.2 : 3.3, T, { kind: 'scallop', t: .2, dark: m ? '#3a3128' : '#4f5d58' }); if (!m) b.box(1.7, .5, .06, x, 4.2, .74, pale); } for (let i = 0; i < 17; i++) arch(b, -w / 2 + (i + .5) * w / 17, 5.65, .95, w / 17 * .62, .85, W, { kind: 'point', t: .06, dark: pale }); b.box(w, 1.05, .2, 0, 5.65, .8, W);
-  const dome = (x, R) => { b.cyl(R * .92, R * .92, .9, x, 5.6, -3, W, { seg: 14 }); b.cyl(R * 1.02, R * 1.02, .14, x, 6.4, -3, T, { seg: 14 }); onion(b, x, 6.5, -3, R, D, o.D2 || D, 18); kalash(b, x, 6.5 + R * 1.45, -3, .7); }; dome(0, onions[0]); for (const s of [-1, 1]) dome(s * w / 3, onions[1]);
-  for (const s of [-1, 1]) { const x = s * (w / 2 + .5); lathe(b, x, 0, 1, [[.85, 0], [.8, 1], [.66, 1.1], [.62, tall * .64]], 8, W); for (const t of [.36, .64, 1]) b.cyl(.95, .95, .26, x, tall * t, 1, T, { seg: 10 }); b.cyl(.5, .46, tall * .36, x, tall * .64, 1, W, { seg: 8 }); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; b.cyl(.05, .05, 1, x + Math.cos(a) * .5, tall + .26, 1 + Math.sin(a) * .5, W, { seg: 4 }); } onion(b, x, tall + 1.25, 1, .6, D, o.D2 || D, 10); kalash(b, x, tall + 2.1, 1, .5); }
-  b.box(3, .5, 2, 0, .3, 4.6, '#8fb4b8'); b.box(2.6, .52, 1.6, 0, .3, 4.6, '#5a9aa8'); for (const s of [-1, 1]) { b.box((w - .6) / 2, 1.5, .24, s * (w / 4 + 1.45), .1, 7.3, W); b.box((w - .6) / 2 + .1, .12, .34, s * (w / 4 + 1.45), 1.6, 7.3, T); b.box(.6, 3.2, .6, s * 1.6, .1, 7.3, T); } b.box(3.9, .8, .4, 0, 3.1, 7.3, T, { bottom: true }); sign(key, 0, 3.14, 7.54, 3.7, 0, .72);
-}
-masjid.solids = [[0, -3, 13, 7.4, 6], [-7, 1, 1.5, 1.5, 12], [7, 1, 1.5, 1.5, 12], [0, 4.6, 3, 2, .9], [-4.7, 7.3, 6.2, .3, 1.6], [4.7, 7.3, 6.2, .3, 1.6]]; masjid.clear = [[0, 0, 16.5, 15.4]];
