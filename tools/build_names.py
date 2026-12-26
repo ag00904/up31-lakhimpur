@@ -25,7 +25,7 @@ def clean(n):
         if b: n = ' '.join(w[:b]) + '|' + ' '.join(w[b:])
     return n
 norm = lambda t: re.sub(r'\W|lakhimpur|kheri', '', t.lower())
-STREET = [norm(q) for s in json.load(open(ST)) for r in s['shops'] for q in r[2].split('|')]   # placed by hand, in order
+STREET = [(r[0], r[1], norm(q)) for s in json.load(open(ST)) for r in s['shops'] for q in r[2].split('|')]   # placed by hand, in order
 rows, spots = [], collections.Counter()
 for r in pq.read_table(f'{SRC}/place.parquet').to_pylist():
     g = shapely.from_wkb(r['geometry']); x, z = (g.x - 80.778) * 98340, -(g.y - 27.945) * 110800
@@ -38,7 +38,7 @@ for x, z, n, conf, cat, st in sorted(rows, key=lambda r: -r[3]):
     if cat == 'gas_station' and 'agency' not in n.lower() and 'gas' not in n.lower(): why['petrol pump'] += 1; continue
     if cat in SKIP or DROP.search(n): why['not a shop board'] += 1; continue
     t = clean(n); key = norm(t)
-    if -170 < x < 60 and -1330 < z < -540 and any(len(q) > 5 and (q in key or key in q) for q in STREET): why['on a street list'] += 1; continue
+    if any(len(q) > 5 and (q in key or key in q) and math.hypot(x - a, z - b) < 110 for a, b, q in STREET): why['on a street list'] += 1; continue
     if any(key == k and (not re.search(r'bank|atm', key) or math.hypot(x - a, z - b) < 120) for a, b, *_, k in out): why['twice'] += 1; continue
     kind = next((k for p, k in BYNAME if re.search(p, n, re.I) and cat not in ('hospital', 'bank_or_credit_union', 'financial_service', 'hotel')), None)
     if kind is None: kind = KIND.get(cat, '')

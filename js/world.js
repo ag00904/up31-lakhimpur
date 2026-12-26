@@ -332,8 +332,8 @@ function buildChunk(c) {
 }
 /** Build what is near, hide what is far, throw away what is very far. budget = chunks built per call */
 export function streamWorld(x, z, budget = 1) {
-  const todo = []; for (const c of W.chunks.values()) { const d = Math.max(0, Math.hypot(c.x - x, c.z - z) - CH * .6); if (d < W.view) { if (!c.group) todo.push([d, c]); else c.group.visible = true; if (c.lights) c.lights.visible = uniforms.uNight.value > .05; } else if (c.group) { c.group.visible = false; if (d > W.view * 2.4) { c.group.traverse(o => { if (o.isInstancedMesh) o.dispose(); if (o.geometry) { if (o.isInstancedMesh) { o.geometry.deleteAttribute('position'); o.geometry.deleteAttribute('normal'); o.geometry.deleteAttribute('uv'); o.geometry.index = null; } o.geometry.dispose(); } }); W.scene.remove(c.group); c.group = c.lights = null; } } }
-  todo.sort((a, b) => a[0] - b[0]); for (const [, c] of todo.slice(0, budget)) buildChunk(c); M.glow.opacity = uniforms.uNight.value * .55; for (const l of W.landmarkMeshes) l.visible = Math.hypot(l.userData.x - x, l.userData.z - z) < W.view + (l.userData.r || 150); return todo.length - budget;
+  const todo = []; for (const c of W.chunks.values()) { const d = Math.max(0, Math.hypot(c.x - x, c.z - z) - CH * .6); if (d < W.view) { if (!c.group) todo.push([d, c]); else c.group.visible = !W.room; if (c.lights) c.lights.visible = uniforms.uNight.value > .05; } else if (c.group) { c.group.visible = false; if (d > W.view * 2.4) { c.group.traverse(o => { if (o.isInstancedMesh) o.dispose(); if (o.geometry) { if (o.isInstancedMesh) { o.geometry.deleteAttribute('position'); o.geometry.deleteAttribute('normal'); o.geometry.deleteAttribute('uv'); o.geometry.index = null; } o.geometry.dispose(); } }); W.scene.remove(c.group); c.group = c.lights = null; } } }
+  todo.sort((a, b) => a[0] - b[0]); for (const [, c] of W.room ? [] : todo.slice(0, budget)) buildChunk(c); M.glow.opacity = uniforms.uNight.value * .55; for (const l of W.landmarkMeshes) l.visible = !W.room && Math.hypot(l.userData.x - x, l.userData.z - z) < W.view + (l.userData.r || 150); return todo.length - budget;
 }
 
 /** meshes for a room, from a drawing */
