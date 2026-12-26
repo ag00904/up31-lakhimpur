@@ -1,7 +1,7 @@
 // Things to do inside places: spots that offer an action on E, and the people who belong there.
 import * as THREE from 'three';
 import { W } from './world.js';
-import { G, makePed } from './sim.js';
+import { nearestCar, G, makePed } from './sim.js';
 import { ROOMS, SHEDS, SH, mandiAt } from './campus.js';
 import { dist, pick, rand, clamp, angDiff, hash } from './util.js';
 import { LABELS } from './ui.js';
@@ -16,7 +16,7 @@ export const allSpots = () => spots;
 export const extra = { spots: null, job: null };
 /** sacks: 1 is the mandi's own small job, 2 belongs to a mission */
 export const loaded = () => !!load, setLoad = v => { load = v; P().carry = v ? 1 : 0; };
-export const near = () => { if (G.over || P().car) return null; if (game) return game; const j = extra.job?.(); if (j) return j; const w = extra.spots?.(); if (w !== undefined) return w; let b = null, bd = 1e9; for (const s of spots) { const d = dist(s, P()); if (d < s.r && d < bd && Math.abs((P().y || 0) - s.y) < 1.6 && (!s.when || s.when())) { b = s; bd = d; } } return b; };
+export const near = () => { if (G.over || P().car) return null; if (game) return game; const j = extra.job?.(); if (j) return j; const w = extra.spots?.(); if (w !== undefined) return w; let b = null, bd = 1e9; for (const s of spots) { const d = dist(s, P()); if (d < s.r && d < bd && Math.abs((P().y || 0) - s.y) < 1.6 && (!s.when || s.when())) { b = s; bd = d; } } if (b && bd > 1.3) { const c = nearestCar(.8); if (c && !c.driver) return null; } return b; };
 export const label = s => typeof s.label === 'function' ? s.label() : s.label;
 export function run(s) { s.run(); }
 export const pay = n => { G.money += n; sfx('cash'); };
