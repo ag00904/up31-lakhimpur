@@ -1,11 +1,12 @@
 """Turns Overture Maps extracts (OpenStreetMap + ML footprints) into the compact game map.
-usage: python -I build_map.py <parquet dir> <output dir>"""
+usage: python -I build_map.py <parquet dir> <heights.npz> <output dir>
+heights.npz: A = (count, height, presence) window of Google Open Buildings 2.5D Temporal 2023 (CC BY 4.0), T = its affine, UTM 44N"""
 import sys, json, math, random, collections
 import numpy as np, shapely, pyarrow.parquet as pq
 from shapely.geometry import LineString, Point, box, Polygon
 from shapely import STRtree
 from shapely.ops import substring
-SRC, OUT = sys.argv[1:3]
+SRC, HGT, OUT = sys.argv[1:4]
 LON0, LAT0 = 80.778, 27.945
 KX, KZ = 111320*math.cos(math.radians(LAT0)), 110800
 W,S,E,N = 80.752,27.922,80.800,27.965
@@ -63,9 +64,37 @@ lines=[LineString([nn[u],*m,nn[v]]) for u,v,k,w,m in edges]
 hw=np.array([e[3]/2 for e in edges]); rank=np.array([e[2] for e in edges])
 tree=STRtree(lines)
 railg=[LineString(r) for r in rails]
-# --- places: only used as a density signal (where the bazaars are); no business names are exported
+# --- estimated building heights, sampled 4.5 m west and 1.5 m north of each footprint, where the two datasets line up best
+from rasterio.features import rasterize
+from rasterio.warp import transform as warp
+from affine import Affine
+_z=np.load(HGT); HA,HT=_z['A'],Affine(*_z['T'])
+def utm(a):
+    x,y=warp('EPSG:4326','EPSG:32644',a[:,0]/KX+LON0,LAT0-a[:,1]/KZ); return np.c_[np.array(x)-4.5,np.array(y)+1.5]
+def heights(geoms):
+    M=rasterize(((shapely.transform(g,utm),i+1) for i,g in enumerate(geoms)),out_shape=HA.shape[1:],transform=HT,dtype='int32').ravel()
+    o=np.argsort(M,kind='stable'); m,h,p=M[o],HA[1].ravel()[o],HA[2].ravel()[o]; ix=np.searchsorted(m,np.arange(1,len(geoms)+2)); out=np.full(len(geoms),np.nan)
+    for i in range(len(geoms)):
+        a,b=ix[i],ix[i+1]; k=p[a:b]>.35
+        if k.sum()>6: out[i]=np.percentile(h[a:b][k],70)
+    pt_=shapely.points([g.centroid.coords[0] for g in geoms]); ok=np.where(~np.isnan(out))[0]; t=STRtree(pt_[ok]); miss=np.where(np.isnan(out))[0]
+    for i in miss: q=t.query(pt_[i],'dwithin',45); out[i]=np.median(out[ok[q]]) if len(q) else 3.5
+    print('heights: measured',len(ok),'filled from neighbours',len(miss)); return out
+# --- places: only used as a density signal (where the bazaars are); and what a building is used for; no business names are exported
 pl=[P(*shapely.from_wkb(r['geometry']).coords[0]) for r in R('place')]
 pt=STRtree([Point(p) for p in pl])
+USE=dict(school=1,health=2,pharmacy=3,bank=4,hotel=5,food=6,clothes=7,electric=8,auto=9,grocery=10,coaching=11,lab=12,library=13,beauty=14,hardware=15)
+CAT={**dict.fromkeys(['place_of_learning','college_university','education','high_school','campus_building'],'school'),**dict.fromkeys(['hospital','health_care','dental_clinic','pediatric_clinic','specialized_health_care','vision_or_eye_care_clinic','complementary_and_alternative_medicine','physical_medicine_and_rehabilitation'],'health'),
+ 'pharmacy_and_drug_store':'pharmacy','bank_or_credit_union':'bank','atm':'bank','financial_service':'bank',**dict.fromkeys(['hotel','lodging','private_lodging'],'hotel'),**dict.fromkeys(['restaurant','casual_eatery','cafe','fast_food_restaurant'],'food'),'fashion_and_apparel_store':'clothes','electronics_store':'electric',
+ **dict.fromkeys(['auto_dealer','automotive_service','vehicle_dealer'],'auto'),**dict.fromkeys(['food_and_beverage_store','convenience_store','warehouse_club_store','department_store'],'grocery'),**dict.fromkeys(['specialty_school','tutoring_service','educational_service'],'coaching'),'diagnostics_imaging_or_lab_service':'lab','library':'library','personal_or_beauty_service':'beauty','hardware_home_and_garden_store':'hardware'}
+_pl=R('place'); _n=collections.Counter((round(a),round(b)) for a,b in pl); uses=[]; worship=[]
+for r,p_ in zip(_pl,pl):
+    if _n[(round(p_[0]),round(p_[1]))]>3 or not BOX.contains(Point(p_)): continue   # a pile of places on one spot is only a town-level guess
+    c=r.get('basic_category'); n=((r.get('names') or {}).get('primary') or '')
+    w='gurudwara' if 'urudwara' in n else 'masjid' if 'asjid' in n or c=='muslim_place_of_worship' else 'mandir' if (c=='hindu_place_of_worship' or 'मंदिर' in n or n.endswith('Mandir')) and 'Vidya' not in n else None
+    if w and 'Sankata' not in n and all(math.hypot(p_[0]-q[0],p_[1]-q[1])>45 for q in worship): worship.append([round(p_[0],1),round(p_[1],1),w])
+    if c in CAT: uses.append((Point(p_),USE[CAT[c]]))
+print('worship',collections.Counter(w[2] for w in worship),'uses',len(uses))
 water=[(geo(r),r['class']) for r in R('water') if r['class'] in('lake','pond','stream','canal','river')]
 wpoly=[]
 for g,c in water:
@@ -85,10 +114,40 @@ clear=[q.buffer(1) for q in wpoly]+[gic,pg]+[Point(LM[k]).buffer(rad) for k,rad 
 ct=STRtree(clear); rt=STRtree(railg)
 # --- buildings -> oriented boxes with the front turned to the street
 B=[]; stat=collections.Counter()
+def parts(g):
+    '''L- and U-shaped outlines become two or three boxes in the frame of the bounding rectangle'''
+    o=shapely.minimum_rotated_rectangle(g)
+    if g.area>45 and o.geom_type=='Polygon' and g.area/o.area<.86:
+        q=np.array(o.exterior.coords)[:4]; a=q[1]-q[0]; b=q[3]-q[0]; w,d=np.hypot(*a),np.hypot(*b); nx,nz=max(3,round(w/1.2)),max(3,round(d/1.2)); ua,ub=a/nx,b/nz
+        if nx<70 and nz<70:
+            I,J=np.meshgrid(np.arange(nx),np.arange(nz)); cc=q[0]+(I.ravel()[:,None]+.5)*ua+(J.ravel()[:,None]+.5)*ub; m=shapely.contains_xy(g,cc[:,0],cc[:,1]).reshape(nz,nx); tot=m.sum(); out=[]
+            for _ in range(3):
+                best=(0,); hh=np.zeros(nx,int)
+                for j in range(nz):
+                    hh=np.where(m[j],hh+1,0)
+                    for i in range(nx):
+                        mn=10**6
+                        for k in range(i,nx):
+                            mn=min(mn,hh[k])
+                            if not mn: break
+                            if mn*(k-i+1)>best[0]: best=(mn*(k-i+1),i,k+1,j-mn+1,j+1)
+                if best[0]<tot*.12: break
+                _,i0,i1,j0,j1=best; m[j0:j1,i0:i1]=False; e=lambda i,j:q[0]+i*ua+j*ub; out.append(Polygon([e(i0,j0),e(i1,j0),e(i1,j1),e(i0,j1)]))
+            if len(out)>1 and sum(p.area for p in out)>.78*g.area: return out
+    return [g]
+src=[]
 for r in R('building'):
     g=geo(r)
-    c=g.centroid
-    if not BOX.contains(c): continue
+    if BOX.contains(g.centroid): src.append(g)
+hts=heights(src); st=STRtree(src); useof={}
+for p_,u in uses:
+    k=st.query_nearest(p_,max_distance=22)
+    if len(k): useof.setdefault(int(k[0]),u)
+print('buildings with a known use',len(useof),collections.Counter(useof.values()))
+pieces=[(p,gi,pi) for gi,g in enumerate(src) for pi,p in enumerate(parts(g))]; print('outlines split into parts',sum(1 for p in pieces if p[2]==1))
+first={}
+for g,gi,pi in pieces:
+    c=g.centroid; whole=src[gi]; ht=float(hts[gi])
     if g.area<14: stat['tiny']+=1; continue
     if len(ct.query(g,'intersects')) or rt.query(g,'dwithin',5).size: stat['cleared']+=1; continue
     o=shapely.minimum_rotated_rectangle(g)
@@ -116,17 +175,18 @@ for r in R('building'):
     k=round((a-th-math.pi/2)/(math.pi/2)); 
     if k%2: w,d=d,w
     rot=th+k*math.pi/2   # local +z (front) direction is rot+90deg
-    dens=len(pt.query(Point(cx,cz),'dwithin',70)); rk=int(rank[i]); area=w*d
+    dens=len(pt.query(Point(cx,cz),'dwithin',70)); rk=int(rank[i]); area=max(w*d,whole.area if pi or len(src)==0 else w*d); use=useof.get(gi,0); rnd.seed(gi*7+3)
     main=dist<9
     shop=main and rnd.random()<(.06+.17*rk+.05*min(dens,9)-(0 if rk>1 else .12))
-    if area>650: kind=3
+    if area>650 or (use==1 and area>90): kind=3
+    elif use and main: kind=1
     elif shop: kind=1
     else: kind=2 if rnd.random()<.24 else 0       # 2 = bare brick
-    fl=1+(rnd.random()<.42)+(rnd.random()<.1)
-    if shop: fl=1+(rnd.random()<.75)+(rnd.random()<.25+.05*min(dens,8))+(rnd.random()<.03*min(dens,8))
-    if kind==3: fl=1+(rnd.random()<.6)+(rnd.random()<.3)
-    if area<26: fl=min(fl,1+(shop and rnd.random()<.5))
-    B.append([round(cx*10),round(cz*10),round(w*10),round(d*10),round(math.degrees(rot)%360*10),int(fl),kind])
+    if w*d<60: ht=min(ht,14)
+    fl=max(1,round((ht-.4)/3.2)); fh=min(4.2 if kind==3 else 3.6,max(3.1 if kind==1 else 2.9,ht/fl)); k0=first.setdefault(gi,len(B))
+    B.append([round(cx*10),round(cz*10),round(w*10),round(d*10),round(math.degrees(rot)%360*10),int(fl),kind,round(fh*10),use,len(B)-k0])
+    while B[-1][-1]==0 and len(B[-1])>8: B[-1].pop()
+print('storeys',sorted(collections.Counter(b[5] for b in B).items()))
 print('buildings',len(B),stat,'kinds',collections.Counter(b[6] for b in B))
 # overlap cleanup is not needed: neighbours share walls in the real town
 polys=STRtree([Point(b[0]/10,b[1]/10).buffer(math.hypot(b[2],b[3])/20,4) for b in B])
@@ -148,7 +208,7 @@ mp=dict(bounds=[round(v) for v in(X0,Z0,X1,Z1)],nodes=[[round(a*10) for a in n] 
  edges=[[u,v,k,round(w*10),[round(c*10) for p in m for c in p]] for u,v,k,w,m in edges],rails=rails,
  water=[[[round(a,1) for a in p] for p in q.exterior.coords] for q in wpoly],fields=F,
  gic=[[round(a,1) for a in p] for p in gic.exterior.coords],ground=[[round(a,1) for a in p] for p in pg.exterior.coords],
- towers=towers,landmarks={k:[round(a,1) for a in v] for k,v in LM.items()})
+ towers=towers,worship=worship,landmarks={k:[round(a,1) for a in v] for k,v in LM.items()})
 dump=lambda o:json.dumps(o,separators=(',',':'))
 with open(f'{OUT}/map.json','w') as f: f.write('{'+',\n'.join(dump(k)+':'+('[\n'+',\n'.join(map(dump,v))+'\n]' if isinstance(v,list) and v and isinstance(v[0],list) else dump(v)) for k,v in mp.items())+'}')
 for n,v in(('buildings',B),('trees',T)):
