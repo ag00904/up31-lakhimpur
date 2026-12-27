@@ -12,13 +12,19 @@ export const HOSP = [[250, -313], [281, -292], [307, -275], [372, -229], [448, -
 export const KACH = [[481, -528], [523, -496], [556, -501], [598, -509], [637, -516], [675, -523], [769, -539], [829, -551], [872, -559], [951, -575], [1098, -603], [1137, -606]];
 /** the main road past the railway station: autos and e-rickshaws wait along it (reports of August 2026) */
 export const STATION = [[-79, -548], [-47, -424], [-4, -292], [26, -192]];
+/** Bus Station Road from Hiralal Dharamshala to Guru Gobind Singh Chowk */
+export const BUS = [[78, -136], [79, -126], [122, -96], [172, -61], [207, -37], [229, -21], [286, 23], [338, 61], [374, 90], [405, 110], [443, 136], [470, 154], [546, 206], [599, 244]];
+/** from the crossing at Gandhi Vidyalaya to the chowk: divided, with a hedge (photo of July 2026) */
+export const VIDYA = [[610, 73], [612, 111], [613.7, 150], [615.7, 182.4], [623.6, 237]];
+/** where roadways buses wait: line, side, from and to in metres, distance from one to the next */
+export const BUSES = [[BUS, -1, 586, 640, 11], [BUS, 1, 600, 640, 12], [BUS, -1, 392, 420, 11], [BUS, -1, 436, 462, 11], [BUS, 1, 424, 452, 12], [[[626, 278], [645, 340]], 1, 12, 40, 12], [[[626, 278], [645, 340]], -1, 22, 34, 14]];
 /** places left free between the motorcycles for what the shops put out; s metres along the street, d the side */
 export const slot = (s, d) => Math.abs(s % 12 - 6) < 1.15 && hash(Math.floor(s / 12) * 1.9 + d * 3.3) < .6;
 /** [name in data/boards.json or own points, carriageway in metres, how, brick footpath at the sides in metres, only so many metres of it, painted lines: 1 centre line, 2 double line on dark tar, 3 dark tar without lines, 4 dusty brown tar, 5 only rows of motorcycles at the edge] */
 export const ROADS = [
   ['Mela Road', 10, 'report', 0, 0, 1], ['Nighasan Road', 10, 'report', 0, 0, 1], ['Sitapur Road', 10, 'report', 0, 0, 1], ['Garhi Road', 5, 'report', 2],
   ['Main Road', 7, 'space', 1.8, 0, 3], ['Khaprail Bazar', 6, 'space'], ['Hospital Road', 8, 'photo', 1.8, 0, 4], ['Seth Ghat Road, Arjunpurwa', 7, 'space'], ['Kapoorthala Road', 7, 'type'], ['Mishrana Road', 6.4, 'space'],
-  ['Kachehri Road, Willoughby Road', 7, 'space', 1.8, 0, 5], ['Bus Station Road, Guru Gobind Singh Marg', 7, 'type', 1.8], ['Hiralal Dharamshala', 7, 'type'], ['Naurangabad Road, Aira Road', 7, 'report', 1.8, 700], ['Behjam Road', 7, 'type'],
+  ['Kachehri Road, Willoughby Road', 7, 'space', 1.8, 0, 5], ['Bus Station Road, Guru Gobind Singh Marg', 7, 'type', 1.8, 0, 5], ['Hiralal Dharamshala', 7, 'type'], ['Naurangabad Road, Aira Road', 7, 'report', 1.8, 700], ['Behjam Road', 7, 'type'],
   [SARAFA, 7, 'photo', 0, 0, 2], [STATION, 10, 'report', 0, 0, 1], [[[768, -539], [713, -583], [706, -589], [664, -626], [650, -640], [641, -652], [612, -695]], 7, 'photo'], [[[481, -528], [552, -614], [608, -690], [639, -732], [703, -827]], 7, 'type']];
 const NH = 10; // state and district roads 7 m, two lanes; the Pilibhit to Basti highway: two lanes with paved shoulders, 7 + 2 x 1.5 m
 export function onLine(e, line, segDist, r = 14, far = 0) {

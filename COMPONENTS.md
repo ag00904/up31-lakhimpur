@@ -336,3 +336,19 @@ Mela Road, second pass: sand from the tar to the houses, and along the houses a 
 one spot; the slabs and the course are a guess). The drain is shallow: one cannot fall in.
 
 Found while testing, 27 December 2026: passers-by who stand about could be put on a spot where somebody already stood, up to five inside one another. Corrected; the crowd counts of sections 15 and 16 included such doubles. New counts within 30 m, one run each at five in the evening: Main Road 47, road to Sankata Devi 44, Kachehri Road 42, Hospital Road 44, Mela Road 19, the road at the station 50.
+
+## 18. Bus Station Road and Guru Gobind Singh Chowk
+
+| Feature | Before | Now | From |
+|---|---|---|---|
+| Gandhi Vidyalaya to the chowk | 6.4 m, open sand on both sides, no divider | 11.4 m, low yellow and black divider with a hedge and black twin lamps | photograph of July 2026; the width is taken from the next stretch, not measured |
+| East side | sand | brick wall, big trees behind, flex banners on poles, white cars and taxis along the wall | photographs of July and August 2026 |
+| West side | a few houses | a row of shops, e-rickshaws and autos in groups | the rickshaw jam is in the photograph, the shops are a guess |
+| Roadways buses | only in the yard of the depot | three stand in front of the depot, one before the chowk, three behind it | reports of September 2026: they wait at the roadside while the depot is rebuilt, three or four at a time at the chowk; photograph of September 2026 |
+| Chowk | island with flags | also a red and blue folding barrier and green direction signs at the nose of the divider | photograph of September 2026 |
+| Along the road | few people, bare gap opposite the Nagar Palika | motorcycles in rows, goods and boards on the footpath, people as on Main Road; a wall with trees in the gap | reports on shops spreading over the footpath; the wall is a guess |
+
+The banners are invented and name nobody. Within 30 m of the player at five in the evening, one run each: chowk 33 people before, 55 now; depot 28 and 58; Gandhi Vidyalaya 18 and 41. A frame of the simulation takes 2.4 to 2.8 ms there (1.5 to 1.9 before).
+
+Found while testing: "Back to the road" set a stuck vehicle on the middle of a divided road, right at the divider, where it stuck again. It now sets it in the left carriageway.
+Still missing: a traffic constable at the chowk, the tarpaulin roofs of the e-rickshaws in black and white, the grey hoardings above the bus stop, potholes and wet patches. The buses stand all day and never leave.

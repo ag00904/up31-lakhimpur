@@ -38,7 +38,8 @@ import * as KH from './khuli.js';
 import { sarafa, hoardings, outside, signalAt } from './sarafa.js';
 import { melaRoad } from './melaroad.js';
 import { stationRoad } from './stationroad.js';
-import { STATION } from './chaurai.js';
+import { busRoad, hedge, schoolwall } from './busroad.js';
+import { STATION, BUS, VIDYA } from './chaurai.js';
 import { widths, trimFronts, turnFronts } from './chaurai.js';
 import { PLOTS, WET, SURF, COAT } from './basti.js';
 import { cafe } from './patri.js';
@@ -156,6 +157,8 @@ function coatRoads() { const seen = new Set(); W.adj.forEach(a => a.forEach(e =>
 /** the road between Guru Govind Singh Chowk and Saujanya Chowk is divided, two lanes each way (news photo, October 2025) */
 function widenAvenue() { const [a, b] = ['Guru Govind Singh Chowk', 'Saujanya Chowk'].map(n => { const c = CROSS.find(q => q[2] === n); return { x: c[0], z: c[1], y: 0 }; }); W.leafy = route(a, b); W.dual = new Set(); for (let i = 1; i < W.leafy.length; i++) { const p = W.leafy[i - 1], q = W.leafy[i]; if (Math.hypot(q.x - p.x, q.z - p.z) < 1) continue; const n = nearestRoad((p.x + q.x) / 2, (p.z + q.z) / 2, 2, 5, 0); if (n && !n.e.w2 && !n.e.bank) W.dual.add(n.e); }
   for (const e of W.dual) { const m = along(e, e.len / 2); if (Math.min(Math.hypot(m.x - a.x, m.z - a.z), Math.hypot(m.x - b.x, m.z - b.z)) < 24) W.dual.delete(e); else e.w = 11.4; }
+  // the road that comes down from Gandhi Vidyalaya has a low divider with a hedge (news photo, July 2026)
+  for (let i = 1; i < VIDYA.length; i++) { const p = VIDYA[i - 1], q = VIDYA[i], n = nearestRoad((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, 2, 5, 0); if (n && !n.e.deck) { n.e.w = 11.4; n.e.hedge = true; n.e.lined = 5; W.dual.add(n.e); } }
   // from the Rajapur crossing to the canal bridge the road was widened from 7 to 14 m with a divider down the middle (news, March 2026)
   const R = route({ x: 1324, z: 2160, y: 0 }, { x: 1155, z: 1384, y: 0 }); for (let i = 1; i < R.length; i++) { const p = R[i - 1], q = R[i]; if (Math.hypot(q.x - p.x, q.z - p.z) < 1) continue; const n = nearestRoad((p.x + q.x) / 2, (p.z + q.z) / 2, 2, 5, 0); if (n && !n.e.deck && !n.e.bank && !W.dual.has(n.e)) { n.e.w = 14; n.e.plain = true; W.dual.add(n.e); } } }
 export const inPoly = (P, x, z) => { let r = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < (P[j][0] - P[i][0]) * (z - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) r = !r; return r; };
@@ -194,7 +197,7 @@ export async function loadWorld(scene, opt, progress) {
   if (core) loadYards(core, addSolid, (x, z, o) => C(x, z).y.push(o)); else for (const b of W.buildings) if (b.yard) C(b.x, b.z).y.push(...b.yard);
   W.outside = outside({ place: W.placeLater, nearestRoad, solidAt, addSolid });
 { const kit = { place: W.placeLater, nearestRoad, solidAt, addSolid, avoid: Object.values(W.sites).map(s => s.road).filter(Boolean) };
-    W.mela = melaRoad({ ...kit, trade: tradeAt, line: W.boards.streets.find(s => s.name === 'Mela Road').line }); W.stand = stationRoad({ ...kit, line: STATION }); }
+    W.mela = melaRoad({ ...kit, trade: tradeAt, line: W.boards.streets.find(s => s.name === 'Mela Road').line }); W.stand = stationRoad({ ...kit, line: STATION }); W.wait = busRoad({ ...kit, line: BUS, noses: W.noses }); }
   NH.N.pts.forEach((a, i) => { const b = NH.N.pts[i + 1]; if (b) C((a.x + b.x) / 2, (a.z + b.z) / 2).n.push(i); }); for (const b of W.buildings) C(b.x, b.z).b.push(b); for (const q of W.plots) C(q[0], q[1]).w.push(q); for (const e of W.edges) { const m = along(e, e.len / 2); C(m.x, m.z).e.push(e); }
   for (const [x, z, t] of trees) { const X = x / 10, Z = z / 10; if (W.keep.some(k => Math.hypot(k.x - X, k.z - Z) < k.r) || W.lots?.some(f => f(X, Z)) || nearBridge(X, Z, 8.5) || (q => q && W.dual.has(q.e))(nearestRoad(X, Z, 2, 6.6, 0))) continue; C(X, Z).t.push([X, Z, t]); addSolid(X, Z, .7, .7, 0, 4); }
   const wet = f => { for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) if (inWater(f[0] + i / 4 * f[2], f[1] + j / 4 * f[3])) return true; return false; }; for (const f of map.fields) if (!wet(f) && !W.lots?.some(q => { for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) if (q(f[0] + i / 6 * f[2], f[1] + j / 6 * f[3])) return true; return false; }) && !W.keep.some(k => Math.hypot(k.x - f[0], k.z - f[1]) < k.r + 24)) C(f[0], f[1]).f.push(f); for (const t of map.towers) { C(...t).tw.push(t); addSolid(t[0], t[1], 5, 5, 0, 20); }
@@ -222,7 +225,7 @@ function layBridge(map) {
 }
 /** Along a road that was widened, a house whose corner is in the way is set back a little; one that stands well inside is gone. */
 function setBack() {
-  const L = [...W.dual].filter(e => e.plain); W.buildings = W.buildings.filter(b => { let need = 0, nx = 0, nz = 0; for (const e of L) for (let k = 1; k < e.pts.length; k++) { const a = e.pts[k - 1], c = e.pts[k], R = Math.hypot(b.w, b.d) / 2 + 9; if (b.x < Math.min(a.x, c.x) - R || b.x > Math.max(a.x, c.x) + R || b.z < Math.min(a.z, c.z) - R || b.z > Math.max(a.z, c.z) + R) continue; const l = Math.hypot(c.x - a.x, c.z - a.z) || 1, ux = (c.z - a.z) / l, uz = -(c.x - a.x) / l, side = Math.sign((b.x - a.x) * ux + (b.z - a.z) * uz) || 1, C = Math.cos(b.th), Q = Math.sin(b.th);
+  const L = [...W.dual].filter(e => e.plain || e.hedge); W.buildings = W.buildings.filter(b => { let need = 0, nx = 0, nz = 0; for (const e of L) for (let k = 1; k < e.pts.length; k++) { const a = e.pts[k - 1], c = e.pts[k], R = Math.hypot(b.w, b.d) / 2 + 9; if (b.x < Math.min(a.x, c.x) - R || b.x > Math.max(a.x, c.x) + R || b.z < Math.min(a.z, c.z) - R || b.z > Math.max(a.z, c.z) + R) continue; const l = Math.hypot(c.x - a.x, c.z - a.z) || 1, ux = (c.z - a.z) / l, uz = -(c.x - a.x) / l, side = Math.sign((b.x - a.x) * ux + (b.z - a.z) * uz) || 1, C = Math.cos(b.th), Q = Math.sin(b.th);
       for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, 1], [0, 1], [0, -1], [1, 0], [-1, 0]]) { const x = b.x + i * b.w / 2 * C + j * b.d / 2 * Q, z = b.z - i * b.w / 2 * Q + j * b.d / 2 * C, t = ((x - a.x) * (c.x - a.x) + (z - a.z) * (c.z - a.z)) / l; if (t < -1 || t > l + 1) continue; const o = ((x - a.x) * ux + (z - a.z) * uz) * side, n = e.w / 2 + 1.2 - o; if (n > need) { need = n; nx = ux * side; nz = uz * side; } } }
     if (need > 3.4) return false; b.x += nx * need; b.z += nz * need; return true; });
 }
@@ -629,10 +632,14 @@ async function landmarks() {
 const nearestOn = (e, x, z) => { let q = null; for (let s = 0; s <= e.len; s += 1) { const m = along(e, s), d = Math.hypot(m.x - x, m.z - z); if (!q || d < q.d) q = { x: m.x, z: m.z, s, d }; } return q; };
 /** the divider of the avenue with gaps at the side roads, and the compound wall of the college along its east side */
 function avenue(place) {
+  W.noses = [];
   for (const e of W.dual) { const ends = [e.u, e.v].map(n => W.adj[n].length > 2 ? 11 : 0), a = ends[0], b = e.len - ends[1]; if (b - a < 8) continue;
     // straight pieces between the bends
     const hole = [W.sites.gic.road, W.sites.mandi.road].map(g => [nearestOn(e, g.x, g.z), g]).filter(([m, g]) => Math.hypot(m.x - g.x, m.z - g.z) < 9).map(([m]) => [m.s - 8, m.s + 8])[0] || null; // an opening in front of the ground and of the market gate
-    const cuts = [a, ...e.cum.filter(c => c > a + 1 && c < b - 1), ...(hole || []).filter(c => c > a && c < b), b].sort((p, q) => p - q); for (let i = 1; i < cuts.length; i++) { const L = cuts[i] - cuts[i - 1], c = (cuts[i] + cuts[i - 1]) / 2; if (L < 3 || hole && c > hole[0] && c < hole[1]) continue; const m = along(e, c); place({ x: m.x, z: m.z, h: m.h, r: L / 2 }, q => (e.plain ? median : divider)(q, L)); addSolid(m.x, m.z, .5, L, m.h, e.plain ? 1 : 1.4); } }
+    const cuts = [a, ...e.cum.filter(c => c > a + 1 && c < b - 1), ...(hole || []).filter(c => c > a && c < b), b].sort((p, q) => p - q); for (let i = 1; i < cuts.length; i++) { const L = cuts[i] - cuts[i - 1], c = (cuts[i] + cuts[i - 1]) / 2; if (L < 3 || hole && c > hole[0] && c < hole[1]) continue; const m = along(e, c); place({ x: m.x, z: m.z, h: m.h, r: L / 2 }, q => (e.plain ? median : e.hedge ? hedge : divider)(q, L)); addSolid(m.x, m.z, e.hedge ? hedge.wide : .5, L, m.h, e.plain ? 1 : 1.4); }
+    if (e.hedge && b - a > 30) for (const s of [a, b]) { const m = along(e, s); W.noses.push({ x: m.x, z: m.z, h: m.h + (s === a ? Math.PI : 0) }); } }
+  // the brick wall of the school on the east side, down to where the college wall begins
+  { const [a, b] = [[620.6, 87], [623.2, 147]], L = Math.hypot(b[0] - a[0], b[1] - a[1]), h = Math.atan2(-(b[1] - a[1]), b[0] - a[0]), n = 3; for (let i = 0; i < n; i++) { const t = (i + .5) / n, x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t; place({ x, z, h, r: L / n / 2 }, (q, sign) => schoolwall(q, sign, L / n, i * 7)); addSolid(x, z, L / n, .4, h, 2); } W.lots.push((X, Z) => segDist(a, b, X, Z) < 9); W.buildings = W.buildings.filter(o => segDist(a, b, o.x, o.z) > 5 + Math.min(o.w, o.d) / 2); }
   const line = [[613.7, 150], [615.7, 182.4], [623.6, 237], [626.2, 278.6], [644, 340], [672, 402]], off = 9.4, P = line.map(([x, z], i) => { const a = line[Math.max(0, i - 1)], b = line[Math.min(line.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [x + (b[1] - a[1]) / l * off, z - (b[0] - a[0]) / l * off]; });
   // the way in to the ground, open, where the road comes closest to it
   { const g = W.sites.gic.road, i = 3, [a, b] = [P[i], P[i + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], t = clamp((g.x - a[0]) * u[0] + (g.z - a[1]) * u[1], 8, l - 8), on = k => [a[0] + u[0] * (t + k), a[1] + u[1] * (t + k)], h = Math.atan2(-u[1], u[0]), m = on(0); place({ x: m[0], z: m[1], h, r: 6 }, (q, sign) => gicgate(q, sign, true)); for (const k of [-3.6, 3.6]) addSolid(...on(k), 1.1, 1.1, h, 5); P.splice(i + 1, 0, on(-4), null, on(4)); }
