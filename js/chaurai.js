@@ -12,6 +12,9 @@ export const HOSP = [[250, -313], [281, -292], [307, -275], [372, -229], [448, -
 export const KACH = [[481, -528], [523, -496], [556, -501], [598, -509], [637, -516], [675, -523], [769, -539], [829, -551], [872, -559], [951, -575], [1098, -603], [1137, -606]];
 /** the main road past the railway station: autos and e-rickshaws wait along it (reports of August 2026) */
 export const STATION = [[-79, -548], [-47, -424], [-4, -292], [26, -192]];
+/** Garhi Road from Mela Maidan Chauraha to the edge of the map, and its outer part in concrete (reports of December 2025 and February 2026) */
+export const GARHI_OUT = [[-597, -1807], [-652, -1852], [-712, -1899], [-760, -1939], [-809, -1977], [-849, -2011], [-894, -2061], [-930, -2103], [-989, -2176]];
+export const GARHI = [[5, -1317], [-67, -1362], [-125, -1411], [-200, -1473], [-255, -1522], [-368, -1617], [-473, -1706], [-532, -1755], ...GARHI_OUT];
 /** Bus Station Road from Hiralal Dharamshala to Guru Gobind Singh Chowk */
 export const BUS = [[78, -136], [79, -126], [122, -96], [172, -61], [207, -37], [229, -21], [286, 23], [338, 61], [374, 90], [405, 110], [443, 136], [470, 154], [546, 206], [599, 244]];
 /** from the crossing at Gandhi Vidyalaya to the chowk: divided, with a hedge (photo of July 2026) */
@@ -25,7 +28,7 @@ export const ROADS = [
   ['Mela Road', 10, 'report', 0, 0, 1], ['Nighasan Road', 10, 'report', 0, 0, 1], ['Sitapur Road', 10, 'report', 0, 0, 1], ['Garhi Road', 5, 'report', 2],
   ['Main Road', 7, 'space', 1.8, 0, 3], ['Khaprail Bazar', 6, 'space'], ['Hospital Road', 8, 'photo', 1.8, 0, 4], ['Seth Ghat Road, Arjunpurwa', 7, 'space'], ['Kapoorthala Road', 7, 'type'], ['Mishrana Road', 6.4, 'space'],
   ['Kachehri Road, Willoughby Road', 7, 'space', 1.8, 0, 5], ['Bus Station Road, Guru Gobind Singh Marg', 7, 'type', 1.8, 0, 5], ['Hiralal Dharamshala', 7, 'type'], ['Naurangabad Road, Aira Road', 7, 'report', 1.8, 700], ['Behjam Road', 7, 'type'],
-  [SARAFA, 7, 'photo', 0, 0, 2], [STATION, 10, 'report', 0, 0, 1], [[[768, -539], [713, -583], [706, -589], [664, -626], [650, -640], [641, -652], [612, -695]], 7, 'photo'], [[[481, -528], [552, -614], [608, -690], [639, -732], [703, -827]], 7, 'type']];
+  [GARHI_OUT, 5.5, 'report', 1.5], [SARAFA, 7, 'photo', 0, 0, 2], [STATION, 10, 'report', 0, 0, 1], [[[768, -539], [713, -583], [706, -589], [664, -626], [650, -640], [641, -652], [612, -695]], 7, 'photo'], [[[481, -528], [552, -614], [608, -690], [639, -732], [703, -827]], 7, 'type']];
 const NH = 10; // state and district roads 7 m, two lanes; the Pilibhit to Basti highway: two lanes with paved shoulders, 7 + 2 x 1.5 m
 export function onLine(e, line, segDist, r = 14, far = 0) {
   const m = e.pts[e.pts.length >> 1], a = e.pts[0], z = e.pts[e.pts.length - 1], q = { x: (a.x + z.x) / 2, z: (a.z + z.z) / 2 }; let run = 0; for (let i = 1; i < line.length; i++) { const A = line[i - 1], B = line[i], L = Math.hypot(B[0] - A[0], B[1] - A[1]); if (far && run > far) return false; run += L;

@@ -352,3 +352,15 @@ The banners are invented and name nobody. Within 30 m of the player at five in t
 
 Found while testing: "Back to the road" set a stuck vehicle on the middle of a divided road, right at the divider, where it stuck again. It now sets it in the left carriageway.
 Still missing: a traffic constable at the chowk, the tarpaulin roofs of the e-rickshaws in black and white, the grey hoardings above the bus stop, potholes and wet patches. The buses stand all day and never leave.
+
+## 19. Garhi Road
+
+| Feature | Before | Now | From |
+|---|---|---|---|
+| Kendriya Vidyalaya, SSB camp | on Nighasan Road, about a kilometre too far east | on Garhi Road, about 1,100 m from Mela Maidan Chauraha | address and position on the school's own website: inside the camp of the 3rd battalion of the SSB, Garhi Road; the reports name both on this road. Which of the two gates comes first is a guess |
+| Taleshwarnath temple, two groups of stalls | on Nighasan Road | on Garhi Road | the temple listing and the photo caption name Garhi Road; the plots are guesses |
+| Surface | tar throughout | 800 m of new tar, then concrete 5.5 m wide with brick strips of 1.5 m | reports of November 2026, December 2025 and February 2026 |
+| Street lights | none of their own | one every 23 m on the concrete part, as far as the map goes | report of February 2026: 37 lamps on 850 m |
+| Plots | bare sand between the houses | grey or bare brick walls with creepers, weeds, white steel gates with a brace | photograph of December 2025; which gap has a wall is a guess |
+
+The school's buildings and both gates are not after photographs. The map ends about 200 m after the camp, so Midaniya crossing is not in the game. Private buses, which the reports mention on this road, are missing.

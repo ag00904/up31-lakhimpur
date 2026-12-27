@@ -11,7 +11,7 @@ import { hash, pick, TAU } from './util.js';
 const say = t => G.hooks.toast(t), GOLD = '#d9a62e', RED = '#c22a22';
 
 /** [key, drawing, a point near the plot, metres between the road edge and z = 0] */
-export const TEMPLES = [['manka', manka, 166, -243, .7], ['narmada', narmada, 33, -431, .6], ['talesh', talesh, 78, -1739, .6], ['laxmi', laxmi, 108, -1264, .6], ['siddhesh', siddhesh, 1004, 1081, .8], ['iskcon', iskcon, -676, 879, .8], ['swroop', swroop, 1318, 606, .6], ['sheetla', sheetla, -96, -514, .6], ['sadarhan', sadarhan, 238, -312, .5]];
+export const TEMPLES = [['manka', manka, 166, -243, .7], ['narmada', narmada, 33, -431, .6], ['talesh', talesh, -329, -1600, .6], ['laxmi', laxmi, 108, -1264, .6], ['siddhesh', siddhesh, 1004, 1081, .8], ['iskcon', iskcon, -676, 879, .8], ['swroop', swroop, 1318, 606, .6], ['sheetla', sheetla, -96, -514, .6], ['sadarhan', sadarhan, 238, -312, .5]];
 
 /** draw something at another size */
 export const sized = (b, x, y, z, ry, s, f) => { const keep = b.base; b.base = keep.clone().multiply(new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), ry), new THREE.Vector3(s, s, s))); f(); b.base = keep; };
