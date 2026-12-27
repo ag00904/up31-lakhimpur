@@ -83,7 +83,7 @@ point it, slides you can steer, vehicles that differ, speed you can see and hear
 | Steering keys | slow wheel | a tap is a small correction, full lock in .14 s (Activa) to .5 s (truck), quicker back |
 | Handbrake | Bolero turned 97 degrees in 3.1 s and stopped | half a turn in 1.1 to 1.3 s; throttle holds the slide, steering against it ends it in about half a second |
 | Pull and brakes | 0 to 50 in 3.7 s (Bolero), 13.8 m to stop from 50 | 3.2 s, 9.9 m; real gears with a short gap at each change |
-| Walls | scraping cost half the speed | the car turns along the wall and keeps going; a head-on crash still stops it |
+| Walls | a scrape could cost up to half the speed | the car turns along the wall and keeps going; a head-on crash still stops it |
 | Camera | fixed look | lower and wider with speed, looks into the bend, swings out in fast bends and slides, leans, shakes on bad ground (all off with "reduce motion") |
 | Sound | one engine note | gears, wind, road rumble, tyres that growl before they squeal |
 | Traces | smoke | tyre marks, two lines for a car and one for a two-wheeler |
@@ -96,3 +96,29 @@ camera swing in fast bends, the damaged vehicle and the tip about sliding. Same 
 
 Still weak: only measured and seen in pictures, not felt by a person with keys on a MacBook; no jumps or steep ground; vehicles never tip over; traffic does not yet
 react to being passed closely; sounds were not heard by anyone yet.
+
+## 5. People in the street (js/log.js, movements in js/motion.js, things carried in js/acts.js)
+
+Aryan: "then NPCs have to be improved". Counted before: of the passers-by in a street about 9 in 10 only walked on and on along the edge, the rest stood. What designers say (Ubisoft
+Montreal on cities, a talk with Rockstar on their next city, the crowd people of Assassin's Creed 2) comes down to: many short different actions, each person with an errand of their own,
+answers that differ from person to person, and people who notice each other. Who is out there comes from news photographs of Lakhimpur's markets: families, women with bags of thin
+black plastic, men bent over a counter, sellers sitting.
+
+| Feature | Before | Now |
+|---|---|---|
+| Errands | none | to a shop front: look, ask, pay, leave with a bag; across the road: look both ways, palm up, go; phone, shoelace, wiped forehead |
+| Together | everybody alone | friends, couples, a parent with a child, side by side; they wait for each other |
+| Things carried | nothing | cloth bag, plastic bag, bundle on the head, walking stick, phone |
+| Meeting | passed through each other | folded hands, a chat, a wave |
+| Rickshaws | passengers never changed | people wave one down and get in, others get out |
+| Where | anywhere, thin | where the shops are: about 42 people within 60 m on Mela Road (before 13), 70 in Khaprail Bazar with the sellers; in the bazaar they walk in the road and draw aside |
+| Hours | always the same | most from late afternoon to half past eight, a quarter at night |
+| Tempers | all alike | calm people greet you, timid ones step away, cross ones scold and shake a finger, curious ones film |
+| Memory | none | whoever saw you hit somebody answers it for two and a half minutes: runs, scolds or films |
+| Heads | looked at you only when very near | turn to somebody running, a fast vehicle, each other |
+
+Second check with sources not used before (write-ups on the crowds of Assassin's Creed 2 and Hitman, a study of films of Indian traffic): added the turning heads and walking round
+somebody who stands still (33 of 40 pass without touching). In three minutes with some 90 crossings traffic knocked down one person.
+
+Still weak: 15 body models for everybody, so faces and clothes repeat; no scarves over the face, no helmets in hand; nobody goes in or out of a house door; what they say is a few lines of text,
+not voices; how many people stand where at which hour is a guess.
