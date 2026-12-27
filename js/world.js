@@ -122,8 +122,10 @@ export function along(e, s) { // point and heading at arc length s
 /** A* between two world points over the street graph; returns [{x,z}] */
 /** a lane that a compound was built across: not a way through */
 const shut = e => { if (!W.guardMs) return false; if (e.shut === undefined) { e.shut = false; if (!e.deck && e.rank < 3 && !W.dual.has(e)) for (let s = 3; s < e.len - 3 && !e.shut; s += 3) { const a = along(e, s); e.shut = solidAt(a.x, a.z, 0, .8); } } return e.shut; };
+/** a short way over open ground with nothing standing in it */
+function straight(p, q) { const l = Math.hypot(q.x - p.x, q.z - p.z), y = p.y || 0; if (l > 75 || Math.abs(y - (q.y || 0)) > 1 || y < -5) return false; for (let s = 1; s < l - 2; s += 1) if (solidAt(p.x + (q.x - p.x) * s / l, p.z + (q.z - p.z) * s / l, y + .2, .7)) return false; return true; }
 export function route(from, to) {
-  const A = nearestRoad(from.x, from.z, 0, 400, from.y), B = nearestRoad(to.x, to.z, 0, 400, to.y); if (!A || !B) return null;
+  const S = W.sites?.station, court = p => { if (!S?.road || Math.abs(p.y || 0) > 3) return p; const dx = p.x - S.x, dz = p.z - S.z, f = dx * Math.sin(S.h) + dz * Math.cos(S.h), l = dx * Math.cos(S.h) - dz * Math.sin(S.h); return f > 2 && f < 48 && Math.abs(l) < 48 ? { x: -4.2, z: -292.8, y: 0 } : p; }; /* the forecourt opens to Station Road, although the lane behind the station is nearer */ if (straight(from, to)) return [{ x: from.x, z: from.z }, { x: to.x, z: to.z }]; const a = court(from), b = court(to), A = nearestRoad(a.x, a.z, 0, 400, a.y), B = nearestRoad(b.x, b.z, 0, 400, b.y); if (!A || !B) return null;
   const leg = (e, a, b) => { const q = e.pts.filter((_, i) => e.cum[i] > Math.min(a, b) && e.cum[i] < Math.max(a, b)); return a > b ? q.reverse() : q; }, end0 = { x: A.x, z: A.z }, end1 = { x: B.x, z: B.z }; // bends of an edge between two arc lengths
   if (A.e === B.e) return [end0, ...leg(A.e, A.s, B.s), end1];
   const N = W.nodes, g = new Map(), prev = new Map(), done = new Set(), heap = [], H = n => Math.hypot(N[n].x - to.x, N[n].z - to.z) * .8;

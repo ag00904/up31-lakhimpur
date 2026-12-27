@@ -234,3 +234,23 @@ Second check, with two older reports and a photograph not used before: the fog w
 
 Still weak: every sound is made by the computer, nobody has compared it with a recording of the town, and nobody has listened to it on a loudspeaker yet; people have no words; no rain, no summer dust; the moon is always full;
 the lettering on buses and e-rickshaws is coarse. The call to prayer and hymns are left out on purpose.
+
+## 10. Beginning, controls and help (js/shuru.js, play() and intro() in js/main.js, index.html)
+
+Played the first minutes as a newcomer would. The game opened facing the back wall of the tea stall; all keys stood in one paragraph that was gone after Play; no help, no settings.
+
+| Feature | Before | Now |
+|---|---|---|
+| First picture | back of the tea stall | you walk out of the railway station; any key ends the opening |
+| Learning | one line for three seconds | eleven short lessons, each when it is needed, each waits until it is done; can be skipped or shown again |
+| Way to the first job | a yellow light somewhere | an arrow and the distance |
+| Keys | fixed | every key can be changed; two actions swap when they clash |
+| Settings | sound on or off | look speed, two volumes, game speed, width of view, one press to run, up and down reversed, larger text, calm camera |
+| Escape | first press freed the pointer, second opened the menu | one press does both |
+| Coming back | always at the tea stall | where you stopped, at the same time of day; saved every 15 seconds |
+| Pause menu | missions only | also says what you were doing |
+
+After the basic list of the Game Accessibility Guidelines; second check against their intermediate list, from which one-press running, width of view and the reminder of the task were added.
+
+Still weak: nobody new to it has tried it, which is the only real test; no Hindi text; no high contrast choice; no captions for sounds; no control pad; the lessons on a phone were not tried on a real phone.
+

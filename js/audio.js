@@ -5,13 +5,14 @@ import * as AWAAZ from './awaaz.js';
 let A = null, out, mus, eng, noiseBuf, siren, trainG, skidG, skidF, windG, windF, roadG, lastUp = 0, on = true, station = 0, nextT = 0, beat = 0;
 export const STATIONS = ['Radio Terai 31 FM', 'Raat Raga 98', 'Radio off'];
 export function start() {
-  if (A) { A.resume?.(); return; } const C = window.AudioContext || window.webkitAudioContext; if (!C) return; A = new C(); out = A.createDynamicsCompressor(); const m = A.master = A.createGain(); m.gain.value = on ? .8 : 0; out.connect(m); m.connect(A.destination); mus = A.createGain(); mus.gain.value = 0; mus.connect(out);
+  if (A) { A.resume?.(); return; } const C = window.AudioContext || window.webkitAudioContext; if (!C) return; A = new C(); const comp = A.createDynamicsCompressor(); out = A.fx = A.createGain(); out.gain.value = vol[0]; const m = A.master = A.createGain(); m.gain.value = on ? .8 : 0;  out.connect(comp).connect(m); m.connect(A.destination); mus = A.createGain(); mus.gain.value = 0; A.radio = A.createGain(); A.radio.gain.value = vol[1]; mus.connect(A.radio).connect(comp);
   noiseBuf = A.createBuffer(1, A.sampleRate, A.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   const o = A.createOscillator(), o2 = A.createOscillator(), f = A.createBiquadFilter(), g = A.createGain(); o.type = 'sawtooth'; o2.type = 'square'; f.type = 'lowpass'; f.frequency.value = 400; g.gain.value = 0; const g2 = A.createGain(); g2.gain.value = .4; o.connect(f); o2.connect(g2).connect(f); f.connect(g).connect(out); o.start(); o2.start(); eng = { o, o2, f, g };
   const s = A.createOscillator(), sg = A.createGain(), lf = A.createOscillator(), lg = A.createGain(); s.type = 'triangle'; s.frequency.value = 850; lf.frequency.value = .55; lg.gain.value = 330; lf.connect(lg).connect(s.frequency); sg.gain.value = 0; s.connect(sg).connect(out); s.start(); lf.start(); siren = sg;
   const loop = (fr, q) => { const n = A.createBufferSource(), b = A.createBiquadFilter(), k = A.createGain(); n.buffer = noiseBuf; n.loop = true; b.type = 'bandpass'; b.frequency.value = fr; b.Q.value = q; k.gain.value = 0; n.connect(b).connect(k).connect(out); n.start(); k.band = b.frequency; return k; }; trainG = loop(160, .7); skidG = loop(1500, 3); skidF = skidG.band; windG = loop(700, .5); windF = windG.band; roadG = loop(110, .6); const amb = loop(420, .4); amb.gain.value = .006; AWAAZ.start(A, out, noiseBuf); nextT = A.currentTime + .1;
 }
 export const context = () => A;
+const vol = [1, 1]; /** everything else, and the radio */ export const setVolume = (fx, radio) => { vol[0] = fx; vol[1] = radio; if (A) { A.fx.gain.value = fx; A.radio.gain.value = radio; } };
 export const setSound = v => { on = v; if (A) A.master.gain.value = v ? .8 : 0; };
 export const suspend = v => { if (A) v ? A.suspend() : A.resume(); };
 export function nextStation() { station = (station + 1) % STATIONS.length; return STATIONS[station]; }
@@ -27,6 +28,7 @@ const FX = {
   ding: v => tone('triangle', 880, 880, .25, .2 * v), good: v => { [523, 659, 784, 1047].forEach((f, i) => tone('triangle', f, f, .3, .2 * v, A.currentTime + i * .1)); }, star: v => tone('square', 220, 330, .3, .1 * v),
   busted: () => { [330, 277, 233, 196].forEach((f, i) => tone('sawtooth', f, f * .97, .5, .13, A.currentTime + i * .25)); }, wasted: () => { [294, 220, 175].forEach((f, i) => tone('triangle', f, f * .94, .9, .22, A.currentTime + i * .35)); },
 };
+FX.tick = v => { tone('sine', 880, 880, .09, .12 * v); tone('sine', 1320, 1320, .16, .12 * v, A.currentTime + .08); };
 export const sfx = (n, v = 1) => { if (A && on && FX[n]) try { FX[n](clamp(v, .05, 1)); } catch { } };
 /* radio: a small step sequencer. Station 0 is dhol and tumbi, station 1 is tanpura and plucked strings. */
 const hz = n => 220 * 2 ** (n / 12), pluck = (n, t, v, d = .5, type = 'sawtooth') => { const o = A.createOscillator(), f = A.createBiquadFilter(), g = A.createGain(); o.type = type; o.frequency.setValueAtTime(hz(n) * 1.03, t); o.frequency.exponentialRampToValueAtTime(hz(n), t + .05); f.type = 'bandpass'; f.Q.value = 2.5; f.frequency.setValueAtTime(hz(n) * 5, t); f.frequency.exponentialRampToValueAtTime(hz(n) * 1.6, t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(f).connect(g).connect(mus); o.start(t); o.stop(t + d + .02); };
