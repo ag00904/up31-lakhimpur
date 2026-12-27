@@ -254,3 +254,18 @@ After the basic list of the Game Accessibility Guidelines; second check against 
 
 Still weak: nobody new to it has tried it, which is the only real test; no Hindi text; no high contrast choice; no captions for sounds; no control pad; the lessons on a phone were not tried on a real phone.
 
+# Second round
+
+## 11. The road from Sankata Devi Chauraha to Sadar Chauraha (js/sarafa.js, turnFronts in js/chaurai.js)
+
+| Feature | Before | Now | From |
+|---|---|---|---|
+| Surface | pale, no lines, 6.4 m | dark tar, double centre line, edge lines, zebra crossings, 7 m | photograph of June 2026; the width judged from it; only one zebra is in the photograph, the places of all four are guesses |
+| Fronts | many blank side walls towards the street | turned so that the shop shows, in all market streets | every photograph of these streets |
+| Edge of the road | a few motorcycles | rows side by side, sheets on bamboo, carts under umbrellas | photographs of June and October 2026, report of November 2026 |
+| Signal | none | black lamps on a yellow arm at Sankata Devi, switched off, the only one in town | photograph and report of August 2025; one post is in the picture, the second is a guess |
+| Traffic | large buses | hardly any | the width; a guess |
+
+Still weak: the shops stand on the ground and not on a plinth over the open drain, as they do near Sankata Devi (photograph of July 2026); the houses are lower and further apart than in the photographs;
+iron lattice poles are missing; a few blank side walls remain, and the corner beside the signal is bare ground; which house looks how is a guess except where AREAS.md says otherwise.
+

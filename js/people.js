@@ -33,7 +33,7 @@ const lum = c => c[0] * .2126 + c[1] * .7152 + c[2] * .0722, lin = c => { const 
 function cast(l) {
   const r = hash(l.size * 997 + parseInt(l.shirt.slice(1), 16) % 997 + l.kind * 31), of = a => a[Math.floor(r * a.length)];
   if (l.av) return l.av; if (l.hat === 1) return 'pol'; if (l.role === 'student') return 'boy'; if (l.role === 'studentf') return r < .8 ? 'gir' : 'grl'; if (l.role === 'principal' || l.role === 'teacher' && !l.kind) return 'biz';
-  if (l.kind === 1) return l.role ? 'sar' : of(['sar', 'sar', 'sa2', 'sar', 'sa2', 'sar', 'kur', 'kur', 'kur', 'abu']); if (l.hat === 2 || l.hat === 3) return l.kind === 2 ? of(['doc', 'm15']) : of(['m08', 'm14', 'biz']); return l.kind === 2 ? of(['doc', 'doc', 'm15']) : of(['m08', 'm14', 'm10', 'biz', 'm17', 'm08']);
+  if (l.kind === 1) return l.role ? 'sar' : of(['sar', 'sar', 'sa2', 'sar', 'sa2', 'sar', 'kur', 'kur', 'kur', 'abu']); if (l.hat === 2 || l.hat === 3) return l.kind === 2 ? 'm15' : of(['m08', 'm14', 'biz']); return l.kind === 2 ? 'm15' : of(['m08', 'm14', 'm10', 'biz', 'm17', 'm08']);
 }
 const FEM = new Set(['sar', 'sa2', 'kur', 'abu', 'grl', 'gir']), KID = new Set(['boy', 'grl', 'gir']);
 /** crown of the head in the rest pose: top, middle and half width and depth where a cap sits, height of the cap */

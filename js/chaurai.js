@@ -2,12 +2,14 @@
 // right, one by one. how: 'report' a figure from a newspaper report, 'photo' judged from a photograph by what stands on the road, 'type' the national standard for a road of that
 // type, 'space' from the measured space between the houses. Sources in COMPONENTS.md, section 6b. Lanes: data/widths.json, made by tools/build_widths.py from the building outlines.
 import { hash } from './util.js';
+/** Sankata Devi Chauraha to Sadar Chauraha */
+export const SARAFA = [[-79, -548], [-63, -534], [-9, -494], [1, -486], [60, -445], [103, -415], [133, -394], [170, -369], [199, -348], [227, -328], [250, -313]];
 /** [name in data/boards.json or own points, carriageway in metres, how, brick footpath at the sides in metres, only so many metres of it, painted lines] */
 export const ROADS = [
   ['Mela Road', 10, 'report', 0, 0, 1], ['Nighasan Road', 10, 'report', 0, 0, 1], ['Sitapur Road', 10, 'report', 0, 0, 1], ['Garhi Road', 5, 'report', 2],
   ['Main Road', 7, 'space', 1.8], ['Khaprail Bazar', 6, 'space'], ['Hospital Road', 8, 'photo', 1.8], ['Seth Ghat Road, Arjunpurwa', 7, 'space'], ['Kapoorthala Road', 7, 'type'], ['Mishrana Road', 6.4, 'space'],
   ['Kachehri Road, Willoughby Road', 7, 'space', 1.8], ['Bus Station Road, Guru Gobind Singh Marg', 7, 'type', 1.8], ['Hiralal Dharamshala', 7, 'type'], ['Naurangabad Road, Aira Road', 7, 'report', 1.8, 700], ['Behjam Road', 7, 'type'],
-  [[[768, -539], [713, -583], [706, -589], [664, -626], [650, -640], [641, -652], [612, -695]], 7, 'photo'], [[[481, -528], [552, -614], [608, -690], [639, -732], [703, -827]], 7, 'type']];
+  [SARAFA, 7, 'photo', 0, 0, 2], [[[768, -539], [713, -583], [706, -589], [664, -626], [650, -640], [641, -652], [612, -695]], 7, 'photo'], [[[481, -528], [552, -614], [608, -690], [639, -732], [703, -827]], 7, 'type']];
 const NH = 10; // state and district roads 7 m, two lanes; the Pilibhit to Basti highway: two lanes with paved shoulders, 7 + 2 x 1.5 m
 export function onLine(e, line, segDist, r = 14, far = 0) {
   const m = e.pts[e.pts.length >> 1], a = e.pts[0], z = e.pts[e.pts.length - 1], q = { x: (a.x + z.x) / 2, z: (a.z + z.z) / 2 }; let run = 0; for (let i = 1; i < line.length; i++) { const A = line[i - 1], B = line[i], L = Math.hypot(B[0] - A[0], B[1] - A[1]); if (far && run > far) return false; run += L;
@@ -17,7 +19,7 @@ export function widths(W, streets, lanes, segDist) {
   const fixed = e => e.deck || e.bank || W.galis.has(e) || W.dual.has(e) || W.station.includes(e); W.wideFrom = new Map(); for (const i in lanes) { const e = W.edges[i]; if (e && e.rank === 1 && !fixed(e)) { e.w = lanes[i] / 10; W.wideFrom.set(e, 'space'); } }
   for (const e of W.edges) if (e.rank === 5 && e.w === 13 && !fixed(e)) { e.w = NH; W.wideFrom.set(e, 'type'); }
   for (const e of W.edges) { if (fixed(e) || W.wideFrom.has(e)) continue; const z = e.pts[0].z, w = e.rank === 5 && e.w === 11 ? z > 1100 ? 10 : 7 : e.rank === 4 && e.w === 10 || e.rank === 3 && e.w === 8 ? 7 : 0; if (w) { e.w = w; W.wideFrom.set(e, 'type'); } }
-  for (const [name, w, how, foot = 0, far = 0, lined = 0] of ROADS) { const line = typeof name === 'string' ? streets.find(s => s.name === name)?.line : name; if (!line) continue; for (const e of W.edges) { if (e.rank < 1 || fixed(e) || e.rank === 1 && e.len < 14 || !onLine(e, line, segDist, e.rank === 1 ? 8 : 13)) continue; e.w = w; W.wideFrom.set(e, how); if (foot && (!far || onLine(e, line, segDist, 13, far))) e.foot = foot; if (lined) e.lined = true; } }
+  for (const [name, w, how, foot = 0, far = 0, lined = 0] of ROADS) { const line = typeof name === 'string' ? streets.find(s => s.name === name)?.line : name; if (!line) continue; for (const e of W.edges) { if (e.rank < 1 || fixed(e) || e.rank === 1 && e.len < 14 || !onLine(e, line, segDist, e.rank === 1 ? 8 : 13)) continue; e.w = w; W.wideFrom.set(e, how); if (foot && (!far || onLine(e, line, segDist, 13, far))) e.foot = foot; if (lined) e.lined = lined; } }
 }
 /** Houses whose front would now stand on the tar lose that strip at the front; the back wall stays where it is. */
 export function trimFronts(W, segDist) {
@@ -26,4 +28,13 @@ export function trimFronts(W, segDist) {
   for (const b of W.buildings) { const near = G.get(Math.floor(b.x / K) + ',' + Math.floor(b.z / K)); if (!near) continue; const s = Math.sin(b.th), c = Math.cos(b.th); let cut = 0; for (let t = 0; t <= 2 && cut >= 0; t += .25) { let ok = true; for (const u of [-.5, -.25, 0, .25, .5]) { const x = b.x + u * b.w * c + (b.d / 2 - t) * s, z = b.z - u * b.w * s + (b.d / 2 - t) * c; if (near.some(([p, q, r]) => segDist(p, q, x, z) < r)) { ok = false; break; } } if (ok) { cut = t; break; } if (t === 2) cut = -1; }
     if (cut > 0 && b.d - cut > 2.4) { b.d -= cut; b.x -= s * cut / 2; b.z -= c * cut / 2; n++; } }
   return n;
+}
+/** In the market streets of the town a house shows its shop to the street. The outlines were given their front by a rule that often chose a side lane, so that a blank side wall stood in the row:
+ * these are turned, on the same plot. Which house has a shop is a guess; that nearly all have one is what every photograph of these streets shows. */
+export function turnFronts(W, streets, segDist) {
+  let n = 0, m = 0; for (const st of streets) { const L = st.line; if (!L || !(st.bazar || /^(Main|Mela|Hospital|Station|Sankata|Kachehri|Bus Station|Hiralal|Kheri)/.test(st.name))) continue; const x0 = Math.min(...L.map(q => q[0])) - 40, x1 = Math.max(...L.map(q => q[0])) + 40, z0 = Math.min(...L.map(q => q[1])) - 40, z1 = Math.max(...L.map(q => q[1])) + 40;
+    for (const b of W.buildings) { if (b.part || b.turned || b.x < x0 || b.x > x1 || b.z < z0 || b.z > z1 || Math.hypot(b.x, b.z) > 1500) continue; let q = null; for (let i = 1; i < L.length; i++) { const [ax, az] = L[i - 1], ux = L[i][0] - ax, uz = L[i][1] - az, l2 = ux * ux + uz * uz || 1, t = Math.max(0, Math.min(1, ((b.x - ax) * ux + (b.z - az) * uz) / l2)), dx = ax + ux * t - b.x, dz = az + uz * t - b.z, d = Math.hypot(dx, dz); if (!q || d < q.d) q = { d, x: dx / d, z: dz / d }; }
+      const s = Math.sin(b.th), c = Math.cos(b.th), f = q.x * s + q.z * c, l = q.x * c - q.z * s, side = Math.abs(l) > Math.abs(f); if (q.d - (side ? b.w : b.d) / 2 > 8.5) continue; b.turned = true;
+      if (side) { if (b.d > 26) continue; [b.w, b.d] = [b.d, b.w]; b.th += l > 0 ? Math.PI / 2 : -Math.PI / 2; n++; } else if (f < 0) { b.th += Math.PI; n++; } if (b.kind !== 1 && b.kind !== 3 && !b.use && b.w < 24 && hash(b.i * 6.1) < (st.bazar ? .92 : .72)) { b.kind = 1; m++; } } }
+  return [n, m];
 }
