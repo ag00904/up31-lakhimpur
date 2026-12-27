@@ -1,3 +1,4 @@
+import { trainArt } from './rail.js';
 import * as THREE from 'three';
 import { Batch, fxMaterial, uniforms, TAU, hash } from './util.js';
 import { Shine, gaadiMaterial, WHEELS, car, auto, erick, splendor, bullet, activa, tractor, truck, bus, bus2 } from './gaadi.js';
@@ -104,4 +105,4 @@ export class Vehicles {
   end() { this.under.count = this.u; this.under.instanceMatrix.needsUpdate = true; for (const k in this.sets) { const s = this.sets[k]; s.count = this.n[k] || 0; s.visible = s.count > 0; if (s.visible) { s.instanceMatrix.needsUpdate = true; s.instanceColor.needsUpdate = true; } } for (const k in this.wheels) { const w = this.wheels[k]; w.count = this.wn[k] || 0; w.visible = w.count > 0; w.instanceMatrix.needsUpdate = true; } }
 }
 /* ================= train ================= */
-export function trainGeo(loco) { return mk(b => { const c = loco ? '#b3201b' : '#2a5aa0', d = loco ? '#f3e2b8' : '#dfe6ea'; b.box(2.9, 2.6, 15.4, 0, 1.1, 0, c, { tx: .97 }); b.box(2.94, .5, 15.42, 0, 1.9, 0, d); b.box(2.8, .45, 15.3, 0, 3.7, 0, '#9aa0a2', { tx: .6 }); b.box(2.2, .7, 13, 0, .4, 0, '#2a2a2a'); if (loco) { b.box(2.2, .9, .1, 0, 2.6, 7.72, GL); b.box(.5, .4, .1, 0, 3.6, 7.72, HL, { glow: 2 }); } else for (const s of [-1, 1]) for (let i = 0; i < 8; i++) b.box(.05, .75, 1.1, s * 1.45, 2.5, -6.2 + i * 1.78, GL, { glow: .7 }); for (const z of [-5.4, -3.6, 3.6, 5.4]) for (const s of [-.8, .8]) b.geo(new THREE.CylinderGeometry(.46, .46, .14, 10).rotateZ(Math.PI / 2), '#3b3b3b', { x: s, y: .5, z }); }); }
+export const trainGeo = loco => mk(b => trainArt(b, loco));
