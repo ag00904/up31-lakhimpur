@@ -380,3 +380,20 @@ The school's buildings and both gates are not after photographs. The map ends ab
 
 Speed, one run each: a frame of the simulation takes 1.3 to 2.0 ms here (0.8 to 1.7 before), with up to 70 vehicles within reach (58 before).
 Known: behind the goods at the third tea delivery there is a narrow pocket; a scooter that turns there has to reverse out. After six seconds the game offers to set it back on the road.
+
+## 21. Kheri Road to Rajapur Chauraha
+
+| Feature | Before | Now | From |
+|---|---|---|---|
+| Canal to Rajapur | 14 m with a grey divider, old grey tar without lines | dark tar, edge lines and lane dashes on both carriageways | reports of March and May 2026: 930 m, 7 m widened to 14 m, finished; photograph of March 2026: new tar. The lane lines are a guess |
+| Divider | bare concrete | yellow and black band on top | the report says the divider was being painted; the colours are those of the other dividers of the town, a guess |
+| In front of the shops | bare sand | pale concrete slabs, a strip of earth with loose bricks along the tar | photograph of March 2026 |
+| Poles | concrete | also brown iron poles with three arms | photographs of July 2025 and March 2026; places are a guess |
+| Building work | none | some stacks of new bricks with a bamboo ladder | photograph of July 2025; that some still stand there is a guess |
+| Saujanya Chowk to the canal | 300 m of open sand, few people | rows of shops, drain, trees, motorcycles in rows, cars | the open map has big shops at this stretch (Reliance Digital, Blackberrys, Lakme) and few outlines; that the gaps are closed is a guess |
+| Traffic | thin, as in the country | as in the town | guess |
+
+Speed, one run each: a frame of the simulation takes 1.1 to 1.9 ms (0.8 to 1.2 before). For the first 100 m after the canal the divider is missing, because side roads follow one another closely there.
+Still missing: houses with their fronts broken off, the ATM cabins of the banks by name, Rajapur Chauraha itself from photographs, the wider culvert.
+
+Tea delivery: the test player failed 2 of 11 deliveries. Both times it had fallen off and stood behind the corner of a wall, pressing the key for a vehicle on the other side. The player can walk away there in most directions; the test player has been corrected, not the game.

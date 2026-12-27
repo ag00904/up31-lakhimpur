@@ -1,0 +1,29 @@
+// Kheri Road from Saujanya Chowk to Rajapur Chauraha after two press photographs and several reports. Between the canal and Rajapur the road was widened from 7 to 14 m with a divider, 930 m, from February 2025
+// to spring 2026. Photograph of March 2026: dark new tar, a sloping concrete divider, a pale concrete apron from the shops to a strip of loose bricks at the tar, brown iron poles with three arms like a trident.
+// Photograph of July 2025: houses with their fronts broken off, stacks of new bricks, a bamboo ladder. That some of it still stands about, and where each thing stands, is a guess.
+import { hash } from './util.js';
+import { rod } from './chowks.js';
+import { steps } from './sarafa.js';
+import { melaRoad, spotter } from './melaroad.js';
+/** a tapering iron pole whose arms bend up like a trident */
+function trident(b, sign, k) {
+  const C = ['#6b4a3c', '#7a5444', '#5d4a42'][k % 3], H = 9; b.of('metal', () => { b.cyl(.13, .13, 3.2, 0, 0, 0, C, { seg: 8 }); b.cyl(.1, .1, 3, 0, 3.2, 0, C, { seg: 8 }); b.cyl(.075, .07, H - 6.2, 0, 6.2, 0, C, { seg: 8 }); for (const [y, w] of [[H - 1.5, .95], [H - .5, .7]]) { for (const s of [-1, 1]) { rod(b, [0, y - .35, 0], [s * w, y, 0], .035, C, 5); rod(b, [s * w, y, 0], [s * w, y + .35, 0], .03, C, 5); b.cyl(.05, .06, .16, s * w, y + .35, 0, '#d9d4c6', { seg: 6 }); } } b.cyl(.05, .06, .16, 0, H, 0, '#d9d4c6', { seg: 6 }); });
+  b.cyl(.2, .2, .35, 0, 0, 0, '#a49a8a', { seg: 8 }); if (k % 3 === 0) { b.box(.42, .55, .24, 0, 1.5, .24, '#7f8a8d'); rod(b, [.1, 2.05, .2], [.06, 6.4, .1], .018, '#151515', 4); }
+}
+/** pale concrete from the shops to the road, in slabs, with broken bricks along the tar */
+function apron(b, A, B, m) {
+  const L = (q, o, y) => { const [x, z] = q.pt(o); return [x - m.x, y, z - m.z]; }, face = (q, c) => b.quad(...(A.d > 0 ? q : q.reverse()), c), far = Math.min(A.w, B.w) - .05, k = A.s * 1.7 + A.d, c = ['#cbbfa9', '#c3b7a2', '#d0c5b0', '#bfb39f'][hash(k) * 4 | 0];
+  b.of('soil', () => face([L(A, -.08, .1), L(B, -.08, .1), L(B, .5, .1), L(A, .5, .1)], '#a48f6d')); b.of('cement', () => { face([L(A, .42, .13), L(B, .42, .13), L(B, far, .15), L(A, far, .15)], c); face([L(A, .42, .06), L(B, .42, .06), L(B, .42, .13), L(A, .42, .13)], '#8d8678'); });
+  for (let i = 0; i < 5; i++) if (hash(i * 3 + k) < .6) { const t = hash(i * 7 + k), p = L(A, .1 + hash(i + k) * .28, 0), q = L(B, .1 + hash(i + k) * .28, 0); b.box(.21, .07, .1, p[0] + (q[0] - p[0]) * t, .08, p[2] + (q[2] - p[2]) * t, ['#a4543c', '#8f4a37', '#b56a4e'][i % 3], { ry: hash(i * 5 + k) * 3 }); }
+}
+/** new bricks in a stack, a ladder of bamboo, sand */
+function building(b, k) {
+  b.framed = true; const C = ['#b0573c', '#a24e36', '#bb6447', '#984730']; for (let y = 0; y < 9; y++) for (let i = 0; i < 7; i++) if (y < 7 || hash(i * 3 + y + k) < .5) b.box(.23, .078, .5, -.85 + i * .24, y * .08, (y % 2) * .02, C[(i * 3 + y * 5 + k) % 4]);
+  rod(b, [1, 0, .5], [1.25, 3.1, -.35], .035, '#b59a5e', 6); rod(b, [1.42, 0, .5], [1.6, 3.1, -.35], .035, '#b59a5e', 6); for (let i = 1; i < 9; i++) { const t = i / 9.5; rod(b, [1 + .25 * t, 3.1 * t, .5 - .85 * t], [1.42 + .18 * t, 3.1 * t, .5 - .85 * t], .02, '#a58a50', 5); }
+  b.of('soil', () => b.cyl(.75, .1, .45, -1.9, 0, .1, '#c2ab80', { seg: 11 }));
+}
+export function rajapurRoad(kit) {
+  const { line, near, place, solidAt, nearestRoad, addSolid, avoid } = kit, R = melaRoad({ ...kit, line, kind: 6, trees: .16, poles: trident, apron }), K = melaRoad({ ...kit, line: near, kind: 5, trees: .5 }), out = { cars: [...R.cars, ...K.cars], count: [R.count, K.count], stacks: [] };
+  const P = steps(line, 1), spot = spotter({ nearestRoad, solidAt, avoid }, P, e => e.lined === 6); let last = -99; for (let s = 24; s < P.length - 20; s += 3) { if (s - last < 95) continue; const d = hash(s * 1.9) < .5 ? 1 : -1; for (const o of [3, 2.4, 3.8]) { const p = spot(s, d, o, 1.1); if (!p || out.cars.some(c => Math.hypot(c.x - p.x, c.z - p.z) < 4) || [-2, 2].some(u => solidAt(p.x + Math.cos(p.h) * u, p.z - Math.sin(p.h) * u, .3, .5))) continue; last = s; out.stacks.push([p.x | 0, p.z | 0]); addSolid(p.x, p.z, 1.8, .7, p.h, .8); place({ x: p.x, z: p.z, h: p.h, r: 4 }, b => building(b, s)); break; } }
+  return out;
+}

@@ -110,7 +110,7 @@ saujanya.solids = [[0, 0, 8.4, 8.4, 2], [-5.4, -1, .3, .3, 4]]; saujanya.clear =
 /* ---------- the divider of the road between the two chowks: black and yellow, lamps in the middle ---------- */
 /** the plain concrete divider of the Rajapur road, kerb below and upright above, still unpainted in the news photo of March 2026 */
 export function median(b, len) {
-  const n = Math.max(1, Math.round(len / 3)), s = len / n; for (let i = 0; i < n; i++) { const z = -len / 2 + (i + .5) * s, c = ['#b9b6ab', '#aeaba0', '#c1beb4'][i % 3]; b.box(.62, .24, s, 0, 0, z, '#9d998d', { tx: .86 }); b.box(.4, .66, s - .03, 0, .24, z, c, { tx: .62 }); if (i % 5 === 2) for (const d of [-1, 1]) b.box(.03, .16, .22, d * .19, .55, z, i % 2 ? '#e3b52a' : '#c4391d', { glow: .4 }); }
+  const n = Math.max(1, Math.round(len / 3)), s = len / n; for (let i = 0; i < n; i++) { const z = -len / 2 + (i + .5) * s, c = ['#b9b6ab', '#aeaba0', '#c1beb4'][i % 3]; b.box(.62, .24, s, 0, 0, z, '#9d998d', { tx: .86 }); b.box(.4, .66, s - .03, 0, .24, z, c, { tx: .62 }); b.box(.27, .012, s - .03, 0, .9, z, i % 2 ? '#dfa526' : '#2b2c2e'); for (const d of [-1, 1]) b.box(.03, .14, s - .03, d * .128, .76, z, i % 2 ? '#dfa526' : '#2b2c2e'); /* being painted in March 2026; the colours are those of the other dividers of the town */ if (i % 5 === 2) for (const d of [-1, 1]) b.box(.03, .16, .22, d * .19, .55, z, i % 2 ? '#e3b52a' : '#c4391d', { glow: .4 }); }
   for (let z = -len / 2 + 9; z < len / 2 - 4; z += 30) { b.cyl(.1, .06, 8, 0, .3, z, '#8f999e', { seg: 6 }); for (const u of [-1, 1]) { b.box(1.7, .07, .07, u * .85, 8.2, z, '#8f999e'); b.box(.7, .09, .26, u * 1.7, 8.12, z, '#fff0c0', { glow: 1, bottom: true }); } }
 }
 export function divider(b, len) {
