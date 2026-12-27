@@ -35,7 +35,7 @@ import { goodsTexture, brickTexture, goodsOn, brickOn, patch } from './goods.js'
 import { FRONT, FRONT_COLS, FRONT_ROWS, frontAtlas } from './fronts.js';
 import * as GD from './gaddha.js';
 import * as KH from './khuli.js';
-import { sarafa, hoardings, signalAt } from './sarafa.js';
+import { sarafa, hoardings, outside, signalAt } from './sarafa.js';
 import { widths, trimFronts, turnFronts } from './chaurai.js';
 import { PLOTS, WET, SURF, COAT } from './basti.js';
 import { cafe } from './patri.js';
@@ -149,7 +149,7 @@ function keepLeft(L) {
 export const CROSS = [[-81, -545, 'Sankata Devi Chauraha'], [250, -313, 'Sadar Chauraha'], [481, -528, 'Arya Kanya Chauraha'], [78, -136, 'Hiralal Dharamshala Chauraha'], [606, 249, 'Guru Govind Singh Chowk'], [848, 784, 'Saujanya Chowk'], [-524, 1148, 'LRP Chauraha'], [703, -827, 'Imli Chauraha'], [1137, -605, 'Kalam Dawat Chauraha'], [1227, -870, 'Hidayat Nagar Chauraha'], [1732, -273, 'Naurangabad Chauraha'], [-1495, 216, 'Chhauch Chauraha'], [1347, 2176, 'Rajapur Chauraha'], [9, -1316, 'Mela Maidan Chauraha']];
 function snapCross() { for (const c of CROSS) { let b = null, bd = 90; W.nodes.forEach((n, i) => { const big = W.adj[i].filter(e => e.rank >= 2).length, d = Math.hypot(n.x - c[0], n.z - c[1]) + (W.adj[i].length < 3 ? 60 : 0) + (big < 3 ? 25 : 0); if (d < bd) { bd = d; b = n; } }); if (b) { c[0] = b.x; c[1] = b.z; } } W.cross = CROSS; }
 /** streets whose surface the news photographs show: see SURF in basti.js */
-function coatRoads() { const seen = new Set(); W.adj.forEach(a => a.forEach(e => { if (seen.has(e) || e.rank < 1 || e.deck) return; seen.add(e); if (e.bank) e.coat = COAT.cc; if (e.lined) e.coat = e.lined >= 2 ? COAT.bazar : COAT.lined; const m = along(e, e.len / 2); for (const [k, r, L, low = 2] of SURF) if (e.rank >= low && !e.lined && L.some((p, i) => i && segDist(L[i - 1], p, m.x, m.z) < r)) e.coat = COAT[k]; })); }
+function coatRoads() { const seen = new Set(); W.adj.forEach(a => a.forEach(e => { if (seen.has(e) || e.rank < 1 || e.deck) return; seen.add(e); if (e.bank) e.coat = COAT.cc; if (e.lined) e.coat = e.lined === 4 ? COAT.dust : e.lined >= 2 ? COAT.bazar : COAT.lined; const m = along(e, e.len / 2); for (const [k, r, L, low = 2] of SURF) if (e.rank >= low && !e.lined && L.some((p, i) => i && segDist(L[i - 1], p, m.x, m.z) < r)) e.coat = COAT[k]; })); }
 /** the road between Guru Govind Singh Chowk and Saujanya Chowk is divided, two lanes each way (news photo, October 2025) */
 function widenAvenue() { const [a, b] = ['Guru Govind Singh Chowk', 'Saujanya Chowk'].map(n => { const c = CROSS.find(q => q[2] === n); return { x: c[0], z: c[1], y: 0 }; }); W.leafy = route(a, b); W.dual = new Set(); for (let i = 1; i < W.leafy.length; i++) { const p = W.leafy[i - 1], q = W.leafy[i]; if (Math.hypot(q.x - p.x, q.z - p.z) < 1) continue; const n = nearestRoad((p.x + q.x) / 2, (p.z + q.z) / 2, 2, 5, 0); if (n && !n.e.w2 && !n.e.bank) W.dual.add(n.e); }
   for (const e of W.dual) { const m = along(e, e.len / 2); if (Math.min(Math.hypot(m.x - a.x, m.z - a.z), Math.hypot(m.x - b.x, m.z - b.z)) < 24) W.dual.delete(e); else e.w = 11.4; }
@@ -189,6 +189,7 @@ export async function loadWorld(scene, opt, progress) {
   // sort static content into chunks
   const C = (x, z) => { const k = key(Math.floor((x - x0) / CH), Math.floor((z - z0) / CH)); let c = W.chunks.get(k); if (!c) { const i = k / 4096 | 0, j = k % 4096; W.chunks.set(k, c = { x: x0 + (i + .5) * CH, z: z0 + (j + .5) * CH, b: [], e: [], t: [], f: [], tw: [], y: [], w: [], n: [], group: null }); } return c; };
   if (core) loadYards(core, addSolid, (x, z, o) => C(x, z).y.push(o)); else for (const b of W.buildings) if (b.yard) C(b.x, b.z).y.push(...b.yard);
+  W.outside = outside({ place: W.placeLater, nearestRoad, solidAt, addSolid });
   NH.N.pts.forEach((a, i) => { const b = NH.N.pts[i + 1]; if (b) C((a.x + b.x) / 2, (a.z + b.z) / 2).n.push(i); }); for (const b of W.buildings) C(b.x, b.z).b.push(b); for (const q of W.plots) C(q[0], q[1]).w.push(q); for (const e of W.edges) { const m = along(e, e.len / 2); C(m.x, m.z).e.push(e); }
   for (const [x, z, t] of trees) { const X = x / 10, Z = z / 10; if (W.keep.some(k => Math.hypot(k.x - X, k.z - Z) < k.r) || W.lots?.some(f => f(X, Z)) || nearBridge(X, Z, 8.5) || (q => q && W.dual.has(q.e))(nearestRoad(X, Z, 2, 6.6, 0))) continue; C(X, Z).t.push([X, Z, t]); addSolid(X, Z, .7, .7, 0, 4); }
   const wet = f => { for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) if (inWater(f[0] + i / 4 * f[2], f[1] + j / 4 * f[3])) return true; return false; }; for (const f of map.fields) if (!wet(f) && !W.lots?.some(q => { for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) if (q(f[0] + i / 6 * f[2], f[1] + j / 6 * f[3])) return true; return false; }) && !W.keep.some(k => Math.hypot(k.x - f[0], k.z - f[1]) < k.r + 24)) C(f[0], f[1]).f.push(f); for (const t of map.towers) { C(...t).tw.push(t); addSolid(t[0], t[1], 5, 5, 0, 20); }

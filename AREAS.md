@@ -106,3 +106,5 @@ Outside the district hospital since 27 December 2026 (js/aspatal.js). From a new
 The road from Sankata Devi Chauraha to Sadar Chauraha since 27 December 2026 (js/sarafa.js). From news photographs and reports: dark tar with a double centre line, edge lines and a zebra crossing (June 2026); the only traffic signal of the town, switched off (August 2025); rows of motorcycles before the shops (November 2026). Guesses: the exact width, the places of the crossings, sheets and carts, and which shop stands where.
 
 Main Road since 27 December 2026: dark worn tar, rows of motorcycles and flex boards on side walls, after news photographs of November and December 2026. The texts on the boards are invented.
+
+Hospital Road since 27 December 2026: shade trees near the gate, dusty tar, rows of motorcycles and goods outside the shops, after news photographs of November 2026.

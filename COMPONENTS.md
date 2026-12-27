@@ -283,3 +283,14 @@ Still weak: the real street is far more crowded, and its shops have more tall up
 Found while testing this street, and corrected on 27 December 2026: resting cows get up and leave the lane when somebody honks; no parked motorcycle stands on the inner corner of a crossing or on the tar; the rivals in the race
 wait more when ahead and catch up less when behind (the test player lost 14 races in a row before, afterwards it won one of two tries, twice).
 
+## 13. Hospital Road
+
+| Feature | Before | Now | From |
+|---|---|---|---|
+| Trees | none along the road | old shade trees on both sides within 130 m of the hospital gate | photograph of November 2026; it shows one stretch, the exact places are a guess |
+| Surface | pale grey | dusty brown tar | the same photograph |
+| Edge of the road | motorcycles here and there | handle to handle | the same photograph and report |
+| Goods outside the shops | a few | 42 heaps of cartons, red chairs, blue drums and buckets on this road, Main Road and the road to Sankata Devi | photographs of November 2026; the caption does not name the street of these two pictures, so the places are a guess |
+
+Still weak: the stalls under sheets that stand close together beneath the trees are only at the gate; the real road has far more people waiting outside the pharmacies.
+
