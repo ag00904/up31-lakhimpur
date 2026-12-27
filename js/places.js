@@ -2,6 +2,7 @@
 // Everything is drawn in local metres with +z towards the street. sign(key, x, y, z, width) puts up a board from the sign atlas.
 import * as RAIL from './rail.js';
 import { bookingHall, courtYard } from './jagah.js';
+import { durga, place as DURGA, solids as DURGA_S } from './durga.js';
 import * as THREE from 'three';
 import { crown, leafyTree } from './trees.js';
 import { hash } from './util.js';
@@ -86,6 +87,7 @@ function mandir(b, sign) {
   for (const s of [-1, 1]) for (const z of [3.2, 6.8, 10.4]) b.cyl(.07, .07, 3.6, s * 2.6, .3, z, '#e6e6e2', { seg: 6 }); for (const z of [4.5, 6.6, 8.7]) { b.cyl(.02, .02, .7, 0, 4, z, '#6b5a3a', { seg: 3 }); b.cyl(.26, .11, .42, 0, 3.6, z, '#a8772e', { seg: 8 }); }
   for (const s of [-1, 1]) for (let k = 0; k < 3; k++) { const z = 4.2 + k * 2.3, x = s * (s > 0 ? 4.1 : 4.3), w = s > 0 ? 2.2 : 2.8; b.box(w, .8, 2.1, x, .3, z, ['#c4312a', '#e08a2a', '#b81f4f'][k]); b.box(w, .1, 2.2, x, 3.1, z, '#8c2f3a', { bottom: true }); b.box(.1, 2.7, 2.1, x + s * w / 2, .4, z, '#7a4b2a'); for (let i = 0; i < 9; i++) { const zz = z - .85 + i % 5 * .42; b.box(.05, .75 + i % 3 * .18, .3, x - s * (w / 2 - .12), 2.1 - i % 3 * .18, zz, ['#d3202f', '#f2b233', '#e84f7a', '#2f8f5a', '#ee7a1c'][(i + k) % 5]); b.box(.32, .22, .3, x - s * .5, 1.1, zz, ['#f5a524', '#c4213f', '#f7e9c8', '#ee7a1c'][(i * 3 + k) % 4], { tx: .6, tz: .6 }); } }
   for (const s of [-1, 1]) for (let k = 0; k < 3; k++) { sign.goods('puja', s * 2.95, .95, 4.2 + k * 2.3, 1.9, .9, -s * Math.PI / 2); sign.goods('garland', s * 2.75, 2.15, 4.2 + k * 2.3, 1.9, .85, -s * Math.PI / 2); } });
+  durga(b, ...DURGA);
   // open hall in front of it, with the havan kund
   for (const x of [-6, -2, 5, 10]) for (const z of [-1.2, 2.6]) { b.box(.62, 4.4, .62, x, .3, z, M); for (const y of [1.3, 2.5, 3.7]) b.box(.66, .06, .66, x, y, z, '#cbb79c'); } b.box(17, .75, .5, 2, 4.4, 2.7, V, { bottom: true }); for (const s of [-6.3, 10.3]) b.box(.4, .75, 8.4, s, 4.4, -1.4, C, { bottom: true }); 
   b.box(20, .22, 15.6, 2, 5.15, -4.2, W0, { bottom: true }); b.box(20.2, .1, 15.8, 2, 5.37, -4.2, V); b.box(18, .34, .22, 2, 5.47, 2.4, V); b.box(18.2, .16, .34, 2, 6.36, 2.4, V); for (let i = 0; i < 40; i++) b.cyl(.1, .07, .55, -6.8 + i * .45, 5.81, 2.4, i % 2 ? W0 : '#f6dc8a', { seg: 6 }); for (const x of [-7, -2.6, 2, 6.6, 11]) { b.box(.42, 1.2, .42, x, 5.47, 2.4, W0); b.geo(new THREE.SphereGeometry(.2, 8, 6), '#e8902c', { x, y: 6.85, z: 2.4 }); } for (const s of [-7, 11]) b.box(.25, .95, 13.6, s, 5.47, -4.4, V);
@@ -115,7 +117,8 @@ function mandir(b, sign) {
   for (const [x, z, c, d] of [[-4.4, 9.6, '#d8482a', '#f2c23a'], [-1.2, 8.6, '#2f6fb8', '#f4f1ea'], [-5.4, 5.2, '#2f8a4a', '#f2c23a']]) { b.cyl(.03, .03, 2.5, x, .16, z, '#8a8f92', { seg: 5 }); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU, e = (i + 1) / 8 * TAU, A = [x + Math.sin(a) * 1.5, 2.2, z + Math.cos(a) * 1.5], E = [x + Math.sin(e) * 1.5, 2.2, z + Math.cos(e) * 1.5]; b.tri(A, E, [x, 2.75, z], i % 2 ? c : d); b.tri(E, A, [x, 2.75, z], i % 2 ? c : d); } Q(1.7, .7, .9, x, .16, z + .2, '#8a5a36'); for (let i = 0; i < 8; i++) Q(.34, .16, .34, x - .6 + i % 4 * .4, .86, z + (i > 3 ? .4 : 0), ['#f39c12', '#ffd23c', '#c4213f', '#f7e9c8'][(i * 3) % 4], { tx: .5, tz: .5 }); }
   for (const [x, z, h] of [[-11.2, 9.8, 6.5], [-6.6, 11, 5.2], [2.4, 4.2, 6.4], [11, 10.6, 5.6]]) { b.cyl(.04, .03, h, x, .1, z, '#9a9da0', { seg: 5 }); const y = h + .1; for (const f of [0, 1]) { const q = [[x, y, z], [x, y - 1, z], [x + 1.3, y - .5, z + .15]]; b.tri(...(f ? q : q.reverse()), '#d8261c'); } } b.cyl(.09, .06, 11, -7.4, .1, 3.2, '#b9bdc0', { seg: 7 }); Q(1.6, .1, .3, -7.4, 11, 3.3, '#6b7075');
 }
-mandir.solids = [[2, -8.4, 17, 5.4, 6], [-9.2, -8.4, 5, 5.2, 9], [-8.6, 7.3, 4.6, 4.6, 2], [11.8, 0, .5, 24, 2.3], [-11.8, -4, .5, 15, 2.3], ...[-1, 1].map(s => [6.2 + s * 2.9, 11.4, 1.1, 1.3, 4.6]), [0, -11.8, 24, .5, 2.3], [7.4, .6, 1.7, 1.7, .6], [1.9, 6.5, 2.8, 6.8, 3], [10.3, 6.5, 2.2, 6.8, 3], [-10, -3.6, 2.7, 2.7, 9], [-10.2, 1.4, 3, 4, 2.9], [-4.4, 9.8, 1.7, .9, 1], [-1.2, 8.8, 1.7, .9, 1], [-5.4, 5.4, 1.7, .9, 1], ...[-6, -2, 5, 10].flatMap(x => [[x, -1.2, .62, .62, 4], [x, 2.6, .62, .62, 4]])];
+mandir.floors = [[0, -4.2, 24, 15.6, .3, .3], [0, 8.1, 24, 9, .16, .16]];
+mandir.solids = [...DURGA_S, [2, -8.4, 17, 5.4, 6], [-9.2, -8.4, 5, 5.2, 9], [-8.6, 7.3, 4.6, 4.6, 2], [11.8, 0, .5, 24, 2.3], [-11.8, -4, .5, 15, 2.3], ...[-1, 1].map(s => [6.2 + s * 2.9, 11.4, 1.1, 1.3, 4.6]), [0, -11.8, 24, .5, 2.3], [7.4, .6, 1.7, 1.7, .6], [1.9, 6.5, 2.8, 6.8, 3], [10.3, 6.5, 2.2, 6.8, 3], [-10, -3.6, 2.7, 2.7, 9], [-10.2, 1.4, 3, 4, 2.9], [-4.4, 9.8, 1.7, .9, 1], [-1.2, 8.8, 1.7, .9, 1], [-5.4, 5.4, 1.7, .9, 1], ...[-6, -2, 5, 10].flatMap(x => [[x, -1.2, .62, .62, 4], [x, 2.6, .62, .62, 4]])];
 
 /* ---------- civil court heritage building: white over brick red, arcaded wings, projecting porch, upper storey set back, new white block behind ---------- */
 function court(b, sign) {
