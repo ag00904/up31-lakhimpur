@@ -11,6 +11,7 @@ An open-world browser game on the real street map of Lakhimpur Kheri, Uttar Prad
 - `js/rooms.js` the 15 kinds of rooms behind shop fronts and landmark doors, `js/inside.js` and `js/doing.js` what can be done there. All rooms are invented; none copies a real interior
 - `tools/build_map.py` rebuilds `data/` from Overture Maps extracts and the Open Buildings height raster
 - `tools/flyovers.py` then puts the three highway flyovers with their service roads, and the wide water at Seth Ghat, into `data/map.json`; run `tools/bake_core.mjs` after it
+- `tools/canal.py` then finds the city canal between its two bank roads and adds it to `data/map.json`; bake again after it
 
 Map data © OpenStreetMap contributors and Overture Maps Foundation, available under the Open Database License (ODbL).  Shop names: Overture Maps places theme (Meta, Microsoft, Foursquare and others), CDLA Permissive 2.0 and Apache 2.0.
 
@@ -55,6 +56,7 @@ The models in `js/places.js` are original geometry. Photographs were only looked
 | Railway station inside, bus stand yard, court yard, gurudwara, Memorial Hall and court room inside, petrol pump, GIC ground, sugar mill, garage | News photographs (2025, 2026) for the grey granite floor with yellow tactile tiles, the red railway police board, the bus stand's brick yard, slate wall base, enquiry window, water stand and bus colours, and the cricket on the town grounds. The layout of the halls and rooms and everything at the pump, mill and garage is invented |
 | Rajapur flyover | Amar Ujala photographs of June 2026: pale blue concrete, wide pier caps with upright ends, girders, wind screen, black and white barriers, service road on each side. The paper gives about 700 m | Exact ends of the ramps, number of piers |
 | LRP and Chhauchh flyovers | The paper says they were built together with the one at Rajapur, 2022 to 2023 | Their look is copied from Rajapur |
+| City canal, Nahar Patri | Amar Ujala photographs and reports of January, May and August 2026; course from the two bank roads of the open map | Width of the water, posts, trees |
 | Rajapur crossing to the canal bridge | Amar Ujala photograph of March 2026: plain concrete divider. The text gives 930 m and 14 m | Lamps, openings |
 | Kalam Dawat Chauraha | Nothing yet: news reports name the pen and inkpot statue at Shahpura Kothi | Its shape, size and corner |
 | Ashok pillar | The municipal drawing printed by Amar Ujala in July 2026 | Its exact spot near Gandhi Vidyalaya; the planned relief wall is left out |

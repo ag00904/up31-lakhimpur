@@ -7,6 +7,7 @@ import { SHEDS, mandiAt, mandiFront, pumps, cot } from './mandi.js';
 import { dist, pick, rand, clamp, angDiff, hash } from './util.js';
 import * as JG from './jagah.js';
 import * as BS from './basti.js';
+import * as PT from './patri.js';
 import * as DH from './dham.js';
 import * as MJ from './masjid.js';
 import * as ML from './mela.js';
@@ -68,7 +69,7 @@ export const pile = () => M(0, -(SHEDS[0].w / 2 + 2.2), 0);
 /* ---------- people who belong to a place; they appear when you are close ---------- */
 const boy = () => ({ kind: 0, shirt: '#f1f1ee', pant: '#26304a', skin: pick(['#a8714a', '#8d5a38', '#c08a60']), size: rand(.8, .92), hat: 0, role: 'student' }), girl = () => ({ kind: 2, shirt: '#f1f1ee', pant: '#8fb0d8', skin: pick(['#a8714a', '#8d5a38', '#c08a60']), size: rand(.78, .9), hat: 0, role: 'studentf' }), kid = () => Math.random() < .5 ? boy() : girl();
 const CREW = {
-  ...JG.LIFE, ...BS.LIFE, ...DH.LIFE, ...MJ.LIFE, ...ML.LIFE, ...PK.LIFE,
+  ...JG.LIFE, ...BS.LIFE, ...PT.LIFE, ...DH.LIFE, ...MJ.LIFE, ...ML.LIFE, ...PK.LIFE,
   bosco() { const o = [], add = (x, z, h, e) => { const p = L('bosco', x, z < -19 ? z + SH : z); o.push({ x: p.x, z: p.z, h: p.h + h, ...e }); }; let n = 0;
     for (const [k, x0, x1] of ROOMS) { const m = (x0 + x1) / 2; if (k === 'class' || k === 'classb') { for (const z of [-28.2, -26.6, -25]) for (const s of [-1, 1]) for (const u of [-.5, .5]) if (k === 'class' && z === -25 && s < 0 ? false : hash(m + z * 3 + s + u) < .8) add(m + s * 1.7 + .5 + u, z + .5, Math.PI, { pose: 1, lift: -.32, look: kid() }); add(m - 1.6, ZT, 0, { look: { kind: 1, shirt: '#0e7c6b', pant: '#e0a100', skin: '#a8714a', size: .98, hat: 0, role: 'teacher' } }); } if (k === 'office') add(m, -30.1, 0, { pose: 1, lift: -.2, look: { kind: 0, shirt: '#e8e4da', pant: '#23262b', skin: '#b57f55', size: 1, hat: 0, role: 'principal' } }); if (k === 'library') add(m + 1, -28.2, 0, { look: girl() }); if (k === 'lab') for (const i of [0, 2, 3]) add(m - 3.5 + i * 1.7, -26.1, Math.PI, { pose: 1, lift: -.3, look: kid() }); }
     for (let i = 0; i < 14; i++) { const a = rand(-18, 14), z = rand(-18, 2); add(a, z, rand(6), { look: kid(), n: n++, script: roam }); } add(4.5, 48, 0, { look: { kind: 0, shirt: '#5a6f8a', pant: '#23262b', skin: '#74472c', size: 1.02, hat: 1, role: 'guard' } }); return o; },
@@ -121,7 +122,7 @@ export function init(scene) {
   for (const k of W.shrines || []) { const m = LABELS[k], [, z0, , d] = S()[k].front; const q = S()[k].pray || [0, z0 + d / 2 - .6, 0, 'Ring the bell and pray']; spot({ ...L(k, q[0], q[1]), y: q[2], r: k === 'veerbaba' ? 2.7 : S()[k].pray ? 1.7 : 3.2, label: q[3], run() { pray(S()[k].h + Math.PI, `${m || 'The temple'}. You feel at peace.`); } }); }
   // food and small purchases at the stalls of Khaprail Bazar, Sabzi Mandi and the sweet shop below the hotel
   const eat = (o, label, cost, hp, text) => spot({ ...o, label: `${label}, ₹${cost}`, run() { if (G.money < cost) return say(`You need ₹${cost}`); G.money -= cost; act(hp ? 'eat' : 'buy', { face: o.look === undefined ? undefined : o.look, partner: hp ? 'give' : 'sell', at: hp ? 5.6 : 3.2, say: text, run() { heal(hp); } }); } }), WARES = [['Buy a plate of fruit', 20, 35, 'Fresh guava with black salt. Health up.'], ['Buy glass bangles', 40, 0, 'A dozen glass bangles, packed in newspaper.'], ['Eat a samosa', 10, 25, 'Hot samosa with green chutney. Health up.'], ['Buy a cotton gamcha', 60, 0, 'A checked gamcha. Good for the sun.'], ['Buy a red chunri', 50, 0, 'A red chunri with gold thread for Sankata Devi.']];
-  JG.spots(spot, eat, { buy, heal, facing }); BS.spots(spot, eat, { buy, heal, facing, pay, once, loaded, setLoad }); DH.spots(spot, eat, { heal, facing, pay, once }); MJ.spots(spot, eat, { heal }); ML.spots(spot, eat, { buy, heal, timing, pay, once }); PK.spots(spot, { heal });
+  JG.spots(spot, eat, { buy, heal, facing }); PT.spots(spot, eat, { heal, pay, once }); BS.spots(spot, eat, { buy, heal, facing, pay, once, loaded, setLoad }); DH.spots(spot, eat, { heal, facing, pay, once }); MJ.spots(spot, eat, { heal }); ML.spots(spot, eat, { buy, heal, timing, pay, once }); PK.spots(spot, { heal });
   eat({ ...mandiFront('canteen', 1.6, 1.2), r: 2.4, y: .3, look: mandiFront('canteen', 0, 0).h + Math.PI }, 'Eat puri sabzi at the mandi canteen', 40, 60, 'Hot puri, potato curry and a green chilli. Health up.');
   for (const q of W.stalls) { const [t, c, h, m] = WARES[q.k]; eat({ x: q.x + Math.sin(q.th) * 1.2, z: q.z + Math.cos(q.th) * 1.2, r: 2.1, look: q.th + Math.PI }, t, c, h, m); }
   eat({ ...L('ashirwad', -5.9, 2), r: 2.2 }, 'Eat rasmalai', 40, 50, 'Cold rasmalai with pista. Health up.'); eat({ ...L('sabzi', -2.1, 2), r: 2 }, 'Eat aloo tikki', 30, 45, 'Aloo tikki with curd and chutney. Health up.');
@@ -131,7 +132,7 @@ export function init(scene) {
   spot({ ...L('ragghu', -11.25, -22.6), r: 1.9, y: 2.4, label: 'Offer flowers to Radha Krishna', run() { pray(S().ragghu.h + Math.PI, 'Radhe Radhe. You feel at peace.', 'flowers'); } });
 }
 export function tick(dt) {
-  JG.tick(dt, crews.gic); ML.tick(dt, crews.mela); PK.tick(dt, crews.gandhi); const p = P(); for (const k in CREW) { if (!S()[k]) continue; const d = dist(S()[k], p), R = k === 'mandi' ? 190 : 125; if (d < R && !crews[k] && !G.title) crews[k] = CREW[k]().map(o => makePed(o.x, o.z, o.h, { keep: true, safe: true, crowd: true, ...o })); else if (d > R + 40 && crews[k]) { for (const q of crews[k]) q.gone = true; crews[k] = null; } }
+  JG.tick(dt, crews.gic); PT.tick(dt); ML.tick(dt, crews.mela); PK.tick(dt, crews.gandhi); const p = P(); for (const k in CREW) { if (!S()[k]) continue; const d = dist(S()[k], p), R = k === 'mandi' ? 190 : 125; if (d < R && !crews[k] && !G.title) crews[k] = CREW[k]().map(o => makePed(o.x, o.z, o.h, { keep: true, safe: true, crowd: true, ...o })); else if (d > R + 40 && crews[k]) { for (const q of crews[k]) q.gone = true; crews[k] = null; } }
   G.calm = p.y < -10 ? 'Not in here' : inside('bosco', -40, 33, -111, 48) && Math.abs(p.y) < 20 ? 'Not inside the school' : null; if (state.assembly > 0) state.assembly -= dt; if (game) { if (G.over || p.car) { game = null; G.freeze = false; G.meter = null; ball.visible = false; } else game.tick(dt); }
   if (load && (p.car || G.over || p.down > 0 || p.y < -10)) { load = null; p.carry = 0; p.move = null; say('You dropped the sack'); }
 }
