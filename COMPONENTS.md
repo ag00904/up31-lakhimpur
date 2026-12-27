@@ -70,3 +70,29 @@ Rewari Sweets at Saujanya Chowk, Govind on Mela Road, Lala Kashinath on Kachehri
 
 Still weak: the street is right, the place along the street is not known for the new names, so the order is a guess; 41 real names have no street and hang anywhere in the
 middle of town; some listed shops may have closed since; Hindi spellings are made from the English names; colours and small print are invented.
+
+## 4. Driving (FEEL and stepVehicle in js/sim.js, camera and tyre marks in js/main.js, engine and wind in js/audio.js)
+
+Aryan: "the driving is not that enjoyable, check what makes it enjoyable". Our vehicles held the road like real ones. Handling data published by GTA 5 modders says a
+typical car there grips at about 2.2 g, more than twice a real tyre, and write-ups by designers and players name the same few things again and again: it goes where you
+point it, slides you can steer, vehicles that differ, speed you can see and hear, small crashes that do not stop you, close traffic. None of the code or numbers of another game is used.
+
+| Feature | Before | Now |
+|---|---|---|
+| Quarter turn at 43 km/h | Bolero 2.7 s, Activa 1.9 s, auto 3.1 s | Alto 1.3 s, Bolero 1.7 s, Activa 1.25 s, auto 1.75 s, truck 2.5 s |
+| Steering keys | slow wheel | a tap is a small correction, full lock in .14 s (Activa) to .5 s (truck), quicker back |
+| Handbrake | Bolero turned 97 degrees in 3.1 s and stopped | half a turn in 1.1 to 1.3 s; throttle holds the slide, steering against it ends it in about half a second |
+| Pull and brakes | 0 to 50 in 3.7 s (Bolero), 13.8 m to stop from 50 | 3.2 s, 9.9 m; real gears with a short gap at each change |
+| Walls | scraping cost half the speed | the car turns along the wall and keeps going; a head-on crash still stops it |
+| Camera | fixed look | lower and wider with speed, looks into the bend, swings out in fast bends and slides, leans, shakes on bad ground (all off with "reduce motion") |
+| Sound | one engine note | gears, wind, road rumble, tyres that growl before they squeal |
+| Traces | smoke | tyre marks, two lines for a car and one for a two-wheeler |
+| Close pass | nothing | from 34 km/h, 5 rupees and more for each in a row, a horn from the other driver |
+| Damage | bar only | below half, less pull and a drag to the dented side |
+| Car stealing chase | test player got away in 1 of about 5 tries | 4 of 4; the police kept their old limits |
+
+Second check with seven articles not used before (among them the makers of Burnout on Dangerous Driving, PC Gamer on GTA 3, a three.js forum thread on Trigger Rally): added the
+camera swing in fast bends, the damaged vehicle and the tip about sliding. Same drive at 20, 30, 60 and 120 frames a second ends within a few degrees.
+
+Still weak: only measured and seen in pictures, not felt by a person with keys on a MacBook; no jumps or steep ground; vehicles never tip over; traffic does not yet
+react to being passed closely; sounds were not heard by anyone yet.
