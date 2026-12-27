@@ -102,6 +102,6 @@ export const MOVES = {
 const lerp = (a, b, t) => a + (b - a) * t, SC = ['b', 'n', 'y', 'kn', 'low', 'cr', 'x'];
 /** the state of a move at time t, written into o: numbers, o.A = [left, right] = { w, a, b, t } arms going from a to b, o.h and o.g things held */
 export function poseAt(k, t, o, W = 1) {
-  const M = MOVES[k], f = M.f; if (M.loop) t %= M.k; let i = 0; while (i < f.length - 2 && f[i + 1][0] <= t) i++; const [ta, a] = f[i], [tb, b] = f[i + 1]; let s = Math.max(0, Math.min(1, (t - ta) / (tb - ta))); s = s * s * (3 - 2 * s);
+  const M = MOVES[k], f = M.f; if (!(t >= 0)) t = 0; if (M.loop) t %= M.k; let i = 0; while (i < f.length - 2 && f[i + 1][0] <= t) i++; const [ta, a] = f[i], [tb, b] = f[i + 1]; let s = Math.max(0, Math.min(1, (t - ta) / (tb - ta))); s = s * s * (3 - 2 * s);
   for (const c of SC) o[c] = lerp(a[c] || 0, b[c] || 0, s) * W; o.h = a.h; o.g = a.g; o.A ||= [{}, {}]; for (let q = 0; q < 2; q++) { const n = q ? 'R' : 'L', A = a[n], Z = b[n], r = o.A[q]; r.w = lerp(A ? 1 : 0, Z ? 1 : 0, s) * W; r.a = A || Z; r.b = Z || A; r.t = s; } return o;
 }

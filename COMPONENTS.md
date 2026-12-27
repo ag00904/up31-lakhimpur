@@ -193,3 +193,24 @@ Guesses: the exact places of the waiting rickshaws within a crossing, the shares
 
 Still weak: no carts pulled by hand or by horse in the moving traffic, no traffic policeman who really holds vehicles back, no drivers who get out and quarrel after a crash, no ambulance in the
 jam; buses do not stop for passengers.
+
+## 8. Shops (js/khuli.js, openOf and iShop in js/world.js, keepers in js/log.js)
+
+Compared with 15 photographs of the market in Amar Ujala, 2025 and 2026. Ours were flat pictures painted on the wall, the same dozen for every shop.
+
+| Feature | Before | Now |
+|---|---|---|
+| Front | painted | cut open, a room up to 2.5 m deep behind it, a step in front |
+| Goods | in the picture | real pieces: shelves on both side walls, a counter, things hanging in the opening and standing on the step |
+| What is sold | by kind of shop | by the words on the board: utensils, hardware, puja things, furniture, shoes, bangles, tea, electrical goods and cycles besides the old kinds, 18 in all; the small print on invented boards follows too |
+| Shutters | a quarter of the shops closed | about one in eight closed; open ones have the shutter rolled up above |
+| People | customers looking at a wall | a shopkeeper behind the counter in the nearest seven shops, who talks while somebody is buying |
+| Night | the front glows | the room is lit from inside |
+
+First check: sweets on a sloping counter with boxes at the side, steel pots on the step with pans above, clothes on rails, garlands and packets hanging in the opening. Second check, with a medical store, a grocery
+and a stall not looked at before: rolled-up shutter, rails and pasted posters were missing and have been added.
+
+Guesses: which shop has what, and how each is laid out. The photographs show kinds of shops, and only a few of them are of a named street. The grocery is in Mohammadi, the medical store in the district.
+
+Still weak: clinics, banks, hotels and gyms are still painted fronts; nobody can walk in; goods are plain shapes without print; real shops are fuller and less colourful; the shutter never moves; no smoke or sound from
+the sweet shops.

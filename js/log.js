@@ -2,7 +2,8 @@
 // Short varied actions rather than long ones, since nobody watches a passer-by for more than a few seconds. Tempers differ, and people remember for a while what you did.
 import { G, makePed, fwd } from './sim.js';
 import { W, nearestRoad, solidAt, pushOut, along } from './world.js';
-import { clamp, dist, angDiff, rand, pick } from './util.js';
+import { keeperAt } from './khuli.js';
+import { hash, clamp, dist, angDiff, rand, pick } from './util.js';
 const sfx = (n, at, v = 1) => { const d = dist(at, G.player); if (d < 60) G.hooks.sfx(n, v * (1 - d / 65)); };
 const P = () => G.player, turn = (p, h, dt, k = 7) => { p.h += angDiff(p.h, h) * Math.min(1, k * dt); }, to = (p, o) => Math.atan2(o.x - p.x, o.z - p.z);
 /** share of the usual crowd that is out at this hour */
@@ -46,6 +47,16 @@ const look = (p, o, s = 1.4) => { p.eye = o; p.eyeT = G.t + s; };
 /** in the bazaar people walk in the road itself and draw to the side when something comes */
 export function lane(p, dt) { if (p.in0 === undefined) p.in0 = Math.random() < .55 ? rand(.3, .85) : 1; if ((p.laneT = (p.laneT || 0) - dt) <= 0) { p.laneT = .35; p.in1 = 1; if (p.in0 < 1 && !p.e.walk && !p.e.deck && p.e.w < 11 && fronts().length > 10) { let come = false; for (const v of G.vehicles) { const s = Math.hypot(v.vx, v.vz), dx = p.x - v.x, dz = p.z - v.z; if (s > 1 && Math.abs(dx) < 22 && Math.abs(dz) < 22 && dx * v.vx + dz * v.vz > -s * 2 && Math.hypot(dx, dz) < 6 + s * 1.6) { come = true; look(p, v); break; } } if (!come) p.in1 = p.in0; } } const g = (p.in1 - (p.in ??= 1)); return p.in += clamp(g, -.12 * dt, .45 * dt); }
 
+/* ---------- shopkeepers ---------- */
+const KEEP = new Map(), HAIR = ['#efe9da', '#7fa0b8', '#c9b48c', '#8a3a3a', '#4a6a5a', '#d8c9a4', '#5a5f7a']; let keepT = 0;
+/** the shops nearest to the player have somebody behind the counter; the same shop always has the same person */
+function keepers(dt) {
+  if ((keepT -= dt) > 0 && !G.warp) { for (const [f, p] of KEEP) if (dist(p, P()) < 14) { const c = p.cust; p.act = c && c.er?.k === 'shop' && c.er.f === f ? 'talk' : null; } return; } keepT = .8;
+  const Q = P(), late = G.clock > 22 || G.clock < 6, most = G.lowEnd ? 3 : 7, L = late || W.room ? [] : fronts().filter(f => f.room && dist(f, Q) < 34).sort((a, b) => dist(a, Q) - dist(b, Q)).slice(0, most);
+  for (const [f, p] of KEEP) if (p.gone || !G.peds.includes(p) || !L.includes(f) && (dist(f, Q) > 44 || late || KEEP.size > most + 3)) { p.gone = true; KEEP.delete(f); }
+  for (const f of L) { if (KEEP.has(f)) continue; const [u, v] = keeperAt(f.room), c = Math.cos(f.h), s = Math.sin(f.h), h = f.room.n, sari = hash(h + 2) < (['barber', 'repair', 'cycle', 'hardware'].includes(f.room.type) ? 0 : .16), p = makePed(f.x + u * c + v * s, f.z - u * s + v * c, f.h, { y: .2, keep: true, safe: true }); for (let i = 0; i < 12 && (p.look.kind === 1) !== sari; i++) { const q = makePed(0, 0, 0); G.peds.pop(); p.look = q.look; } if (p.look.kind !== 1 && !p.look.av) p.look = { ...p.look, shirt: HAIR[hash(h) * 7 | 0] }; KEEP.set(f, p); }
+  for (const [f, p] of KEEP) p.cust = G.peds.find(q => q.er?.k === 'shop' && q.er.f === f);
+}
 /* ---------- errands ---------- */
 const DO = ['examine', 'talk1', 'buy', 'point', 'examine'];
 const IDLE = [['read', 11], ['phonewalk', 0], ['tea', 13], ['eat', 12], ['film', 0], [null, 0], [null, 0], ['wait', 0]];
@@ -58,18 +69,18 @@ const say = (p, L) => { if (dist(p, P()) < 9 && G.t > (G.sayT || 0)) { G.sayT = 
 const SCOLD = ['"Andhe ho kya? Dekh ke chalao!"', '"Gaadi hai ya hawai jahaz?"', '"Sadak tumhare baap ki hai kya?"', '"Aaram se bhai, bachche hain yahan!"'], FEAR = ['"Wahi hai! Door raho!"', '"Bhaago, phir aa gaya!"'], HELLO = ['"Namaste bhaiya!"', '"Ram Ram!"', '"Aur, sab badhiya?"', '"Adaab, janab!"'];
 const RUN = {
   shop(p, e, dt) { // up to the counter, look, ask, pay, and off again with a bag
-    if (!e.s) { if (go(p, e.x, e.z, p.spd, dt)) { e.s = 1; e.t = 0; } if (e.lost) return end(p), 0; return p.v1; } e.t += dt; turn(p, e.f.h + Math.PI, dt); if (!e.m || e.t > e.m) { if (e.m && e.t > e.n) { if (e.paid && !p.base && Math.random() < .8) p.base = pick(['panni', 'panni', 'thaila']); end(p); return 0; } let k = pick(DO); if (e.paid && k === 'buy') k = 'talk1'; if (k === 'buy') e.paid = true; p.move = { k, t: undefined, o: 0 }; p.move.t = 0; e.m = e.t + ({ buy: 5.4, talk1: 4, point: 2.4 }[k] || rand(3, 5)); } p.move && (p.move.t += dt); return 0; },
+    if (!e.s) { if (go(p, e.x, e.z, p.spd, dt)) { e.s = 1; e.t = 0; } if (e.lost) return end(p), 0; return p.v1; } e.t += dt; turn(p, e.f.h + Math.PI, dt); if (!e.m || e.t > e.m) { if (e.m && e.t > e.n) { if (e.paid && !p.base && Math.random() < .8) p.base = pick(['panni', 'panni', 'thaila']); end(p); return 0; } let k = pick(DO); if (e.paid && k === 'buy') k = 'talk1'; if (k === 'buy') e.paid = true; p.move = { k, t: undefined, o: 0 }; p.move.t = 0; e.m = e.t + ({ buy: 5.4, talk1: 4, point: 2.4 }[k] || rand(3, 5)); } p.move && (p.move.t = (p.move.t || 0) + dt); return 0; },
   cross(p, e, dt) { // wait at the edge, look both ways, hold up a palm and walk
-    if (!e.s) { turn(p, to(p, e), dt); if (!p.move || p.move.k !== 'lookroad') p.move = { k: 'lookroad', t: 0 }; p.move.t += dt; e.t += dt; const busy = G.vehicles.some(v => { const s = Math.hypot(v.vx, v.vz); if (s < 1.5) return false; const mx = (p.x + e.x) / 2, mz = (p.z + e.z) / 2, d = Math.hypot(v.x - mx, v.z - mz); return d < 5 + s * 2.2 && (mx - v.x) * v.vx + (mz - v.z) * v.vz > 0; }); if (e.t > 1.8 && (!busy || e.t > 5 + (p.temper === 'timid' ? 4 : 0) && !P().car)) { e.s = 1; p.move = Math.random() < .55 || busy ? { k: 'palm' } : p.base ? { k: p.base } : null; } if (e.t > 16) end(p); return 0; }
+    if (!e.s) { turn(p, to(p, e), dt); if (!p.move || p.move.k !== 'lookroad') p.move = { k: 'lookroad', t: 0 }; p.move.t = (p.move.t || 0) + dt; e.t += dt; const busy = G.vehicles.some(v => { const s = Math.hypot(v.vx, v.vz); if (s < 1.5) return false; const mx = (p.x + e.x) / 2, mz = (p.z + e.z) / 2, d = Math.hypot(v.x - mx, v.z - mz); return d < 5 + s * 2.2 && (mx - v.x) * v.vx + (mz - v.z) * v.vz > 0; }); if (e.t > 1.8 && (!busy || e.t > 5 + (p.temper === 'timid' ? 4 : 0) && !P().car)) { e.s = 1; p.move = Math.random() < .55 || busy ? { k: 'palm' } : p.base ? { k: p.base } : null; } if (e.t > 16) end(p); return 0; }
     if (go(p, e.x, e.z, Math.max(1.5, p.spd * 1.2) * (e.hurry ? 1.9 : 1), dt)) { p.side = -p.side; end(p); return 0; } if (e.lost) { end(p); return 0; } return p.v1; },
   meet(p, e, dt) { // folded hands, a chat, a wave
-    const q = e.q; e.t += dt; if (!q || q.gone || q.st !== 'life' || q.er?.q !== p) return end(p), 0; const d = dist(p, q); if (d > 1.15 && e.t < 3) { p.v1 = 0; go(p, q.x, q.z, .8, dt); return .8; } turn(p, to(p, q), dt); if (e.t < 2.9) { if (p.move?.k !== 'namaste') p.move = { k: 'namaste', t: 0 }; p.move.t += dt; } else if (e.t < e.n) { p.move = null; p.act = 'talk'; } else if (e.t < e.n + 1.4) { p.act = null; if (p.move?.k !== 'wave') p.move = { k: 'wave', t: 0 }; p.move.t += dt; } else end(p); return 0; },
+    const q = e.q; e.t += dt; if (!q || q.gone || q.st !== 'life' || q.er?.q !== p) return end(p), 0; const d = dist(p, q); if (d > 1.15 && e.t < 3) { p.v1 = 0; go(p, q.x, q.z, .8, dt); return .8; } turn(p, to(p, q), dt); if (e.t < 2.9) { if (p.move?.k !== 'namaste') p.move = { k: 'namaste', t: 0 }; p.move.t = (p.move.t || 0) + dt; } else if (e.t < e.n) { p.move = null; p.act = 'talk'; } else if (e.t < e.n + 1.4) { p.act = null; if (p.move?.k !== 'wave') p.move = { k: 'wave', t: 0 }; p.move.t = (p.move.t || 0) + dt; } else end(p); return 0; },
   stop(p, e, dt) { // a call, a shoelace, a wiped forehead
-    e.t += dt; if (!p.move || p.move.k !== e.m) p.move = e.m ? { k: e.m, t: 0 } : null; if (p.move) p.move.t += dt; if (e.face !== undefined) turn(p, e.face, dt); if (e.t > e.n) end(p); return 0; },
+    e.t += dt; if (!p.move || p.move.k !== e.m) p.move = e.m ? { k: e.m, t: 0 } : null; if (p.move) p.move.t = (p.move.t || 0) + dt; if (e.face !== undefined) turn(p, e.face, dt); if (e.t > e.n) end(p); return 0; },
   hail(p, e, dt) { // arm out for an auto or an e-rickshaw, and climb in when one stops
     e.t += dt; const v = e.v; if (v) { if (v.dead || v.pax || v.driver !== 'npc' || e.t > 24) { v.stopT = 0; end(p); return 0; } if (Math.abs(v.f) > .5) { turn(p, to(p, v), dt); v.stopT = Math.max(v.stopT || 0, 2.5); return 0; } v.stopT = Math.max(v.stopT || 0, 1); p.move = null; const [fx, fz] = fwd(v.h), a = Math.sign((p.x - v.x) * fz - (p.z - v.z) * fx) || 1, w = v.T.wid / 2 + .42, x = v.x + fz * a * w - fx * .5, z = v.z - fx * a * w - fz * .5; if (dist(p, { x, z }) < .6) { v.pax = p.look; v.stopT = .9; p.gone = true; return 0; } go(p, x, z, 1.9, dt); if (e.lost) { v.stopT = 0; end(p); } return 1.9; }
     if (p.move?.k !== 'hail') p.move = { k: 'hail', o: 0 }; let b = null, bd = 26; for (const q of G.vehicles) if (q.T.taxi && q.driver === 'npc' && !q.pax && !(q.stopT > 0)) { const d = dist(q, p), [fx, fz] = fwd(q.h); if (d < bd && (p.x - q.x) * fx + (p.z - q.z) * fz > 1) { bd = d; b = q; } } if (b) { turn(p, to(p, b), dt); if (bd < 5 + b.f * 1.1) { e.v = b; b.stopT = 3; } } else turn(p, e.face, dt); if (e.t > 15) end(p); return 0; },
-  scold(p, e, dt) { e.t += dt; const o = P().car || P(); turn(p, to(p, o), dt, 9); if (!p.move || p.move.k !== e.m) { p.move = { k: e.m, t: 0 }; if (e.m === 'scold') { sfx('shout', p, .5); say(p, SCOLD); } } p.move.t += dt; if (e.t > e.n) end(p); return 0; },
+  scold(p, e, dt) { e.t += dt; const o = P().car || P(); turn(p, to(p, o), dt, 9); if (!p.move || p.move.k !== e.m) { p.move = { k: e.m, t: 0 }; if (e.m === 'scold') { sfx('shout', p, .5); say(p, SCOLD); } } p.move.t = (p.move.t || 0) + dt; if (e.t > e.n) end(p); return 0; },
 };
 export function step(p, dt) { const e = p.er; if (!e || !RUN[e.k]) { end(p); return 0; } p.v1 = 0; if (p.with) p.with = p.with.filter(q => !q.gone); return RUN[e.k](p, e, dt) || 0; }
 /** beside the one who leads; on their own when that one is gone */
@@ -89,7 +100,7 @@ function idea(p) {
   if (r > .9 && !p.with) { const m = pick(['tie', 'wipe', 'film', 'phonewalk']); return start(p, { k: 'stop', m, n: { tie: 3.4, wipe: 2.4 }[m] || rand(4, 8), face: m === 'film' ? road : undefined }); }
 }
 let slowT = 0;
-export function tick(dt) {
+export function tick(dt) { keepers(dt);
   const Q = P(), car = Q.car, sp = car ? Math.hypot(car.vx, car.vz) : 0; slowT -= dt; const now = slowT <= 0; if (now) slowT = .3;
   for (const p of G.near || []) {
     if (p.role || p.keep || p.crowd || p.script || p.gone || p.st === 'down' || p.stag > 0) continue; const d = dist(p, Q);

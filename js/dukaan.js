@@ -1,5 +1,6 @@
 // Names over the shops: real ones hung along their own street, and a few hundred invented local boards for shops nobody has listed.
 import { hash, clamp } from './util.js';
+import { trade } from './khuli.js';
 
 /* ---------- invented boards ---------- */
 const FAMILY = 'गुप्ता वर्मा मिश्रा अवस्थी शुक्ला त्रिवेदी जायसवाल रस्तोगी साहू कश्यप मौर्या यादव श्रीवास्तव दीक्षित बाजपेयी पाण्डेय तिवारी राठौर सिंह अग्रवाल अंसारी सिद्दीकी खान कुशवाहा गौतम सक्सेना लोधी कुरैशी अरोड़ा सैनी'.split(' ');
@@ -47,6 +48,7 @@ export function hangAlong(line, list, shops, hang) {
 
 /* ---------- the drawing ---------- */
 // small print under the name, by kind of shop
+const PRINT = { bartan: ['स्टील  पीतल  तांबा के बर्तन', 'शादी के बर्तन उचित दाम पर'], hardware: ['पेंट  पाइप  ताले  औजार', 'सभी सामान उचित दाम पर'], puja: ['हवन एवं पूजन सामग्री', 'माला  चुनरी  अगरबत्ती'], furniture: ['कुर्सी  मेज  पलंग  अलमारी'], shoes: ['जूते  चप्पल  सैंडल', 'जेंट्स  लेडीज  किड्स'], bangles: ['चूड़ी  कंगन  बिंदी  मेहंदी'], tea: ['चाय  समोसा  चाट', 'ताज़ा एवं गरम'], electric: ['पंखा  कूलर  मिक्सी  प्रेस', 'बिक्री एवं मरम्मत'], cycle: ['साइकिल एवं स्पेयर पार्ट्स'] };
 const SMALL = { general: ['थोक व फुटकर विक्रेता', 'हमारे यहाँ सभी सामान उपलब्ध है'], clothes: ['साड़ी  सूट  लहंगा  शर्टिंग', 'फैन्सी कपड़ों के विक्रेता', 'जेंट्स  लेडीज  किड्स'], food: ['शुद्ध एवं ताज़ा', 'शादी पार्टी के ऑर्डर लिए जाते हैं', 'चाय  नाश्ता  मिठाई'], mobile: ['सेल  सर्विस  रिचार्ज', 'पंखा  कूलर  मिक्सी  प्रेस', 'सभी कम्पनी के सामान'], repair: ['सभी गाड़ियों का काम होता है', 'स्पेयर पार्ट्स  टायर  ट्यूब'], chemist: ['अंग्रेजी व आयुर्वेदिक दवाएं', 'दवाएं उचित मूल्य पर'], books: ['कॉपी  किताब  स्टेशनरी', 'फोटो कॉपी  लेमिनेशन'], barber: ['फेशियल  मसाज  डाई', 'पहले आप की सेवा'], jewel: ['सोने चाँदी के आभूषण', 'हॉलमार्क ज्वैलरी'], hotel: ['ए.सी.  नॉन ए.सी. कमरे'], ward: ['समय  10 से 2   5 से 8'], bank: ['जमा  निकासी  खाता'], gym: ['सुबह 5 से रात 10'] };
 // white sheets with a coloured name are the commonest in the town's photographs, then plain coloured sheets; dark ones with English letters are the smarter shops
 const INK = ['#8f1d3a', '#c01f26', '#17408a', '#0f6b46', '#a8301c', '#3a2a7a', '#b0106a'], BAND = ['#17408a', '#8f1d3a', '#0f6b46', '#c8202c', '#d9801a', '#23303c'];
@@ -64,7 +66,7 @@ const GLYPH = {
 /** one board, 336 by 76. `place` is the small line with the street. */
 export function drawBoard(g, text, kind, seed, place) {
   const h = i => hash(seed * 1.37 + i * 5.1), L = text.split('|'), latin = !/[\u0900-\u097f]/.test(text), pick = (A, i) => A[h(i) * A.length | 0], smart = latin && ['clothes', 'jewel', 'food', 'hotel', 'barber', 'gym', ''].includes(kind), t = h(1), W = 336, H = 76;
-  const type = smart && t < .3 ? 'dark' : kind === 'ward' || kind === 'bank' ? (t < .6 ? 'white' : 'plain') : t < .44 ? 'white' : t < .72 ? 'plain' : t < .87 ? 'block' : 'two', tag = SMALL[kind] && (h(2) < .8 ? /किराना|Kirana/.test(text) ? 'उचित दाम  सही तौल' : pick(SMALL[kind], 3) : ''), face = latin ? smart && h(4) < .5 ? FACE.slab : h(4) < .7 ? FACE.wide : FACE.hi : FACE.hi, fat = face === FACE.slab ? 700 : 700;
+  const type = smart && t < .3 ? 'dark' : kind === 'ward' || kind === 'bank' ? (t < .6 ? 'white' : 'plain') : t < .44 ? 'white' : t < .72 ? 'plain' : t < .87 ? 'block' : 'two', small = PRINT[trade(kind, text)] || SMALL[kind], tag = small && (h(2) < .8 ? /किराना|Kirana/.test(text) ? 'उचित दाम  सही तौल' : pick(small, 3) : ''), face = latin ? smart && h(4) < .5 ? FACE.slab : h(4) < .7 ? FACE.wide : FACE.hi : FACE.hi, fat = face === FACE.slab ? 700 : 700;
   if (h(11) > .55 || L.length > 1) place = ''; let bg = '#f5f2ea', ink = pick(INK, 5), band = pick(BAND, 6), x0 = 0; if (type === 'plain') [bg, ink] = pick(PLAIN, 5); if (type === 'dark') { bg = pick(['#1c1a1a', '#2a1620', '#10222e'], 5); ink = pick(['#f2e6c8', '#ffffff', '#e8bd62'], 6); }
   if (kind === 'chemist' && h(7) < .7) { ink = type === 'white' ? pick(['#0f6b46', '#c01f26'], 5) : ink; band = '#0f6b46'; } g.fillStyle = bg; g.fillRect(0, 0, W, H);
   if (type === 'two') { const [a, b, c] = pick([['#ffdf3a', '#f0791c', '#a3171c'], ['#fdf6d8', '#9fd0ea', '#17408a'], ['#e0302c', '#8a1420', '#ffe14a'], ['#d7efc4', '#3d9a5a', '#0c3f2a'], ['#fbe3ee', '#e0689c', '#6a1040']], 5), q = g.createLinearGradient(0, 0, h(6) < .5 ? W : 0, H); q.addColorStop(0, a); q.addColorStop(1, b); g.fillStyle = q; g.fillRect(0, 0, W, H); ink = c; }

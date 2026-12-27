@@ -34,6 +34,7 @@ import { facade, pickHomes, stairRoom } from './makaan.js';
 import { goodsTexture, brickTexture, goodsOn, brickOn, patch } from './goods.js';
 import { FRONT, FRONT_COLS, FRONT_ROWS, frontAtlas } from './fronts.js';
 import * as GD from './gaddha.js';
+import * as KH from './khuli.js';
 import { widths, trimFronts } from './chaurai.js';
 import { PLOTS, WET, SURF, COAT } from './basti.js';
 import { cafe } from './patri.js';
@@ -248,15 +249,16 @@ function materials(opt) {
   m.onBeforeCompile = s => {
     s.uniforms.uFac = { value: M.facade }; s.uniforms.uAge = { value: M.age }; s.uniforms.uNight = uniforms.uNight; grainUniforms(s);
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
-      attribute vec4 iDim; attribute vec4 iKind; varying vec2 vUvB; varying vec2 vMet; flat varying vec4 vInfo; flat varying float vBays; flat varying float vAge;`)
+      attribute vec4 iDim; attribute vec4 iKind; attribute vec2 iShop; flat varying vec3 vShop; varying vec2 vUvB; varying vec2 vMet; flat varying vec4 vInfo; flat varying float vBays; flat varying float vAge;`)
       .replace('#include <begin_vertex>', `vec3 transformed=position; vec3 nn=abs(normal); 
-      vBays=1.; vAge=iKind.w; vMet=vec2(0.); if(nn.y>.5){ transformed.y-=.75/iDim.y; vUvB=position.xz*iDim.xz/6.; vMet=position.xz*iDim.xz; vInfo=vec4(mod(iKind.x,4.),2.,iDim.w,iKind.y); }
+      vBays=1.; vShop=normal.z>.5?vec3(iShop,iDim.x):vec3(0.); vAge=iKind.w; vMet=vec2(0.); if(nn.y>.5){ transformed.y-=.75/iDim.y; vUvB=position.xz*iDim.xz/6.; vMet=position.xz*iDim.xz; vInfo=vec4(mod(iKind.x,4.),2.,iDim.w,iKind.y); }
       else { float len=nn.x>.5?iDim.z:iDim.x; float t=nn.x>.5?position.z+.5:position.x+.5; if(normal.x>.5||normal.z<-.5) t=1.-t; float bays=max(1.,floor(len/3.3+.5));
         vUvB=vec2(t*bays, position.y*iDim.y/iKind.z); vBays=bays; vMet=vec2(t*len, position.y*iDim.y); vInfo=vec4(mod(iKind.x,4.), normal.z>.5&&iKind.x<3.5?1.:normal.x>.5?.3:0., iDim.w, iKind.y); }`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      ${GRAIN} uniform sampler2DArray uFac; uniform sampler2D uAge; uniform float uNight; varying vec2 vUvB; varying vec2 vMet; flat varying vec4 vInfo; flat varying float vBays; flat varying float vAge; float gGlow; float gSeed; float gLayer;
+      ${GRAIN} uniform sampler2DArray uFac; uniform sampler2D uAge; uniform float uNight; flat varying vec3 vShop; varying vec2 vUvB; varying vec2 vMet; flat varying vec4 vInfo; flat varying float vBays; flat varying float vAge; float gGlow; float gSeed; float gLayer;
       float h21(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x*7.13); }`)
       .replace('#include <map_fragment>', `
+      if(vShop.x>.5&&vMet.y<2.56){ float su=vMet.x/vShop.z*vShop.x, sb=floor(su); if(mod(floor(vShop.y/exp2(sb)+.01),2.)>.5&&(.5-abs(fract(su)-.5))*vShop.z/vShop.x>.1) discard; } // an open shop: no wall here
       float seed=fract(vInfo.z)*917.; vec2 cid=floor(vUvB); float hh=h21(cid+seed); float layer; vec3 tint=vColor; gGlow=0.;
       if(vInfo.y>1.5){ layer=6.; tint=mix(vec3(1.3,1.26,1.18),tint,.2); }
       else if(vUvB.y>=vInfo.w){ layer=6.; tint*=1.35; }
@@ -374,7 +376,7 @@ function boardAt(idx, x, y, z, w, h, th, C, R, lean = 0) { const c = Math.cos(th
 /** the shop fronts (a board's width each) of a building */
 const fronts = b => b.kind === 3 || b.wide ? 1 : clamp(Math.round(b.w / 4.4), 1, 4);
 /** is this front open, or has its shutter down? */
-const isOpen = (b, a) => b.i >= 900000 || b.use && a === 0 || hash(b.i * 2.9 + a * 5.3) < .76;
+const isOpen = (b, a) => b.i >= 900000 || b.use && a === 0 || hash(b.i * 2.9 + a * 5.3) < .88;
 /** A street from data/streets.json: every shop keeps its side of the road and its place in the order. Shops are [x, z, name, kind, side, large]. */
 function hangStreet(st, hang) {
   const L = st.line, cum = [0]; for (let i = 1; i < L.length; i++) cum.push(cum[i - 1] + Math.hypot(L[i][0] - L[i - 1][0], L[i][1] - L[i - 1][1]));
@@ -422,6 +424,10 @@ function finishBoards(opt) {
   const bare = []; for (const b of W.buildings) if (b.kind === 1 && !b.wide && !b.deep) { const m = fronts(b), c = Math.cos(b.th), s = Math.sin(b.th); for (let a = 0; a < m; a++) if (b.names?.[a] === undefined && !(a === 0 && b.use && !TX.BY_USE[b.use])) { const u = ((a + .5) / m - .5) * b.w; bare.push({ b, a, kind: a === 0 && b.use ? TX.BY_USE[b.use] : '', x: b.x + u * c + b.d / 2 * s, z: b.z - u * s + b.d / 2 * c }); } }
   hangLocal(bare, local, first); W.localNames = first; W.bare = bare.length; M.names.map = TX.nameAtlas(list, opt.aniso, opt.low, drawBoard); M.local.map = TX.nameAtlas(local.map(([t, k], i) => [t, k, first + i]), opt.aniso, opt.low, drawBoard, TX.LOCAL_COLS, TX.LOCAL_ROWS, .75);
 }
+const kindAt = (b, a) => { const real = b.names?.[a], loc = b.loc?.[a]; return real !== undefined ? W.names[real][3] : isOpen(b, a) ? loc !== undefined ? W.names[loc][3] : TX.BY_USE[b.use] || 'general' : 'shut'; };
+/** the open shops of a house: null, or for every front what is sold there (null where the front stays flat) */
+const openOf = b => b.open !== undefined ? b.open : b.open = KH.canOpen(b) ? Array.from({ length: fronts(b) }, (_, a) => KH.trade(kindAt(b, a), W.names[b.names?.[a] ?? b.loc?.[a]]?.[2])) : null;
+const roomAt = (b, a) => ({ w: b.w / fronts(b), D: KH.depthOf(b), n: b.i * 1.37 + a * 11.3, type: b.open[a] });
 const pickSign = (b, a) => { const L = TX.useSigns[b.use]; return L[(b.i + a) % L.length]; };
 /** cantilevered balcony on the street side, with a grille or a low wall */
 function balcony(far, p, b, H) {
@@ -449,6 +455,7 @@ function smalls(c, p, near) {
   for (let b of c.b) { if (b.mk) facade(p, q4(b.x, b.z), b, ageOf(b)); b = stepBack(b);
     const co = Math.cos(b.th), si = Math.sin(b.th), at = (x, z) => [b.x + x * co + z * si, b.z - x * si + z * co], H = hash(b.i * 1.7), np = q4(b.x, b.z), bal = hasBalcony(b);
     if (bal) balcony(p, np, b, H); if (!np.none && !b.ghar && !b.mk) dress(np, b, bal); if (b.kind === 2 && b.w * b.d > 28 && H < .75 || b.kind === 0 && H > .86) rebar(p, b);
+    if (!np.none && openOf(b)) b.open.forEach((t, a) => { if (!t) return; const q = roomAt(b, a), [x, z] = at((a + .5 - b.open.length / 2) * q.w, b.d / 2); np.at(x, 0, z, b.th); KH.goods(np, q); });
     if (b.kind === 1 && !b.wide && !np.none) { const k = fronts(b), w = b.w / k; for (let a = 0; a < k; a++) { const [x, z] = at((a + .5 - k / 2) * w, b.d / 2); if (hash(b.i + a * 9) < .6) { const p = np; p.at(x, 0, z, b.th); const col = AWN[hash(b.i * 5 + a) * AWN.length | 0], hw = w * .46, L = 1.15; const st = Math.max(2, Math.round(w / .8)); for (let q = 0; q < st; q++) { const xa = -hw + 2 * hw * q / st, xb = -hw + 2 * hw * (q + 1) / st; p.quad([xa, 2.2, L], [xb, 2.2, L], [xb, 2.68, .05], [xa, 2.68, .05], q % 2 ? '#f4ead6' : col); } } } }
     if (b.w * b.d > 34 && b.kind < 2 && H > .3 && H < .5) { const [x, z] = at(b.w * .3, b.d * .2); np.stamp(T.dish, x, b.h - .75, z, H * 40); }
     if (b.w * b.d > 30 && b.kind < 3 && H < .42) { const [x, z] = at((H - .2) * b.w, -b.d * .25); p.stamp(T.tank, x, b.h - .75, z, H * 9); }
@@ -464,16 +471,16 @@ function buildChunk(c) {
   if (!tplReady) { templates(); tplReady = true; } const G = new THREE.Group(), p = new Batch(), sg = newFlat(), nm = newFlat(), lo = newFlat(), fr = newFlat(), rd = newFlat(), dc = newFlat(), gaps = [], wires = [], gl = newFlat(), r = rng((c.x * 73 + c.z * 191) | 0);
   smalls(c, p, NONE4);
   if (c.b.length) {
-    const g = new THREE.InstancedBufferGeometry(); g.index = box.index; g.attributes = { ...box.attributes }; const n = c.b.length, dim = new Float32Array(n * 4), kind = new Float32Array(n * 4), me = new THREE.InstancedMesh(g, M.wall, n), m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new V(0, 1, 0);
+    const g = new THREE.InstancedBufferGeometry(); g.index = box.index; g.attributes = { ...box.attributes }; const n = c.b.length, dim = new Float32Array(n * 4), cut = new Float32Array(n * 2), kind = new Float32Array(n * 4), me = new THREE.InstancedMesh(g, M.wall, n), m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new V(0, 1, 0);
     c.b.forEach((b, i) => { b = stepBack(b);
       me.setMatrixAt(i, m.compose(new V(b.x, 0, b.z), q.setFromAxisAngle(up, b.th), new V(b.w, b.h, b.d))); me.setColorAt(i, COLORS[hash(b.i * 3.1) * COLORS.length | 0]); dim.set([b.w, b.h, b.d, b.names ? hash(b.i) + 2 : hash(b.i)], i * 4); kind.set([b.kind + (b.mk ? 4 : 0), b.fl, b.fh, ageOf(b)], i * 4);
       const co = Math.cos(b.th), si = Math.sin(b.th), at = (x, z) => [b.x + x * co + z * si, b.z - x * si + z * co], H = hash(b.i * 1.7);
-      const bal = hasBalcony(b); if (b.deep) return;
+      const bal = hasBalcony(b); if (b.deep) return; const op = openOf(b); if (op) { cut[i * 2] = op.length; cut[i * 2 + 1] = op.reduce((m, t, a) => m + (t ? 2 ** a : 0), 0); }
       const board = (a, x, y, z, w, h, out) => { const n = b.names?.[a]; if (n !== undefined) signQuad(nm, W.cell[n], x, y, z, b.th, w, h, out, TX.NAME_COLS, W.rows); else signQuad(lo, b.loc[a] - W.localNames, x, y, z, b.th, w, h, out, TX.LOCAL_COLS, TX.LOCAL_ROWS); };
       if (b.kind === 3 && b.names && !b.wide) { const [x, z] = at(0, b.d / 2); board(0, x, b.fh - .4, z, Math.min(6.2, b.w * .8), 1.4, .2); } else if (b.kind === 3 && b.use === 1 && !b.part) { const [x, z] = at(0, b.d / 2); signQuad(sg, pickSign(b, 0), x, b.fh - .5, z, b.th, Math.min(5.6, b.w * .8), 1.4, .2); }
-      if (b.wide) { const m = Math.max(1, Math.round(b.w / 5.2)), kd = W.names[b.names[0]][3], fh = Math.min(b.h - .8, 3.1); for (let a = 0; a < m; a++) { const [x, z] = at((a + .5 - m / 2) * b.w / m, b.d / 2); signQuad(fr, FRONT[kd], x, .06, z, b.th, b.w / m, fh, .06, FRONT_COLS, FRONT_ROWS); } const [x, z] = at(0, b.d / 2), W1 = Math.min(b.w * .94, 11); board(0, x, b.h - 1.4 - W1 / 4.8, z, W1, W1 / 4.8, .25); } else if (b.kind === 1) { const k = clamp(Math.round(b.w / 4.4), 1, 4), w = b.w / k; for (let a = 0; a < k; a++) { const [x, z] = at((a + .5 - k / 2) * w, b.d / 2); const real = b.names?.[a], loc = b.loc?.[a], kd = real !== undefined ? W.names[real][3] : isOpen(b, a) ? loc !== undefined ? W.names[loc][3] : TX.BY_USE[b.use] || 'general' : 'shut'; if (kd !== 'shut') (c.fronts ||= []).push({ x, z, h: b.th, kd }); signQuad(fr, FRONT[kd], x, .06, z, b.th, w * .97, Math.min(2.75, b.fh - .3), .06, FRONT_COLS, FRONT_ROWS); if (real !== undefined || loc !== undefined) board(a, x, bal ? b.fh - .06 : 2.62, z, Math.min(w * .96, 4.8), 1.05, bal ? 1.02 : .14); else signQuad(sg, b.use ? pickSign(b, a) : 0, x, bal ? b.fh - .06 : 2.62, z, b.th, Math.min(w * .94, 4.6), .98, bal ? 1.02 : .14); } }
+      if (b.wide) { const m = Math.max(1, Math.round(b.w / 5.2)), kd = W.names[b.names[0]][3], fh = Math.min(b.h - .8, 3.1); for (let a = 0; a < m; a++) { const [x, z] = at((a + .5 - m / 2) * b.w / m, b.d / 2); signQuad(fr, FRONT[kd], x, .06, z, b.th, b.w / m, fh, .06, FRONT_COLS, FRONT_ROWS); } const [x, z] = at(0, b.d / 2), W1 = Math.min(b.w * .94, 11); board(0, x, b.h - 1.4 - W1 / 4.8, z, W1, W1 / 4.8, .25); } else if (b.kind === 1) { const k = clamp(Math.round(b.w / 4.4), 1, 4), w = b.w / k; for (let a = 0; a < k; a++) { const [x, z] = at((a + .5 - k / 2) * w, b.d / 2); const real = b.names?.[a], loc = b.loc?.[a], kd = real !== undefined ? W.names[real][3] : isOpen(b, a) ? loc !== undefined ? W.names[loc][3] : TX.BY_USE[b.use] || 'general' : 'shut'; if (kd !== 'shut') (c.fronts ||= []).push({ x, z, h: b.th, kd, room: op?.[a] ? roomAt(b, a) : null }); if (op?.[a]) { const q = roomAt(b, a), s0 = Math.sin(b.th), c0 = Math.cos(b.th); p.at(x, 0, z, b.th); KH.room(p, q); const u0 = fr.uv.length; signQuad(fr, FRONT[q.type === 'bartan' ? 'steel' : q.type === 'shoes' ? 'general' : kd], x - s0 * q.D, .2, z - c0 * q.D, b.th, w - .2, KH.TOP - .2, .02, FRONT_COLS, FRONT_ROWS); const hi = Math.max(...fr.uv.slice(u0).filter((_, i) => i % 2)), lo = Math.min(...fr.uv.slice(u0).filter((_, i) => i % 2)); for (let i = u0 + 1; i < fr.uv.length; i += 2) if (fr.uv[i] < hi - 1e-6) fr.uv[i] = lo + (hi - lo) * .36; } else signQuad(fr, FRONT[kd], x, .06, z, b.th, w * .97, Math.min(2.75, b.fh - .3), .06, FRONT_COLS, FRONT_ROWS); if (real !== undefined || loc !== undefined) board(a, x, bal ? b.fh - .06 : 2.62, z, Math.min(w * .96, 4.8), 1.05, bal ? 1.02 : .14); else signQuad(sg, b.use ? pickSign(b, a) : 0, x, bal ? b.fh - .06 : 2.62, z, b.th, Math.min(w * .94, 4.6), .98, bal ? 1.02 : .14); } }
     });
-    g.setAttribute('iDim', new THREE.InstancedBufferAttribute(dim, 4)); g.setAttribute('iKind', new THREE.InstancedBufferAttribute(kind, 4)); me.castShadow = me.receiveShadow = true; me.computeBoundingSphere(); G.add(me);
+    g.setAttribute('iShop', new THREE.InstancedBufferAttribute(cut, 2)); g.setAttribute('iDim', new THREE.InstancedBufferAttribute(dim, 4)); g.setAttribute('iKind', new THREE.InstancedBufferAttribute(kind, 4)); me.castShadow = me.receiveShadow = true; me.computeBoundingSphere(); G.add(me);
   }
   for (const e of c.e) {
     const main = e.rank >= 4 && !W.coreRoads.has(e), y = .055 + e.rank * .012 + (e.id % 7) * .0012, h = hash(e.id), core = W.coreRoads.has(e), ct = e.coat, col = ct ? ct[0] : core ? e.wear < 1 ? [.33, .33, .335] : [.41, .4, .385] : e.rank >= 3 ? e.wear < 1 ? [.25, .25, .265] : [.35, .345, .34] : e.rank === 2 ? e.wear < 1 ? [.33, .33, .335] : [.42, .41, .395] : e.rank === 0 ? [.78, .66, .47] : h < .3 ? [.74, .6, .5] : [.72, .69, .63];
