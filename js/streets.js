@@ -55,7 +55,7 @@ export function flyoverPiece(b, sign, { at, open, piers, len, gap, half: H }, s0
     if (up && air) { // slab, five girders with a wide foot
       strip(a, c, -H, -.35, H, -.35, S); for (const g of [-4.9, -2.45, 0, 2.45, 4.9]) { for (const e of [-1, 1]) strip(a, c, g + e * .14, -.35, g + e * .14, -1.35, Math.abs(g) > 4 && e * g > 0 ? C : S); for (const e of [-1, 1]) strip(a, c, g + e * .32, -1.35, g + e * .32, -1.6, Math.abs(g) > 4 && e * g > 0 ? G : D); strip(a, c, g - .32, -1.6, g + .32, -1.6, D); }
       if (!open(s - step / 2) || !open(s + step * 1.5)) { const q = open(s - step / 2) ? c : a; b.quad(P(q, -H, 0), P(q, H, 0), P(q, H, q.y - .35), P(q, -H, q.y - .35), G); }
-      if (!gap(s)) { flat(a, c, -H - .4, .045, H + .4, .045, k % 3 ? '#93805e' : '#8a7a58'); if (hash(k * 1.7 + o.x) < .22) { const p = P(at(s), (hash(k * 3.1) - .5) * 9, 0); leafyTree(b, p[0], 0, p[2], .9 + hash(k) * .8, .35 + hash(k * 2) * .35, 1, k, .8); } } }
+      if (!gap(s)) { b.of('soil', () => flat(a, c, -H - .4, .045, H + .4, .045, k % 3 ? '#93805e' : '#8a7a58')); if (hash(k * 1.7 + o.x) < .22) { const p = P(at(s), (hash(k * 3.1) - .5) * 9, 0); leafyTree(b, p[0], 0, p[2], .9 + hash(k) * .8, .35 + hash(k * 2) * .35, 1, k, .8); } } }
   }
   for (const s of piers) if (s >= s0 && s < s1) { const q = at(s), t = q.y - 1.6; put(q, 0, () => {
     for (const x of [-2.6, 2.6]) { b.box(1.9, t - 1, 1.5, x, 0, 0, G); b.box(1.92, .5, 1.52, x, 0, 0, '#8d97a3'); }
