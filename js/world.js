@@ -30,6 +30,7 @@ import { dharamshala, ashirwad, bank, imli, sabzi, stall, tehsilRow } from './ma
 import { solidify } from './solid.js';
 import { GALI, galiDress, phatak, cornerHouse } from './raniganj.js';
 import { galiHomes, banyan } from './ghar.js';
+import { facade, pickHomes, stairRoom } from './makaan.js';
 import { goodsTexture, brickTexture, goodsOn, brickOn, patch } from './goods.js';
 import { FRONT, FRONT_COLS, FRONT_ROWS, frontAtlas } from './fronts.js';
 import { PLOTS, WET, SURF, COAT } from './basti.js';
@@ -115,6 +116,8 @@ export function along(e, s) { // point and heading at arc length s
   const a = e.pts[k], b = e.pts[k + 1], l = e.cum[k + 1] - e.cum[k] || 1, t = clamp((s - e.cum[k]) / l, 0, 1); return { x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t, h: Math.atan2(b.x - a.x, b.z - a.z) };
 }
 /** A* between two world points over the street graph; returns [{x,z}] */
+/** a lane that a compound was built across: not a way through */
+const shut = e => { if (!W.guardMs) return false; if (e.shut === undefined) { e.shut = false; if (!e.deck && e.rank < 3 && !W.dual.has(e)) for (let s = 3; s < e.len - 3 && !e.shut; s += 3) { const a = along(e, s); e.shut = solidAt(a.x, a.z, 0, .8); } } return e.shut; };
 export function route(from, to) {
   const A = nearestRoad(from.x, from.z, 0, 400, from.y), B = nearestRoad(to.x, to.z, 0, 400, to.y); if (!A || !B) return null;
   const leg = (e, a, b) => { const q = e.pts.filter((_, i) => e.cum[i] > Math.min(a, b) && e.cum[i] < Math.max(a, b)); return a > b ? q.reverse() : q; }, end0 = { x: A.x, z: A.z }, end1 = { x: B.x, z: B.z }; // bends of an edge between two arc lengths
@@ -125,7 +128,7 @@ export function route(from, to) {
   g.set(A.e.u, A.s); g.set(A.e.v, Math.min(g.get(A.e.v) ?? 1e9, A.e.len - A.s)); push(g.get(A.e.u) + H(A.e.u), A.e.u); push(g.get(A.e.v) + H(A.e.v), A.e.v);
   let end = -1, total = Infinity; while (heap.length) {
     const [f, n] = pop(); if (f >= total) break; if (done.has(n)) continue; done.add(n); for (const [m, l] of [[B.e.u, B.s], [B.e.v, B.e.len - B.s]]) if (n === m && g.get(n) + l * .8 < total) { total = g.get(n) + l * .8; end = n; }
-    for (const e of W.adj[n]) { const m = e.u === n ? e.v : e.u, c = g.get(n) + e.len * (e.rank >= 3 ? .8 : e.w < 5 ? 1.9 : e.rank < 1 ? 1.6 : 1); if (c < (g.get(m) ?? 1e9)) { g.set(m, c); prev.set(m, [n, e]); push(c + H(m), m); } }
+    for (const e of W.adj[n]) { const m = e.u === n ? e.v : e.u, c = g.get(n) + e.len * (e.rank >= 3 ? .8 : e.w < 5 ? 1.9 : e.rank < 1 ? 1.6 : 1) * (shut(e) ? 30 : 1); if (c < (g.get(m) ?? 1e9)) { g.set(m, c); prev.set(m, [n, e]); push(c + H(m), m); } }
   }
   if (end < 0) return null; const out = [end1, ...leg(B.e, B.s, end === B.e.u ? 0 : B.e.len)]; let n = end;
   while (prev.has(n)) { const [p, e] = prev.get(n), q = e.u === n ? e.pts : [...e.pts].reverse(); for (const a of q) out.push(a); n = p; }
@@ -172,7 +175,7 @@ export async function loadWorld(scene, opt, progress) {
   NH.setCanal(map, W.edges, W.rails);
   W.buildings = B.map(([x, z, w, d, a, fl, kind, fh, use = 0, back = 0], i) => ({ x: x / 10, z: z / 10, w: w / 10, d: d / 10, th: -a * Math.PI / 1800, fl, kind, fh: fh / 10, use, part: back > 0, o: i, i: i - back, h: fl * fh / 10 + .75 })); // storeys and heights are measured estimates
   W.streets = streets; W.pinned = streets.flatMap(s => s.shops); W.names = [...W.pinned, ...names]; for (const n of W.names) if (/^(Hotel Ashirwad|New Om Sweets|Swad Restaurant|Heera Lal Dharamshalas?)/.test(n[2])) { n[0] = n[1] = 1e6; } W.galiNames = W.names.length; for (const [t, , k] of GALI) W.names.push([1e6, 1e6, t, k]); clearBridge(); setBack(); materials(opt); await landmarks(opt); (W.lots ||= []).push((x, z) => NH.onStrip(x, z, .3)); const near = { along, nearestRoad, solidAt, nearBridge, inWater, segDist, route, lanes: new Set(DECKS.flatMap(d => [...d.lanes])) }; if (core) loadCore(W, core); else fillCore(W, near); hangNames(); khaprail(); { const b = W.buildings.find(b => Math.max(b.w, b.d) > 55 && Math.hypot(b.x - 106, b.z + 183) < 14); if (b) W.placeLater({ x: b.x + Math.sin(b.th) * b.d / 2, z: b.z + Math.cos(b.th) * b.d / 2, h: b.th, r: 30 }, (q, sign) => { q.framed = true; tehsilRow(q, sign, b.w, b.fh + .35, b.h); }); } progress(.7);
-  for (const b of W.buildings) addSolid(b.x, b.z, b.w, b.d, b.th, b.h); for (const [x, z, L, th] of W.plots) addSolid(x, z, L, .3, th, 1.7); { const built = new Set(); for (const b of W.buildings) built.add(Math.floor(b.x / 25) * 4096 + Math.floor(b.z / 25)); W.drained = e => { const m = along(e, e.len / 2); let n = 0; for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) n += built.has((Math.floor(m.x / 25) + i) * 4096 + Math.floor(m.z / 25) + j); return n > 4; }; } if (!core) yards(W, { nearestRoad, solidAt, addSolid });
+  for (const b of W.buildings) addSolid(b.x, b.z, b.w, b.d, b.th, b.h); for (const [x, z, L, th] of W.plots) addSolid(x, z, L, .3, th, 1.7); pickHomes(W, { nearestRoad, solidAt }); { const built = new Set(); for (const b of W.buildings) built.add(Math.floor(b.x / 25) * 4096 + Math.floor(b.z / 25)); W.drained = e => { const m = along(e, e.len / 2); let n = 0; for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) n += built.has((Math.floor(m.x / 25) + i) * 4096 + Math.floor(m.z / 25) + j); return n > 4; }; } if (!core) yards(W, { nearestRoad, solidAt, addSolid });
   if (!W.noGuard) guards();
   ground(map, trees); progress(.85);
   // sort static content into chunks
@@ -234,7 +237,7 @@ function materials(opt) {
   M.road = new THREE.MeshLambertMaterial({ map: TX.roadTexture(a), vertexColors: true }); grain.uGrain.value = grainTexture(opt.low, a); M.fx = fxMaterial(THREE.MeshLambertMaterial, { side: THREE.DoubleSide }, true); M.noise = TX.noiseTexture(); M.road.onBeforeCompile = s => { grainUniforms(s); // tar, pavers or cast slabs close up, by the strip of the road picture
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vGm;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvGm=position.xz;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vGm;' + GRAIN).replace('#include <map_fragment>', '#include <map_fragment>\nfloat st=vMapUv.x*4.; int gl=st<2.?LAYER_TAR:LAYER_CEMENT; diffuseColor.rgb=grainAt(diffuseColor.rgb,vGm,gl,st>2.&&st<3.?.45:1.);'.replace('LAYER_TAR', MAT.asphalt - 2).replace('LAYER_CEMENT', MAT.cement - 2)).replace('#include <normal_fragment_maps>', GRAIN_N); };
-  M.age = TX.ageTexture();
+  M.age = grain.uAge.value = TX.ageTexture();
   M.crop = new THREE.MeshLambertMaterial({ map: TX.cropTexture() }); M.wire = new THREE.LineBasicMaterial({ color: 0x1d1a18 }); M.glow = new THREE.MeshBasicMaterial({ map: TX.glowTexture(), color: 0xffb45a, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
   const m = M.wall = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide });
   m.onBeforeCompile = s => {
@@ -242,15 +245,15 @@ function materials(opt) {
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
       attribute vec4 iDim; attribute vec4 iKind; varying vec2 vUvB; varying vec2 vMet; flat varying vec4 vInfo; flat varying float vBays; flat varying float vAge;`)
       .replace('#include <begin_vertex>', `vec3 transformed=position; vec3 nn=abs(normal); 
-      vBays=1.; vAge=iKind.w; vMet=vec2(0.); if(nn.y>.5){ transformed.y-=.75/iDim.y; vUvB=position.xz*iDim.xz/6.; vMet=position.xz*iDim.xz; vInfo=vec4(iKind.x,2.,iDim.w,iKind.y); }
+      vBays=1.; vAge=iKind.w; vMet=vec2(0.); if(nn.y>.5){ transformed.y-=.75/iDim.y; vUvB=position.xz*iDim.xz/6.; vMet=position.xz*iDim.xz; vInfo=vec4(mod(iKind.x,4.),2.,iDim.w,iKind.y); }
       else { float len=nn.x>.5?iDim.z:iDim.x; float t=nn.x>.5?position.z+.5:position.x+.5; float bays=max(1.,floor(len/3.3+.5));
-        vUvB=vec2(t*bays, position.y*iDim.y/iKind.z); vBays=bays; vMet=vec2(t*len, position.y*iDim.y); vInfo=vec4(iKind.x, normal.z>.5?1.:0., iDim.w, iKind.y); }`);
+        vUvB=vec2(t*bays, position.y*iDim.y/iKind.z); vBays=bays; vMet=vec2(t*len, position.y*iDim.y); vInfo=vec4(mod(iKind.x,4.), normal.z>.5&&iKind.x<3.5?1.:0., iDim.w, iKind.y); }`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       ${GRAIN} uniform sampler2DArray uFac; uniform sampler2D uAge; uniform float uNight; varying vec2 vUvB; varying vec2 vMet; flat varying vec4 vInfo; flat varying float vBays; flat varying float vAge; float gGlow; float gSeed; float gLayer;
       float h21(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x*7.13); }`)
       .replace('#include <map_fragment>', `
       float seed=fract(vInfo.z)*917.; vec2 cid=floor(vUvB); float hh=h21(cid+seed); float layer; vec3 tint=vColor; gGlow=0.;
-      if(vInfo.y>1.5){ layer=6.; tint=mix(vec3(.95),tint,.25); }
+      if(vInfo.y>1.5){ layer=6.; tint=mix(vec3(1.3,1.26,1.18),tint,.2); }
       else if(vUvB.y>=vInfo.w){ layer=6.; tint*=1.35; }
       else if(vInfo.x>.5&&vInfo.x<1.5&&cid.y<.5&&vInfo.y>.5){ layer=hh<.72||vInfo.z>1.5?4.:3.; tint=vec3(1.); }
       else if(vInfo.x>2.5){ layer=vInfo.y>.5||hh<.4?5.:10.; tint=mix(vec3(1.),tint,.4); }
@@ -421,13 +424,13 @@ function smalls(c, p, near) {
   for (const [x, z, L, th, t] of c.w) plotWall(p, q4(x, z), x, z, L, th, t);
   if (near !== NONE4 && c.n.length) NH.drawWeeds(q4, c.n);
   if (near !== NONE4) for (const e of c.e) if (!e.deck && e.rank < 4) for (let s = 3, i = 0; s < e.len - 3; s += 2.6 + hash(e.id + s) * 7, i++) { const a = along(e, s), sd = i % 2 ? 1 : -1, o = sd * (e.w / 2 - .5 + hash(s * 3.1 + e.id) * 2), x = a.x + Math.cos(a.h) * o, z = a.z - Math.sin(a.h) * o, r = .07 + hash(s * 7.7) * .13, t = hash(s * 5.3) * TAU, u = Math.cos(t) * r, v = Math.sin(t) * r, y = .1 + e.rank * .012, n = q4(x, z); n.at(0, 0, 0, 0); n.quad([x - u, y, z - v], [x + v * .7, y + .05, z - u * .7], [x + u, y + .01, z + v], [x - v * .7, y + .04, z + u * .7], LITTER[hash(s * 9.1 + e.id) * 9 | 0]); }
-  for (let b of c.b) { b = stepBack(b);
+  for (let b of c.b) { if (b.mk) facade(p, q4(b.x, b.z), b, ageOf(b)); b = stepBack(b);
     const co = Math.cos(b.th), si = Math.sin(b.th), at = (x, z) => [b.x + x * co + z * si, b.z - x * si + z * co], H = hash(b.i * 1.7), np = q4(b.x, b.z), bal = hasBalcony(b);
-    if (bal) balcony(p, np, b, H); if (!np.none && !b.ghar) dress(np, b, bal); if (b.kind === 2 && b.w * b.d > 28 && H < .75 || b.kind === 0 && H > .86) rebar(p, b);
+    if (bal) balcony(p, np, b, H); if (!np.none && !b.ghar && !b.mk) dress(np, b, bal); if (b.kind === 2 && b.w * b.d > 28 && H < .75 || b.kind === 0 && H > .86) rebar(p, b);
     if (b.kind === 1 && !b.wide && !np.none) { const k = fronts(b), w = b.w / k; for (let a = 0; a < k; a++) { const [x, z] = at((a + .5 - k / 2) * w, b.d / 2); if (hash(b.i + a * 9) < .6) { const p = np; p.at(x, 0, z, b.th); const col = AWN[hash(b.i * 5 + a) * AWN.length | 0], hw = w * .46, L = 1.15; const st = Math.max(2, Math.round(w / .8)); for (let q = 0; q < st; q++) { const xa = -hw + 2 * hw * q / st, xb = -hw + 2 * hw * (q + 1) / st; p.quad([xa, 2.2, L], [xb, 2.2, L], [xb, 2.68, .05], [xa, 2.68, .05], q % 2 ? '#f4ead6' : col); } } } }
     if (b.w * b.d > 34 && b.kind < 2 && H > .3 && H < .5) { const [x, z] = at(b.w * .3, b.d * .2); np.stamp(T.dish, x, b.h - .75, z, H * 40); }
     if (b.w * b.d > 30 && b.kind < 3 && H < .42) { const [x, z] = at((H - .2) * b.w, -b.d * .25); p.stamp(T.tank, x, b.h - .75, z, H * 9); }
-    if (b.kind === 0 && b.w * b.d > 45 && H > .6) { p.at(...[at(0, -b.d * .25)].map(a => [a[0], b.h - .75, a[1]])[0], b.th); p.box(Math.min(3, b.w * .5), 2.2, Math.min(2.8, b.d * .4), 0, 0, 0, '#d9d0bd'); }
+    if (b.kind === 0 && b.w * b.d > 45 && H > .6) { p.at(...[at(0, -b.d * .25)].map(a => [a[0], b.h - .75, a[1]])[0], b.th); stairRoom(p, np, b, at(0, -b.d * .25)); }
   }
 }
 const nearGap = (x, z, px, pz) => Math.hypot(Math.max(0, Math.abs(x - px) - CH / 2), Math.max(0, Math.abs(z - pz) - CH / 2)), nearLod = () => (W.low ? 95 : LOD) + 45;
@@ -441,7 +444,7 @@ function buildChunk(c) {
   if (c.b.length) {
     const g = new THREE.InstancedBufferGeometry(); g.index = box.index; g.attributes = { ...box.attributes }; const n = c.b.length, dim = new Float32Array(n * 4), kind = new Float32Array(n * 4), me = new THREE.InstancedMesh(g, M.wall, n), m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new V(0, 1, 0);
     c.b.forEach((b, i) => { b = stepBack(b);
-      me.setMatrixAt(i, m.compose(new V(b.x, 0, b.z), q.setFromAxisAngle(up, b.th), new V(b.w, b.h, b.d))); me.setColorAt(i, COLORS[hash(b.i * 3.1) * COLORS.length | 0]); dim.set([b.w, b.h, b.d, b.names ? hash(b.i) + 2 : hash(b.i)], i * 4); kind.set([b.kind, b.fl, b.fh, ageOf(b)], i * 4);
+      me.setMatrixAt(i, m.compose(new V(b.x, 0, b.z), q.setFromAxisAngle(up, b.th), new V(b.w, b.h, b.d))); me.setColorAt(i, COLORS[hash(b.i * 3.1) * COLORS.length | 0]); dim.set([b.w, b.h, b.d, b.names ? hash(b.i) + 2 : hash(b.i)], i * 4); kind.set([b.kind + (b.mk ? 4 : 0), b.fl, b.fh, ageOf(b)], i * 4);
       const co = Math.cos(b.th), si = Math.sin(b.th), at = (x, z) => [b.x + x * co + z * si, b.z - x * si + z * co], H = hash(b.i * 1.7);
       const bal = hasBalcony(b); if (b.deep) return;
       const board = (a, x, y, z, w, h, out) => signQuad(nm, b.names[a], x, y, z, b.th, w, h, out, TX.NAME_COLS, Math.max(1, Math.ceil(W.names.length / TX.NAME_COLS)));

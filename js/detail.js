@@ -1,8 +1,9 @@
 // What makes a plain house front look lived in, drawn only close to the player: sunshades over the windows that the
 // facade texture shows, floor bands, coping, rain pipes, air conditioners, washing. Which house has what is invented.
 import { hash } from './util.js';
+import { leafOf } from './makaan.js';
 
-export const LOD = 125; // metres
+export const LOD = 90; // metres
 const frac = v => v - Math.floor(v), PIPE = ['#c9ccce', '#7d8489', '#4a3f38'], CLOTH = ['#c4391d', '#e8b530', '#2d86b8', '#f2efe6', '#7b3a86', '#2f7d4f', '#e76a8a'];
 /** how weathered a building is, 0 new to 1 very old; the old bazaar around Sadar Chauraha has more of the old ones. Invented house by house */
 export const ageOf = b => { const a = hash(b.i * 7.7 + 3.1), d = Math.hypot(b.x - 250, b.z + 313); return d < 700 ? 1 - (1 - a) ** 1.35 : a; };
@@ -54,12 +55,13 @@ function creeper(p, H, w, top, z) {
 const WALL = ['#d9cdb4', '#c9bfa9', '#e6d9a8', '#bcd0cc', '#dcb7a0', '#b8b2a4', '#e9e3d4', '#c6d3b0'], GATE = ['#2b4d5f', '#6b2f25', '#1f4a3a', '#3a3f45', '#8a6a2a', '#24427a'];
 /** a plot wall along a lane with its gate; +z is the lane. The wall itself is seen from far, the rest only close by */
 export function plotWall(far, near, x, z, L, th, t) {
-  const H = k => hash(t * 97 + x * .37 + k * 5.3), brick = H(1) < .34, h = 1.45 + H(2) * .55, c = brick ? '#a4604a' : WALL[H(3) * 8 | 0], g = L > 6 ? 1.5 + H(4) * 1.7 : L > 3.6 ? 1.1 : 0, gx = (H(5) - .5) * Math.max(0, L - g - 1.6), cap = brick ? '#8f5544' : '#b9b1a0', a = -L / 2, m = gx - g / 2, n = gx + g / 2;
-  far.at(x, 0, z, th); near.at(x, 0, z, th); for (const [u, v] of g ? [[a, m], [n, L / 2]] : [[a, L / 2]]) { if (v - u < .1) continue; far.box(v - u, h, .2, (u + v) / 2, 0, 0, c); near.box(v - u + .04, .07, .3, (u + v) / 2, h, 0, cap, { bottom: true }); near.box(v - u, .32, .05, (u + v) / 2, 0, .12, brick ? '#8d8274' : '#8f7f6d');
-    if (brick) for (let y = .4; y < h - .1; y += .2) near.quad([u, y, .104], [v, y, .104], [v, y + .014, .104], [u, y + .014, .104], '#c3b5a3'); else for (let i = 0; i < (v - u) * .8; i++) { const q = .15 + H(i + 9) * .5, l = .2 + H(i + 40) * .7; const X = u + H(i + 70) * Math.max(0, v - u - q); near.quad([X + q * .2, h - l, .104], [X + q * .6, h - l, .104], [X + q, h, .104], [X, h, .104], i % 2 ? '#aaa08c' : '#8f8674'); } }
-  if (!g) return; const G = GATE[H(6) * 6 | 0], top = Math.max(1.9, h + .25), leaves = g > 2 ? 2 : 1, w = g / leaves;
+  const H = k => hash(t * 97 + x * .37 + k * 5.3), brick = H(1) < .34, h = 1.45 + H(2) * .75, c = brick ? '#c98263' : WALL[H(3) * 8 | 0], g = L > 6 ? 1.7 + H(4) * 1.7 : L > 3.6 ? 1.1 : 0, gx = (H(5) - .5) * Math.max(0, L - g - 1.6), cap = brick ? '#9b958a' : ['#b9b1a0', '#8f2f28', '#6b3a30', '#c9b48c'][H(9) * 4 | 0], a = -L / 2, m = gx - g / 2, n = gx + g / 2, age = .35 + H(13) * .6, foot = brick ? null : ['#2f3134', '#3b3e41', '#6b3a30', null][H(14) * 4 | 0], mat = brick ? 'brick' : 'plaster';
+  far.at(x, 0, z, th); near.at(x, 0, z, th); for (const [u, v] of g ? [[a, m], [n, L / 2]] : [[a, L / 2]]) { if (v - u < .1) continue; const X = (u + v) / 2, W = v - u; far.of(mat, () => far.box(W, h, .2, X, 0, 0, c, { paint: brick ? 0 : age })); near.box(W + .04, .07, .3, X, h, 0, cap, { bottom: true }); if (foot) far.of('cement', () => far.box(W, .5, .26, X, 0, 0, foot));
+    for (let i = 0, k = Math.max(1, Math.round(W / 2.6)); i <= k; i++) near.of(brick ? 'cement' : mat, () => near.box(.24, h + .02, .27, Math.max(u + .12, Math.min(v - .12, u + W * i / k)), 0, 0, brick ? '#a8a294' : c)); // piers
+    for (let i = 0; i < W * 1.4; i++) { const q = u + H(i + 220) * W, s = .1 + H(i + 260) * .2, o = .16 + H(i + 300) * .3; for (const e of [-.7, 0, .7]) near.tri([q + e * s - .05, 0, o], [q + e * s + .05, 0, o + .03], [q + e * s * 2.2, s * 1.6, o + .05], ['#4f8a35', '#6da544', '#8d9a4a'][i % 3]); } }
+  if (!g) return; const G = GATE[H(6) * 6 | 0], top = Math.max(1.9, h + .25), kind = H(15) * 6 | 0;
   for (const s of [-1, 1]) { far.box(.34, top + .1, .34, gx + s * (g / 2 + .1), 0, 0, c); near.box(.44, .1, .44, gx + s * (g / 2 + .1), top + .1, 0, cap, { bottom: true }); }
-  for (let i = 0; i < leaves; i++) { const q = m + (i + .5) * w; far.box(w - .05, top - .25, .05, q, .12, 0, G); for (const y of [.14, top * .5, top - .2]) near.box(w - .05, .06, .1, q, y, 0, G); for (let k = 0; k <= 5; k++) near.box(.03, top - .3, .09, q - w / 2 + .05 + (w - .1) * k / 5, .14, 0, G); for (let k = 0; k < 6; k++) { const X = q - w / 2 + (k + .5) * w / 6; near.tri([X - .035, top - .13, 0], [X + .035, top - .13, 0], [X, top + .1, 0], G); } }
+  if (kind !== 4) far.of('metal', () => far.box(g - .05, top - .15, .03, gx, .1, 0, G)); near.of('metal', () => { leafOf(near, m + .02, gx - .012, .1, top - .12, .02, kind, G, kind === 1 ? '#efe6cf' : '#b3b8b8'); leafOf(near, gx + .012, n - .02, .1, top - .12, .02, kind, G, kind === 1 ? '#efe6cf' : '#b3b8b8'); });
   near.box(g + .5, .1, .9, gx, 0, .5, '#a39b8c'); if (H(7) < .4) near.box(.42, .26, .03, gx + g / 2 + .1, 1.35, .18, ['#f0ead8', '#24427a', '#7a1c2c'][H(8) * 3 | 0]);
   if (H(10) < .5) { const X = H(11) < .5 ? a + .9 : L / 2 - .9, F = H(12) < .5 ? '#d23f7a' : '#e8872a'; for (let i = 0; i < 26; i++) { const u = X + (H(i + 100) - .5) * 1.7, y = h - .45 + H(i + 130) * .85, d = .14 + H(i + 160) * .12, s = .12 + H(i + 190) * .1; near.tri([u - s, y - s * .5, d], [u + s, y, d + .05], [u, y + s, d - .03], i % 4 ? ['#3f6b2c', '#54823a', '#335824'][i % 3] : F); } } // creeper over the wall
 }

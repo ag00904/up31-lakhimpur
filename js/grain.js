@@ -56,7 +56,7 @@ export function grainTexture(low, aniso) {
   const t = new THREE.DataArrayTexture(data, N, N, n); return Object.assign(t, { format: THREE.RGBAFormat, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: true, anisotropy: aniso, needsUpdate: true });
 }
 
-export const grain = { uGrain: { value: null }, uGi: { value: NAMES.map(n => new THREE.Vector2(1 / INFO[n][0], INFO[n][1])) }, uGc: { value: NAMES.map(n => new THREE.Color(INFO[n][2])) }, on: false };
+export const grain = { uGrain: { value: null }, uAge: { value: null }, uGi: { value: NAMES.map(n => new THREE.Vector2(1 / INFO[n][0], INFO[n][1])) }, uGc: { value: NAMES.map(n => new THREE.Color(INFO[n][2])) }, on: false };
 /** shader code: grainAt(col, uv in metres, layer) colours a surface, and grainN bends its normal the same way */
 export const GRAIN = `
 precision highp sampler2DArray; uniform sampler2DArray uGrain; uniform vec2 uGi[${NAMES.length}]; uniform vec3 uGc[${NAMES.length}]; vec3 gN=vec3(0.); vec2 gUv=vec2(0.);

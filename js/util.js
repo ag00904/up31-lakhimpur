@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { MAT, GRAIN, GRAIN_N, grainUniforms, guess } from './grain.js';
+import { MAT, GRAIN, GRAIN_N, grain, grainUniforms, guess } from './grain.js';
 export const TAU = Math.PI * 2;
 export const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 export const lerp = (a, b, t) => a + (b - a) * t;
@@ -87,6 +87,12 @@ function surfaces(b, fx) {
   }
 }
 
+/** painted walls that carry an age (aFx.x): plaster falls off the brick, rain runs down, damp and algae climb from the ground */
+const weather = () => `
+      if(vOld.x>.004&&vOld.y>.5&&vGl==${MAT.plaster - 2}){ float old=smoothstep(.15,1.,vOld.x), y=vGm.y; vec3 ag=texture2D(uAge,vGm/vec2(9.5,8.)).rgb, a2=texture2D(uAge,vGm/vec2(2.3,2.9)).rgb;
+        float n=ag.r*.72+a2.r*.28+smoothstep(1.6,.1,y)*.12*old, th=mix(1.03,.74,old), k=smoothstep(th,th+.02,n); vec4 bk=texture(uGrain,vec3(vGm*uGi[${MAT.brick - 2}].x,${MAT.brick - 2}.)); diffuseColor.rgb*=1.-.3*smoothstep(th-.03,th,n)*(1.-k); diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.5,.2,.12)*bk.r*2.,vec3(.36,.33,.28),bk.a*.7),k);
+        float st=smoothstep(.45,.9,texture2D(uAge,vec2(vGm.x/11.,y/26.)).g*.8+a2.g*.25)*old; diffuseColor.rgb*=mix(vec3(1.),vec3(.45,.45,.42),st*.7);
+        float dm=smoothstep(1.5,.1,y+ag.b*1.1-.35)*(.25+old*.75); diffuseColor.rgb*=mix(vec3(1.),vec3(.56,.6,.46),dm*.85); }`;
 export const uniforms = { uNight: { value: 0 }, uTime: { value: 0 } };
 /** Vertex-coloured material where aFx.x takes the instance paint colour and aFx.y glows at night. */
 export function fxMaterial(Base = THREE.MeshLambertMaterial, params = {}, close = false) {
@@ -100,10 +106,10 @@ export function fxMaterial(Base = THREE.MeshLambertMaterial, params = {}, close 
       #endif`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vGlow; uniform float uNight;')
       .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += vColor.rgb*vGlow*(0.25+uNight*2.2);');
-    if (close) { grainUniforms(s); // lay the surface texture in metres along the face
-      s.vertexShader = s.vertexShader.replace('attribute vec2 aFx;', 'attribute vec4 aFx; varying vec2 vGm; flat varying int vGl;').replace('#include <begin_vertex>', `#include <begin_vertex>
-        vec3 gt=vec3(normal.z,0.,-normal.x); float gl=length(gt); gt=gl<.1?vec3(1.,0.,0.):gt/gl; vGm=vec2(dot(position,gt),dot(position,cross(normal,gt))); if(aFx.w>.5) vGm=vGm.yx; vGl=int(aFx.z*255.+.5)-2;`);
-      s.fragmentShader = s.fragmentShader.replace('varying float vGlow;', 'varying float vGlow; varying vec2 vGm; flat varying int vGl;' + GRAIN).replace('#include <color_fragment>', '#include <color_fragment>\nif(vGl>=0) diffuseColor.rgb=grainAt(diffuseColor.rgb,vGm,vGl,1.);').replace('#include <normal_fragment_maps>', GRAIN_N); }
+    if (close) { grainUniforms(s); s.uniforms.uAge = grain.uAge; // lay the surface texture in metres along the face
+      s.vertexShader = s.vertexShader.replace('attribute vec2 aFx;', 'attribute vec4 aFx; varying vec2 vGm; flat varying int vGl; varying vec2 vOld;').replace('#include <begin_vertex>', `#include <begin_vertex>
+        vec3 gt=vec3(normal.z,0.,-normal.x); float gl=length(gt); gt=gl<.1?vec3(1.,0.,0.):gt/gl; vGm=vec2(dot(position,gt),dot(position,cross(normal,gt))); if(aFx.w>.5) vGm=vGm.yx; vGl=int(aFx.z*255.+.5)-2; vOld=vec2(aFx.x,abs(normal.y)<.1?1.:0.);`);
+      s.fragmentShader = s.fragmentShader.replace('varying float vGlow;', 'varying float vGlow; varying vec2 vGm; flat varying int vGl; varying vec2 vOld; uniform sampler2D uAge;' + GRAIN).replace('#include <color_fragment>', '#include <color_fragment>\nif(vGl>=0) diffuseColor.rgb=grainAt(diffuseColor.rgb,vGm,vGl,1.);' + weather()).replace('#include <normal_fragment_maps>', GRAIN_N); }
   };
   return m;
 }
