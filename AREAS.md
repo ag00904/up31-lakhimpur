@@ -108,3 +108,5 @@ The road from Sankata Devi Chauraha to Sadar Chauraha since 27 December 2026 (js
 Main Road since 27 December 2026: dark worn tar, rows of motorcycles and flex boards on side walls, after news photographs of November and December 2026. The texts on the boards are invented.
 
 Hospital Road since 27 December 2026: shade trees near the gate, dusty tar, rows of motorcycles and goods outside the shops, after news photographs of November 2026.
+
+Kachehri Road since 27 December 2026: motorcycles, goods and advertising boards on the paving, after reports of June to October 2026. No photograph of this road yet; it is on the list for a photo search.

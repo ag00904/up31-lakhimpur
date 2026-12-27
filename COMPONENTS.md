@@ -294,3 +294,9 @@ wait more when ahead and catch up less when behind (the test player lost 14 race
 
 Still weak: the stalls under sheets that stand close together beneath the trees are only at the gate; the real road has far more people waiting outside the pharmacies.
 
+## 14. Kachehri Road
+
+No photograph that names this road was found, so its look is judged from reports: holes in the surface (October 2026), water on it in heavy rain (August 2026), and goods, parked vehicles and advertising boards on
+the paving (June and August 2026). Added: rows of motorcycles, goods outside the shops, boards on iron legs, flex boards on side walls. Their places and texts are guesses. The shop names come from the open map and from lists of
+addresses. Rain with water standing on the road is not in the game.
+
