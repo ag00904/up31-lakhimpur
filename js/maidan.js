@@ -17,7 +17,7 @@ const N = 5, UP = .42, D = .95, L = 25, Z0 = 2.4; // front edge of the first ste
 const zs = i => Z0 - i * D, durrie = (b, x, y, z, w, d) => { const n = Math.round(w / .16); for (let i = 0; i < n; i++) b.box(w / n, .02, d, x - w / 2 + (i + .5) * w / n, y, z, i % 2 ? '#a3222a' : '#221c1e'); };
 export function vilobi(b, sign) {
   b.framed = true; const C = ['#b9b2a2', '#ada697', '#c1baab'], PW = '#e4e0d4'; b.of('soil', () => b.box(34, .03, 14, 0, 0, 5, '#a8946f'));
-  b.of('cement', () => { for (let i = 0; i < N; i++) { const d = i === N - 1 ? 2.1 : D; b.box(L, UP * (i + 1), d, 0, 0, zs(i) - d / 2, C[i % 3]); b.box(L + .04, .07, .12, 0, UP * (i + 1) - .08, zs(i) + .02, '#cbc5b6', { bottom: true }); } for (const s of [-1, 1]) for (let i = 0; i < N; i++) b.box(.5, UP * (i + 1) + .5, D + .02, s * (L / 2 + .25), 0, zs(i) - D / 2, '#a39c8c'); });
+  b.of('cement', () => { for (let i = 0; i < N; i++) { const d = i === N - 1 ? 2.1 : D; b.box(L, UP + .04, d, 0, UP * i - .04, zs(i) - d / 2, C[i % 3]); /* only the riser: a taller box would leave a hidden wall */ b.box(L + .04, .07, .12, 0, UP * (i + 1) - .08, zs(i) + .02, '#cbc5b6', { bottom: true }); } for (const s of [-1, 1]) for (let i = 0; i < N; i++) b.box(.5, UP * (i + 1) + .5, D + .02, s * (L / 2 + .25), 0, zs(i) - D / 2, '#a39c8c'); });
   for (let i = 0; i < 46; i++) { const k = hash(i) * N | 0, x = (hash(i * 3) - .5) * (L - 1), l = .15 + hash(i * 5) * .4; b.box(l, .015, .02, x, UP * k + hash(i * 7) * .3, zs(k) + .055, '#5a5348', { rz: (hash(i * 11) - .5) * 1.6 }); } // cracks in the plaster
   // pillars and the bare frame
   const zp = zs(3) - .5, yp = UP * 4; for (const x of [-10, -6, -2, 2, 6, 10]) { b.of('oldwall', () => b.box(.95, 3.5, .95, x, yp, zp, PW, { tx: .72, tz: .72 })); b.box(.74, .12, .74, x, yp + 3.5, zp, '#c9c4b6'); const I = '#3a2f2a', y = yp + 3.4; rod(b, [x, y, zp + 3.6], [x, y + .5, zp], .05, I, 4); rod(b, [x, y + .5, zp], [x, y + .1, zp - 2.2], .05, I, 4); rod(b, [x, y - .7, zp + .3], [x, y + .08, zp + 2.6], .04, I, 4); for (const u of [.9, 1.8, 2.7]) rod(b, [x, y + .5 - u * .139, zp + u], [x, y - .7 + (u - .3) * .34, zp + u], .025, I, 4); }
@@ -29,6 +29,7 @@ export function vilobi(b, sign) {
 }
 const PX = [-10, -6, -2, 2, 6, 10];
 vilobi.solids = [...PX.map(x => [x, zs(3) - .5, .95, .95, 6]), [0, zs(4) - 2.05, L, .3, 3.1], ...[-1, 1].map(s => [s * (L / 2 + .25), zs(2) - 1, .5, 5.6, 2.6]), ...[-12, -7, -2.4, 3, 8, 12.6].map(x => [x, -7.6 - hash(x) * 2, .8, .8, 4])];
+vilobi.solids.push(...[1, 2, 3, 4].map(i => [0, (zs(i) + zs(N) - 1.1) / 2, L, zs(i) - zs(N) + 1.1, UP * i - .03])); // the inside of the stand
 vilobi.floors = Array.from({ length: N }, (_, i) => { const d = i === N - 1 ? 2.1 : D; return [0, zs(i) - d / 2, L, d, UP * (i + 1), UP * (i + 1)]; }); vilobi.clear = [[0, 1, 36, 24]]; vilobi.r = 20;
 
 /* ---------- the arcade of the Memorial Hall ---------- */
