@@ -1,3 +1,4 @@
+import { holeAt } from './gaddha.js';
 import * as THREE from 'three';
 import { ditchAt } from './nahar.js';
 import { W, pushOut, nearestRoad, along, route, inWater, lineClear, solidAt, floorAt } from './world.js';
@@ -44,10 +45,19 @@ const circles = v => { const n = Math.max(1, Math.round(v.T.len / v.T.wid)), r =
 export function damage(v, n) { if (v.god) return; v.hp -= n; if (v.hp <= 0 && !v.dead) { v.dead = true; sfx('bang', v); G.hooks.wreck(v); if (v.driver === 'npc') { v.driver = null; } } }
 /** body on its springs: the nose lifts when pulling away and dips when braking, a car rolls out of a bend and a two-wheeler leans into it, bad ground shakes it */
 function sway(v, ax, ay, dt) {
-  const T = v.T, q = T.soft || .5; v.ax = damp(v.ax || 0, clamp(ax, -10, 10), 9, dt); const sp = Math.abs(v.f), bump = sp > 1 ? (v.rough ? 1 : v.e?.rank === 0 ? .35 : .12) * Math.min(1, sp / 9) * q : 0; v.bp = (v.bp || 0) + sp * dt;
+  const T = v.T, q = T.soft || .5; v.ax = damp(v.ax || 0, clamp(ax, -10, 10), 9, dt); const sp = Math.abs(v.f), bump = sp > 1 ? (v.rough ? 1 : v.e?.rank === 0 ? .35 : v.driver === 'player' ? [.1, .22, .4, .55][Math.floor(G.road?.e.wear ?? 1)] : .16) * Math.min(1, sp / 9) * q : 0; v.bp = (v.bp || 0) + sp * dt;
   const tp = clamp(-v.ax * .0085 * q, -.09, .09) + Math.sin(v.bp * 1.7) * Math.sin(v.bp * .53 + 1) * .022 * bump, tr = T.bike ? -clamp(Math.atan(ay / 9.8 * (v.driver === 'player' ? .72 : 1)), -.78, .78) : clamp(ay * .0078 * q, -.15, .15) + Math.sin(v.bp * 1.13 + 2) * Math.sin(v.bp * .71) * .026 * bump;
   if (T.bike) { v.roll = damp(v.roll, v.fell ? v.fell * 1.36 : tr, v.fell ? 9 : 6, dt); v.pitch = damp(v.pitch, tp, 8, dt); return; }
   const n = Math.min(4, Math.ceil(dt / .012)), h = dt / n, w = 11 / Math.sqrt(q); for (let i = 0; i < n; i++) { v.pv = (v.pv || 0) + ((tp - v.pitch) * w * w - (v.pv || 0) * w * .75) * h; v.pitch += v.pv * h; v.rv = (v.rv || 0) + ((tr - v.roll) * w * w - (v.rv || 0) * w * .75) * h; v.roll += v.rv * h; }
+}
+/** potholes, sunken bricks and speed breakers under each wheel: a knock, a tilt, a little speed lost. The faster, the harder */
+function wheels(v, dt) {
+  const sp = Math.abs(v.f), T = v.T, mine = v.driver === 'player'; if (sp < 1.5 || v.y > 1 || !mine && Math.abs(v.x - G.player.x) + Math.abs(v.z - G.player.z) > 70) { v.inH = 0; return; }
+  const [fx, fz] = fwd(v.h), a = T.len * .33, b = T.bike ? 0 : T.wid * .4, was = v.inH || 0; let now = 0, i = 0; for (const p of [a, -a]) for (const q of b ? [-b, b] : [0]) {
+    const h = holeAt(v.x + fx * p + fz * q, v.z + fz * p - fx * q), bit = 1 << i++; if (!h) continue; now |= bit; if (was & bit) continue; const bar = h.h !== undefined, k = h.d * Math.min(1.25, .25 + sp / 13) * (T.mass > 3 ? .6 : 1), up = bar ? -1 : 1, fr = p > 0 ? 1 : -1;
+    if (T.bike) v.pitch += up * fr * .05 * k; else { v.pv = (v.pv || 0) + up * fr * k * .34; v.rv = (v.rv || 0) + (bar ? 0 : Math.sign(q) * k * .42); } const lose = 1 - (bar ? .05 : .022) * k; v.vx *= lose; v.vz *= lose; v.f *= lose;
+    if (mine) { jolt(0, 0, (bar ? .5 : -.55) * k); if (G.t > (G.thudT || 0)) { G.thudT = G.t + .09; sfx('thud', v, clamp(k, .2, 1)); } if (T.bike && k > .7 && !bar) v.av = (v.av || 0) + rand(-.16, .16) * k; if (k > .45) for (let n = 0; n < 3; n++) puff(v.x + fx * p + fz * q, v.y + .12, v.z + fz * p - fx * q, 'dust'); G.bumped = (G.bumped || 0) + 1; }
+  } v.inH = now;
 }
 /* What the player's own vehicle gets on top of the makers' figures: [grip, pull, brakes, seconds to full lock, turn of the tail on the handbrake in rad/s].
    True figures are slow to play. Cars in games of this kind hold about twice what a real tyre does, and the wheel answers a tap at once. The order between
@@ -80,7 +90,7 @@ export function stepVehicle(v, inp, dt) {
   // tyres pull the sideways part of the motion straight, but only as hard as they can grip
   const [gx, gz] = fwd(v.h), ox = fx * f + fz * l, oz = fz * f - fx * l; let nf = ox * gx + oz * gz, nl = ox * gz - oz * gx; const pull = Math.min(Math.abs(nl), hold * (mine ? lerp(1.25, inp.hand ? .5 : .66, v.drift || 0) : inp.hand ? .42 : 1.25) * dt, Math.abs(nl) * (1 - Math.exp(-14 * dt)) + .02), k = Math.hypot(nf, nl); nl -= Math.sign(nl) * pull; if (Math.abs(f) > .01) nf = Math.sign(nf || 1) * Math.sqrt(Math.max(0, k * k - nl * nl)); nf -= Math.sign(nf) * Math.min(Math.abs(nf), Math.abs(nl) * (mine ? .24 : .5) * dt); if (mine) v.lim = Math.min(1, Math.abs(wr * nf) / (hold * 1.12)); // how near the tyres are to letting go, for the sound
   if (v.av) { v.h += v.av * dt; v.av = Math.abs(v.av) < .03 ? 0 : v.av * Math.exp(-3.2 * dt); } if (v.fell) { nf *= Math.exp(-1.6 * dt); nl *= Math.exp(-1.6 * dt); if (Math.hypot(nf, nl) > 2 && Math.random() < dt * 30) puff(v.x, v.y + .1, v.z, 'spark'); }
-  v.vx = gx * nf + gz * nl; v.vz = gz * nf - gx * nl; v.x += v.vx * dt; v.z += v.vz * dt; v.f = nf; v.slip = Math.abs(nl); v.spin += (inp.hand && !T.bike ? nf * .4 : nf) * dt; sway(v, (f - f0) / Math.max(dt, .001), wr * nf, dt);
+  v.vx = gx * nf + gz * nl; v.vz = gz * nf - gx * nl; v.x += v.vx * dt; v.z += v.vz * dt; v.f = nf; v.slip = Math.abs(nl); v.spin += (inp.hand && !T.bike ? nf * .4 : nf) * dt; sway(v, (f - f0) / Math.max(dt, .001), wr * nf, dt); wheels(v, dt);
   const [cs, r] = circles(v); let imp = 0, hx = 0, hz = 0, ho = 0; for (const c of cs) { const p = { x: c[0], z: c[1] }, hit = pushOut(p, r, v.y); if (hit) { v.x += p.x - c[0]; v.z += p.z - c[1]; const vn = v.vx * hit.nx + v.vz * hit.nz; if (vn < 0) { if (-vn > imp) { imp = -vn; hx = hit.nx; hz = hit.nz; ho = c[2]; } v.vx -= hit.nx * vn * 1.14; v.vz -= hit.nz * vn * 1.14; const slide = Math.min(.5, -vn * (mine ? .022 : .05)); if (mine && Math.abs(v.f) > 3) { const s = Math.hypot(v.vx, v.vz), a = Math.atan2(v.vx, v.vz) + (v.f < 0 ? Math.PI : 0), d = angDiff(v.h, a); if (s > 2 && Math.abs(d) < .75) v.h += d * .3; } /* a scrape turns you along the wall and costs a little speed, it does not stop you */ { const t = v.vx * hit.nz - v.vz * hit.nx; v.vx -= hit.nz * t * slide; v.vz += hit.nx * t * slide; } if (-vn > 1.5) twist(v, -hit.nx * vn, -hit.nz * vn, gx * c[2], gz * c[2]); } } }
   const b = W.bounds, m = 12; if (v.x < b.x0 + m || v.x > b.x1 - m || v.z < b.z0 + m || v.z > b.z1 - m) { v.x = clamp(v.x, b.x0 + m, b.x1 - m); v.z = clamp(v.z, b.z0 + m, b.z1 - m); v.vx *= .9; v.vz *= .9; if (v.driver === 'player') G.hooks.edge?.(); }
   if (imp > 3.2) { dent(v, hx, hz, imp, ho); v.pv = (v.pv || 0) + clamp((gx * hx + gz * hz) * -imp * .11, -1.6, 1.6); v.rv = (v.rv || 0) + clamp((gz * hx - gx * hz) * imp * .09, -1.4, 1.4); if (v.driver === 'player') jolt(-hx * imp, -hz * imp); if (imp > 6) unseat(v, v.vx * .4 - hx * imp * .7, v.vz * .4 - hz * imp * .7, imp); damage(v, Math.max(0, imp - 4) * (T.bike ? .9 : 1.4)); sfx('crash', v, clamp(imp / 16, .15, 1)); for (let i = 0; i < Math.min(12, imp); i++) puff(v.x + gx * T.len / 2, v.y + .7, v.z + gz * T.len / 2, i % 2 ? 'spark' : 'dust'); }

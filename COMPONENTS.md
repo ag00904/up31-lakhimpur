@@ -122,3 +122,26 @@ somebody who stands still (33 of 40 pass without touching). In three minutes wit
 
 Still weak: 15 body models for everybody, so faces and clothes repeat; no scarves over the face, no helmets in hand; nobody goes in or out of a house door; what they say is a few lines of text,
 not voices; how many people stand where at which hour is a guess.
+
+## 6. Roads (js/gaddha.js, coatRoads in js/world.js, SURF in js/basti.js, wheels() in js/sim.js)
+
+Compared with photographs and reports in Amar Ujala of 2026. Ours were one pale, clean surface with a ruler-straight edge, and nothing under the wheels.
+
+| Feature | Before | Now |
+|---|---|---|
+| Colour of tar | pale, like concrete | grey where worn, black where new |
+| State of each road | all alike | from the reports: broken on Kachehri, Kapoorthala, Naurangabad (first part), Behjam, Gola and Nighasan Road; dug up to the sand between Arya Kanya Chauraha and Baksa Market |
+| New tar | Nighasan Road only | also Imli Chauraha to Mela Maidan and the road past GGIC (October), Garhi Road (end of November), with a black lip above the earth at the edge |
+| Potholes | faint spots in the picture | broken rim, stones, dust carried out; peeled top layer, cracks, patches |
+| Brick lanes | whole | bricks missing in steps, earth below, loose ones lying about, grass along the edge |
+| Edges | straight | sand driven on to the road, gravel |
+| Speed breakers | none | painted bars across some lanes and lesser roads |
+| Under the wheels | smooth | each wheel drops into a hole or climbs a bar: tilt, thud, dust, a little speed lost; two-wheelers twitch. No damage |
+
+The second check, with reports not read before, corrected the first map: three roads listed as broken in the summer had been tarred since.
+
+Guesses: where on a broken road a hole sits, where the speed breakers are, the state of every road no report names, and the line of the road past GGIC (chosen because its length on the
+open map, 222 m, fits the 230 m of the report).
+
+Still weak: holes are pictures, not hollows, so there is no depth from very near; no water in them; traffic drives through them instead of round them (next: traffic); no manholes, no covered
+drains, no painted numbers on the poles; white lines only on the wide roads.

@@ -19,9 +19,11 @@ const P = () => G.player, say = t => G.hooks.toast(t);
 export const PLOTS = [['garhi1', stalls, 20, -1420, .5], ['garhi2', stalls, 62, -1615, .5], ['ssb', ssb, 190, -2030, 1.5], ['kv', kv, 172, -2130, 1.5], ['baksa1', trench, 418, -574, .4], ['baksa2', trench, 250, -688, .4], ['galla', galla, 299, -318, .6], ['shivcolony', kachra, -570, 588, .8], ['idgah', idgah, 2092, -503, 1]];
 /** a lane under water: drawn on the lane itself, its heading is that of the lane */
 export const WET = [['hidayat1', paani, 1500, -872], ['hidayat2', paani, 1541, -917], ['hidayat3', chauk, 1533, -964, 16]];
-/** what the streets are covered with: freshly laid asphalt, new concrete, or bare sand where the paving is gone */
-export const SURF = [['cc', 9, [[857, 798], [868, 766], [884, 722], [894, 698], [923, 622]]], ['new', 14, [[9, -1316], [66, -1580], [120, -1810], [174, -2042]]], ['cc', 14, [[178, -2060], [209, -2189]]], ['sand', 14, [[473, -534], [377, -624], [351, -665], [303, -668], [264, -694], [211, -705], [179, -715], [152, -749], [140, -790], [92, -925], [25, -992], [-14, -1034]]]];
-export const COAT = { new: [[.17, .17, .185], 0, .5], cc: [[.86, .84, .8], 1.5, 2], sand: [[.98, .8, .56], 0, .5] };
+/** Imli Chauraha to Mela Maidan and the road past GGIC were tarred in October 2026, Garhi Road at the end of November (Amar Ujala, 1 and 27 November).
+    What the streets are covered with: freshly laid asphalt, new concrete, or bare sand where the paving is gone */
+export const SURF = [['new', 14, [[703, -827], [575, -929], [413, -995], [244, -1096], [137, -1207], [9, -1316], [-166, -1455], [-485, -1680], [-600, -1795]]], ['new', 9, [[768, -539], [713, -583], [706, -589], [664, -626], [650, -640], [641, -652], [612, -695]], 1], ['cc', 9, [[857, 798], [868, 766], [884, 722], [894, 698], [923, 622]]], ['new', 14, [[9, -1316], [66, -1580], [120, -1810], [174, -2042]]], ['cc', 14, [[178, -2060], [209, -2189]]], ['sand', 14, [[473, -534], [377, -624], [351, -665], [303, -668], [264, -694], [211, -705], [179, -715], [152, -749], [140, -790], [92, -925], [25, -992], [-14, -1034]]]];
+/** colour, strip of the road picture, wear (gaddha.js) */
+export const COAT = { new: [[.17, .17, .185], 0, .5, 0], cc: [[.86, .84, .8], 1.5, 2, .5], sand: [[.98, .8, .56], 0, .5, 3] };
 
 const box = (n, f) => (b, ...a) => b.of(n, () => f(b, ...a)), soil = (b, w, d, x, z, c = '#9a7a56', y = .02) => b.of('soil', () => b.box(w, .03, d, x, y, z, c));
 /** standing water: a wet dark rim that fades into the ground, and the sky in the middle */
