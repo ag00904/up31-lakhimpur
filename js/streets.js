@@ -12,9 +12,9 @@ export function bridgePiece(b, sign, { at, open, piers, stalls, len, ground }, s
   for (let i = 0; i < n; i++) {
     const s = s0 + i * step, a = at(s), c = at(s + step), k = Math.round(s / step), air = open(s + step / 2); if (Math.max(a.y, c.y) < .02) continue;
     for (const d of [-1, 1]) {
-      strip(a, c, d * KERB, 0, d * KERB, .16, k % 2 ? '#e3b52a' : '#26241f'); strip(a, c, d * KERB, .16, d * WALK, .16, '#aaa396');
-      strip(a, c, d * WALK, .16, d * WALK, .95, k % 2 ? '#e9e5da' : '#dcd7ca'); strip(a, c, d * WALK, .95, d * OUT, .95, '#c9c3b4'); strip(a, c, d * OUT, .95, d * OUT, -.5, k % 4 ? '#a9a296' : '#958e82');
-      if (k % 4 === 0) b.quad(P(a, d * (WALK - .05), a.y + .16), P(a, d * (WALK - .05), a.y + 1.15), P(at(s + .35), d * (WALK - .05), a.y + 1.15), P(at(s + .35), d * (WALK - .05), a.y + .16), '#b8402f');
+      strip(a, c, d * KERB, 0, d * KERB, .16, k % 2 ? '#8f897c' : '#857f73'); strip(a, c, d * KERB, .16, d * WALK, .16, '#aaa396');
+      for (let j = 0; j < 6; j++) { const u = at(s + j * step / 6), v = at(s + (j + 1) * step / 6), t = hash(k * 7 + j * 3 + d); strip(u, v, d * (WALK - .16), .16, d * (WALK - .02), .55, j % 2 ? t < .3 ? '#cfcabd' : '#dcd8cc' : '#2b2a28'); strip(u, v, d * (WALK - .02), .55, d * WALK, .95, j % 2 ? '#d9d5c9' : t < .25 ? '#45423e' : '#302f2d'); } // black and white barrier with a pipe rail on short posts, after a foggy morning photo of this bridge (December 2025) strip(a, c, d * WALK, .95, d * OUT, .95, '#c9c3b4'); strip(a, c, d * OUT, .95, d * OUT, -.5, k % 4 ? '#a9a296' : '#958e82');
+      for (const y of [1.2, 1.27]) strip(a, c, d * (WALK + .1), y, d * (WALK + .1) + (y < 1.25 ? 0 : .07), y + (y < 1.25 ? .07 : 0), '#8b9094'); for (const o of [0, 1.25]) { const u = at(s + o), v = at(s + o + .12); strip(u, v, d * (WALK + .06), .95, d * (WALK + .06), 1.24, '#26282a'); b.quad(P(u, d * (WALK + .06), u.y + .95), P(u, d * (WALK + .16), u.y + .95), P(u, d * (WALK + .16), u.y + 1.24), P(u, d * (WALK + .06), u.y + 1.24), '#26282a'); }
       if (!air) { // ramp between stone faced walls
         for (let r = 0; r < 4; r++) { const y0 = r / 4, y1 = (r + 1) / 4, f = q => Math.max(0, q.y - .5); b.quad(P(a, d * OUT, f(a) * y0), P(c, d * OUT, f(c) * y0), P(c, d * OUT, f(c) * y1), P(a, d * OUT, f(a) * y1), ['#8f8475', '#9d9181', '#a69a88', '#978b7c'][(k + r * 3) & 3]); }
       } else for (const g of [1.4, 4]) for (const e of [-.25, .25]) strip(a, c, d * g + e, -.5, d * g + e, -1.3, '#8d877c');

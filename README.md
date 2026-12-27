@@ -67,7 +67,7 @@ The models in `js/places.js` are original geometry. Photographs were only looked
 | V-Mart building, Mela Road | Amar Ujala photograph of June 2026, on its outline from the building data | Sides, back, ground floor |
 | BPS Public School gate | Amar Ujala photograph of June 2026 | Which side of the road |
 | Arya Kanya Chauraha corner | Amar Ujala photograph of December 2026: hoardings, transformer, yellow fence, old tree | Which corner |
-| Railway overbridge | Nothing specific to this bridge | Course, length and the raised stretch are from the open map. Height, piers, kiosks and paint are typical of UP town flyovers |
+| Railway overbridge | Amar Ujala photograph of December 2025, a foggy morning on the deck: black and white barrier, pipe rail on short posts | Course, length and the raised stretch are from the open map. Height, piers, kiosks and paint are typical of UP town flyovers |
 | Raniganj gali | Two photographs of the Raniganj Phatak: peach double gate with scalloped arches and pierced parapet, round corner house with curved balconies, papad and cloth shops | Which end of the lane the gate stands at. Shop fronts and most names are invented; the trades are from open data |
 | Christ Church | Two pointed arches, arcaded parapet, cross. The news photo does not say which Lakhimpur church it shows | Everything else |
 

@@ -29,6 +29,7 @@ export function company(p) {
 let near = [], nearT = -9;
 function fronts() { if (G.t - nearT > 2 || G.t < nearT) { nearT = G.t; near = []; const Q = P(); for (const c of W.chunks.values()) if (c.fronts) for (const f of c.fronts) if (Math.abs(f.x - Q.x) < 95 && Math.abs(f.z - Q.z) < 95) near.push(f); } return near; }
 const stand = f => { if (f.bad === undefined) { f.sx = f.x + Math.sin(f.h) * .85; f.sz = f.z + Math.cos(f.h) * .85; f.bad = !!solidAt(f.sx, f.sz, .5, .28); } return !f.bad; };
+export const shops = () => fronts();
 export const market = () => fronts().length;
 /** somebody already busy at a shop, for filling a street */
 export function customer(rnd) { const L = fronts(); if (!L.length) return null; for (let k = 0; k < 6; k++) { const f = pick(L), d = dist({ x: f.x, z: f.z }, P()); if (d < (rnd ? 5 : 16) || d > 78 || !stand(f) || G.peds.some(q => Math.abs(q.x - f.sx) < .9 && Math.abs(q.z - f.sz) < .9)) continue; const n = nearestRoad(f.sx, f.sz, 0, 14, 0); if (!n) continue; const side = Math.sign((f.sx - n.x) * Math.cos(n.h) - (f.sz - n.z) * Math.sin(n.h)) || 1; return { f, n, side }; } return null; }

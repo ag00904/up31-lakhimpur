@@ -202,7 +202,7 @@ Compared with 15 photographs of the market in Amar Ujala, 2025 and 2026. Ours we
 |---|---|---|
 | Front | painted | cut open, a room up to 2.5 m deep behind it, a step in front |
 | Goods | in the picture | real pieces: shelves on both side walls, a counter, things hanging in the opening and standing on the step |
-| What is sold | by kind of shop | by the words on the board: utensils, hardware, puja things, furniture, shoes, bangles, tea, electrical goods and cycles besides the old kinds, 18 in all; the small print on invented boards follows too |
+| What is sold | by kind of shop | by the words on the board: utensils, hardware, puja things, furniture, shoes, bangles, tea, electrical goods and cycles besides the old kinds, 17 in all; the small print on invented boards follows too |
 | Shutters | a quarter of the shops closed | about one in eight closed; open ones have the shutter rolled up above |
 | People | customers looking at a wall | a shopkeeper behind the counter in the nearest seven shops, who talks while somebody is buying |
 | Night | the front glows | the room is lit from inside |
@@ -214,3 +214,23 @@ Guesses: which shop has what, and how each is laid out. The photographs show kin
 
 Still weak: clinics, banks, hotels and gyms are still painted fronts; nobody can walk in; goods are plain shapes without print; real shops are fuller and less colourful; the shutter never moves; no smoke or sound from
 the sweet shops.
+
+## 9. Light, sky and sound (js/mausam.js, sky and light() in js/main.js, lamps in js/world.js, js/awaaz.js)
+
+Compared with reports and photographs in Amar Ujala, October to December 2026. Ours had one clear sky for every day, every lamp orange and working, and no sound from anything but the player.
+
+| Feature | Before | Now | From |
+|---|---|---|---|
+| Morning | clear | fog from the night until about nine or ten, on some days thick, on some hardly any; beige or grey | reports; sun out about eight to nine, on some days only after noon; 50 to 100 m visibility on 8 December 2025 |
+| Day | plain blue | haze, thin clouds, other clouds every day | reports of haze; the clouds are a guess |
+| Night | stars | moon with a ring, white LED lamps, some lamps dead, DC Road at Naurangabad mostly dark | reports of October 2026 with numbers of dead lamps by road; which single lamp is dead is a guess |
+| Vehicles in fog | dark | lights on | report and photographs |
+| Fires | none | men warm their hands at small fires; fixed ones at Sadar Chauraha, Sankata Devi Chauraha and in front of the bus station | the three places from a report of January 2025; all others are guesses |
+| Passing vehicles | silent | engines of the nearest four, from the left or right, by kind of vehicle | general knowledge |
+| Horns | one beep for the player | two-wheeler, e-rickshaw, car, and pressure horn of lorries and buses; drivers use them when held up and for no reason | report of 20 vehicles fined for pressure horns, December 2026 |
+| Street | a quiet hiss | voices without words where people stand together, sparrows and crows, crickets at night, temple bells at the hours of the aarti, frying, hammering, shop radios, crackling fires, steps on tar and earth | general knowledge |
+
+Second check, with two older reports and a photograph not used before: the fog was too thin (now about 95 m), the council's own fires were missing, and the overbridge has a black and white barrier with a pipe rail, which it now has too.
+
+Still weak: every sound is made by the computer, nobody has compared it with a recording of the town, and nobody has listened to it on a loudspeaker yet; people have no words; no rain, no summer dust; the moon is always full;
+the lettering on buses and e-rickshaws is coarse. The call to prayer and hymns are left out on purpose.
