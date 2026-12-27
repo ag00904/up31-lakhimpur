@@ -6,6 +6,7 @@ import { lrp, gandhi } from './civic.js';
 import { bus, FIXED as GROUND } from './adda.js';
 import { FIXED as MAIDAN } from './maidan.js';
 import { FIXED as GALIYAN } from './nal.js';
+import { FIXED as UTSAV } from './utsav.js';
 import { PLOTS as BHAWAN } from './vikas.js';
 import { PLOTS as SEVA, FIXED as TANKS } from './ashram.js';
 import { PLOTS as ROADSIDE } from './sadak.js';
@@ -19,6 +20,7 @@ import { dress, plotWall, LOD, ageOf } from './detail.js';
 import * as THREE from 'three';
 import { Batch, fxMaterial, uniforms, hash, rng, clamp, canvas, TAU } from './util.js';
 import { bridgePiece, flyoverPiece } from './streets.js';
+import { kindOf } from './pul.js';
 import { MANDIR, bhuigate } from './mandirs.js';
 import { masjid, arcade, kachehri } from './masjid.js';
 import { fair } from './mela.js';
@@ -545,7 +547,7 @@ async function landmarks() {
     fixed('kalamdawat', kalamdawat, 1143.5, -616, -.566, 3, 1137, -606, 40); fixed('ashok', ashok, 592, 62, 1.5, 9, 609, 62, 60); fixed('tyres1', tyreshop, 1391.2, -365.4, -2.081, 5, 1383, -370, 30); fixed('tyres2', tyreshop, 1399, -422.6, 1.106, 5, 1408, -418, 30); fixed('chakbandi', chakbandi, 1305.5, 2047, 1.604, 14, 1318.5, 2047, 60);
     fixed('kooda1', kooda, 1721, -884.7, -2.272, 8, 1712.8, -891.6, 40); fixed('kooda2', kooda, 1664.7, -953.5, -.936, 8, 1656, -947, 40); fixed('kooda3', kooda, 1676.9, -773.8, -2.158, 8, 1667.9, -779.8, 40); }
   // the mohallas of js/basti.js: each plot faces the road that runs past the given point
-  for (const [k, D, x, z, h, r] of [...FIXED, ...GROUND, ...STALLS, ...WORKS, ...TANKS, ...MAIDAN, ...GALIYAN]) { const n = nearestRoad(x + Math.sin(h) * r * .7, z + Math.cos(h) * r * .7, 1, 200, 0); S[k] = { x, z, h, r, road: { x: n.x, z: n.z, h: n.h, w: n.e.w } }; put(k, D, 90); }
+  for (const [k, D, x, z, h, r] of [...FIXED, ...GROUND, ...STALLS, ...WORKS, ...TANKS, ...MAIDAN, ...GALIYAN, ...UTSAV]) { const n = nearestRoad(x + Math.sin(h) * r * .7, z + Math.cos(h) * r * .7, 1, 200, 0); S[k] = { x, z, h, r, road: { x: n.x, z: n.z, h: n.h, w: n.e.w } }; put(k, D, 90); }
   for (const [k, D, x, z, gap] of [...PLOTS, ...LANES, ...OFFICES, ...MARKETS, ...STATE, ...ROADSIDE, ...SEVA, ...BHAWAN, ['nahar', cafe, 937, 1391, .5]]) { const n = nearestRoad(x, z, /^(garhi|kv|ssb)/.test(k) ? 4 : 1, 60, 0), l = Math.hypot(x - n.x, z - n.z) || 1, u = (x - n.x) / l, v = (z - n.z) / l, o = n.e.w / 2 + gap; S[k] = { x: n.x + u * o, z: n.z + v * o, h: Math.atan2(-u, -v), r: D.r || 18, road: { x: n.x, z: n.z, h: n.h, w: n.e.w } }; for (const q of D.ditch || []) { NH.addDitch(S[k], q); n.e.ditch = true; } put(k, D, 60); }
   // the new lamps of Main Road and Sankata Devi road, in two rows about twenty metres apart
   for (const line of LAMPED) { const posts = []; for (let i = 1, left = 12; i < line.length; i++) { const [a, c] = [line[i - 1], line[i]], L = Math.hypot(c[0] - a[0], c[1] - a[1]), h = Math.atan2(c[0] - a[0], c[1] - a[1]); let s = left; for (; s < L; s += 20) for (const d of [-1, 1]) { const m = nearestRoad(a[0] + (c[0] - a[0]) * s / L, a[1] + (c[1] - a[1]) * s / L, 1, 8, 0); if (!m) continue; const o = m.e.w / 2 + .55, x = m.x + Math.cos(h) * d * o, z = m.z - Math.sin(h) * d * o, r = nearestRoad(x, z, 0, 12, 0); if (r && r.d < r.e.w / 2 + .35 || solidAt(x, z, 0, .3)) continue; posts.push([x, z, h]); addSolid(x, z, .3, .3, h, 6); } left = s - L; }
@@ -591,7 +593,8 @@ function overbridge(S, place) {
   const edge = [0, len].map((_, i) => { let s = i ? len : 0; while (!airy(s)) s += i ? -.5 : .5; return s; }); for (const s of edge) { const [x, z, q] = off(s, 0); addSolid(x, z, 10.7, .6, q.h, q.y - 1.5); }
   const piers = [], stalls = []; for (let s = edge[0] + 14; s < edge[1] - 10; s += 20) for (const k of [0, 2, -2, 4, -4, 6, -6, 8, -8]) if ([-2.7, 2.7].every(l => free(...off(s + k, l).slice(0, 2), .9))) { piers.push(s + k); for (const l of [-2.7, 2.7]) { const [x, z, q] = off(s + k, l); addSolid(x, z, 1.3, 1.3, q.h, q.y - 1.5); } break; }
   for (let s = edge[0] + 5, k = 0; s < edge[1] - 4; s += 3.6, k++) for (const l of [-3, 3]) { const [x, z, q] = off(s, l); if (hash(k * 3.3 + l) > .62 || piers.some(p => Math.abs(p - s) < 2.6) || !free(x, z, 2)) continue; stalls.push({ s, l, k: k + (l > 0 ? 2 : 0) }); addSolid(x, z, 2, 2.7, q.h, 2.4); }
-  const n = Math.ceil(len / 110), W2 = { at, open: airy, piers, stalls, len }; for (let i = 0; i < n; i++) { const s0 = i * 110, s1 = Math.min(len, s0 + 110), c = at((s0 + s1) / 2); place({ x: c.x, z: c.z, h: 0 }, (b, sign) => bridgePiece(b, sign, W2, s0, s1, c)); }
+  const n = Math.ceil(len / 110), W2 = { at, open: airy, piers, stalls, len, ground: s => [-4.4, 0, 4.4].every(l => free(...off(s, l).slice(0, 2), 1.4)) };
+  for (const [key, kind] of [['thelapul', 'cart'], ['raspul', 'juice']]) { const c = stalls.filter(q => kindOf(q.k) === kind).map(q => { const [x, z, p] = off(q.s, q.l), h = p.h + Math.sign(q.l) * Math.PI / 2, n = nearestRoad(x, z, 0, 60, 0); return { x, z, h, r: 3, road: { x: n.x, z: n.z, h: n.h, w: n.e.w }, d: Math.hypot(x - 72, z + 120) + n.d * 3 }; }).sort((a, b) => a.d - b.d)[0]; if (c) S[key] = c; } for (let i = 0; i < n; i++) { const s0 = i * 110, s1 = Math.min(len, s0 + 110), c = at((s0 + s1) / 2); place({ x: c.x, z: c.z, h: 0 }, (b, sign) => bridgePiece(b, sign, W2, s0, s1, c)); }
   const gl = newFlat(); for (let s = 28; s < len; s += 28) { if (lift(e, s) < .3) continue; const b = gl.pos.length / 3, l = (s / 28 % 2 ? 1 : -1) * 3; for (const [a, c, u, v] of [[-6.5, -5, 0, 0], [-6.5, 5, 1, 0], [6.5, 5, 1, 1], [6.5, -5, 0, 1]]) { const [x, z] = off(s + a, clamp(l + c, -5, 5)); gl.pos.push(x, lift(e, s + a) + .22, z); gl.nor.push(0, 1, 0); gl.uv.push(u, v); gl.col.push(1, 1, 1); } gl.idx.push(b, b + 1, b + 2, b, b + 2, b + 3); } const g = new THREE.Mesh(flat(gl), M.glow); g.renderOrder = 3; W.scene.add(g);
   BR.piers = piers; const m = at(len * .45); S.overbridge = { x: m.x, z: m.z, y: m.y, r: 30, h: m.h, road: { x: m.x, z: m.z, y: m.y, h: m.h, w: e.w } };
 }

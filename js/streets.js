@@ -2,10 +2,11 @@
 import * as THREE from 'three';
 import { hash } from './util.js';
 import { leafyTree } from './trees.js';
+import { stallAt, painted } from './pul.js';
 const OUT = 5.35, KERB = 4.2, WALK = 5.1; // half widths: outer face, carriageway, foot of the parapet
 
 /** Draw the stretch s0..s1 of the bridge. at(s) gives {x,z,h,y}, open(s) says if there is air under the deck. Coordinates are relative to o. */
-export function bridgePiece(b, sign, { at, open, piers, stalls, len }, s0, s1, o) {
+export function bridgePiece(b, sign, { at, open, piers, stalls, len, ground }, s0, s1, o) {
   const P = (q, l, y) => [q.x + Math.cos(q.h) * l - o.x, y, q.z - Math.sin(q.h) * l - o.z], step = 2.5, n = Math.round((s1 - s0) / step);
   const strip = (a, c, l0, y0, l1, y1, col, g) => b.quad(P(a, l0, a.y + y0), P(c, l0, c.y + y0), P(c, l1, c.y + y1), P(a, l1, a.y + y1), col, 0, g);
   for (let i = 0; i < n; i++) {
@@ -21,12 +22,12 @@ export function bridgePiece(b, sign, { at, open, piers, stalls, len }, s0, s1, o
     if (air) { strip(a, c, -OUT, -.5, OUT, -.5, '#8a8479'); for (const g of [-4, -1.4, 1.4, 4]) strip(a, c, g - .25, -1.3, g + .25, -1.3, '#7f796f'); if (!open(s - step / 2) || !open(s + step * 1.5)) { const q = open(s - step / 2) ? c : a; b.quad(P(q, -OUT, 0), P(q, OUT, 0), P(q, OUT, q.y - .5), P(q, -OUT, q.y - .5), '#9d9181'); } }
   }
   const put = (q, l, fn) => { const keep = b.base.clone(), p = P(q, l, 0); b.at(p[0], 0, p[2], q.h); fn(); b.base = keep; };
-  for (const s of piers) if (s >= s0 && s < s1) { const q = at(s), t = q.y - 1.3; put(q, 0, () => { b.box(9.6, .9, 1.5, 0, t - .9, 0, '#a19a8d', { bottom: true }); for (const x of [-2.7, 2.7]) { b.box(1.25, t - .9, 1.25, x, 0, 0, '#b0a99c'); b.box(1.27, 1.2, 1.27, x, 0, 0, '#c9b23a'); b.box(1.28, .3, 1.28, x, .4, 0, '#2a2823'); } }); if (hash(s) < .6) { const h = q.h, c = Math.cos(h), e = Math.sin(h), p = P(q, -2.7, 0); sign(['3_', '5_', '11_', '1_', '8_'][s % 5 | 0], p[0] + e * .7, 2, p[2] + c * .7, 1.25, h); } }
-  // tin kiosks and stalls that fill the space under a town flyover
+  for (const s of piers) if (s >= s0 && s < s1) { const q = at(s), t = q.y - 1.3; put(q, 0, () => { b.box(9.6, .9, 1.5, 0, t - .9, 0, '#a19a8d', { bottom: true }); for (const x of [-2.7, 2.7]) { b.box(1.25, t - .9, 1.25, x, 0, 0, '#b0a99c'); b.box(1.27, 1.2, 1.27, x, 0, 0, '#c9b23a'); b.box(1.28, .3, 1.28, x, .4, 0, '#2a2823'); } painted(b, sign, t, s); }); if (hash(s) < .6) { const h = q.h, c = Math.cos(h), e = Math.sin(h), p = P(q, -2.7, 0); sign(['3_', '5_', '11_', '1_', '8_'][s % 5 | 0], p[0] + e * .7, 2, p[2] + c * .7, 1.25, h); } }
+  // trodden earth, dark with oil and water, and the stalls that fill the space under the bridge
+  for (let i = 0; i < n; i++) { const s = s0 + i * step, a = at(s), c = at(s + step), k = Math.round(s / step); if (open(s + step / 2) && ground(s + step / 2)) b.of('soil', () => { for (let j = 0; j < 4; j++) { const l = -5 + j * 2.5; b.quad(P(a, l, .035), P(c, l, .035), P(c, l + 2.5, .035), P(a, l + 2.5, .035), ['#7e7465', '#7b7162', '#817768', '#7a7061'][(hash(k * 3 + j) * 4) | 0]); } }); }
   for (const { s, l, k } of stalls) if (s >= s0 && s < s1) {
-    const q = at(s), T = ['#2f6fa8', '#3f8f6a', '#c4472f', '#d9a227', '#6b8fa0'][k % 5], f = l > 0 ? Math.PI / 2 : -Math.PI / 2, keep = b.base.clone(), p = P(q, l, 0); b.at(p[0], 0, p[2], q.h + f);
-    if (k % 3 < 2) { b.box(2.6, 2.2, 1.9, 0, .25, -.2, T, { bottom: true }); b.box(2.2, 1.15, .06, 0, 1, .77, '#2a2320'); b.box(2.1, .3, .1, 0, 1.05, .8, ['#e08a1e', '#c23b5e', '#e9d9a0'][k % 3], { glow: .2 }); b.box(2.9, .08, 1.5, 0, 2.45, 1.2, k % 2 ? '#8fa3ad' : '#c4391d', { bottom: true }); b.box(1.2, .08, .1, 0, 2.3, .85, '#fff4d8', { glow: 1, bottom: true }); for (const x of [-1.2, 1.2]) b.box(.12, .25, 1.6, x, 0, -.2, '#6b5a44'); }
-    else { b.box(1.8, .1, 1, 0, .72, 0, '#7d5a35', { bottom: true }); for (let i = 0; i < 4; i++) b.box(.38, .24, .8, -.65 + i * .43, .82, 0, ['#d9531e', '#8fb03a', '#e9c02a', '#b3301f'][(i + k) % 4], { tx: .7, tz: .8 }); for (const x of [-.85, .85]) b.cyl(.03, .03, 2, x, 0, -.4, '#5a4633', { seg: 4 }); b.box(2.2, .06, 1.7, 0, 2, 0, T, { bottom: true }); }
+    const q = at(s), f = l > 0 ? Math.PI / 2 : -Math.PI / 2, keep = b.base.clone(), p = P(q, l, 0); b.at(p[0], 0, p[2], q.h + f);
+    stallAt(b, sign, k);
     b.base = keep;
   }
   for (let s = Math.ceil(s0 / 28) * 28; s < s1; s += 28) { const q = at(s), d = s / 28 % 2 ? 1 : -1; if (q.y < .3) continue; const y = q.y; put(q, d * 5.2, () => { b.cyl(.09, .06, 6.6, 0, y, 0, '#8f9699', { seg: 6 }); b.box(1.9, .08, .08, -d * .9, y + 6.5, 0, '#8f9699'); b.box(.7, .1, .28, -d * 1.8, y + 6.42, 0, '#fff0c0', { glow: 1, bottom: true }); }); }
