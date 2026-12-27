@@ -280,3 +280,6 @@ iron lattice poles are missing; a few blank side walls remain, and the corner be
 Checked and already right: the clock-tower island, the half-covered drain with bamboo and barrier, the road to Baksa Market without its tiles and with sand (state of 23 December 2026), lamps every 20 m.
 Still weak: the real street is far more crowded, and its shops have more tall upright boards and shutters. The heaps of earth at the lamp pits are not drawn, because the lamps stand by now in the game.
 
+Found while testing this street, and corrected on 27 December 2026: resting cows get up and leave the lane when somebody honks; no parked motorcycle stands on the inner corner of a crossing or on the tar; the rivals in the race
+wait more when ahead and catch up less when behind (the test player lost 14 races in a row before, afterwards it won one of two tries, twice).
+

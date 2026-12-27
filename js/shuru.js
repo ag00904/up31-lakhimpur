@@ -44,7 +44,7 @@ const LESSONS = [
   ['enter', P => !P.car && G.vehicles.some(v => dist(v, P) < 5 && !v.dead), 'Get in', ['KeyE'], 'It works on nearly everything with wheels, and with people and shops too.', P => P.car ? 1 : 0, 25],
   ['drive', P => P.car, 'Drive', ['KeyW', 'KeyA', 'KeyD', 'KeyS'], 'Traffic keeps to the left. S brakes, and goes backwards when you stand still.', () => drove / 45],
   ['hand', P => P.car && drove > 150 && Math.abs(P.car.f) > 6, 'Handbrake', ['Space'], 'A short press in a bend swings the back round.', () => G.input.hand ? 1 : 0, 14],
-  ['horn', P => P.car && Math.abs(P.car.f) < 7 && near(8, p => p.st === 'walk'), 'Horn', ['KeyH'], 'People step aside.', () => G.horned ? 1 : 0, 10],
+  ['horn', P => P.car && Math.abs(P.car.f) < 7 && (near(8, p => p.st === 'walk') || G.cows.some(c => c.r > .5 && Math.hypot(c.x - P.x, c.z - P.z) < 9)), 'Horn', ['KeyH'], 'People and cows step aside.', () => G.horned ? 1 : 0, 10],
   ['police', () => G.stars > 0, 'The police are after you', [], 'Get out of their sight and stay away until the stars stop blinking.', () => G.stars ? 0 : 1, 16],
   ['punch', P => !P.car && near(7, p => p.angry && p.st !== 'down'), 'Hit back', ['KeyF'], 'Keep pressing for a second and a third blow.', P => P.punchT > 0 ? 1 : 0, 12],
   ['map', () => MS_J.done > 0 && !MS_J.cur, 'Map', ['KeyM'], 'Choose any place in town and drive there, or jump there at once. Keys and settings are there too.', () => G.menu ? 1 : 0, 18],
