@@ -62,7 +62,8 @@ rodi.solids = [[0, 0, HEAP - 1.6, 1.1, .42]]; rodi.clear = []; rodi.r = 14;
 
 /* ---------- street lamps in two rows: black post with a ring, two arms with lanterns ---------- */
 export function lampPost(b, x, z, th) {
-  b.at2(x, 0, z, th, () => { const K = '#1d2023', Y = '#c9a03a'; b.box(.42, .3, .42, 0, 0, 0, '#8f8a7c'); b.cyl(.15, .09, .7, 0, .3, 0, K, { seg: 8 }); b.cyl(.075, .05, 5, 0, 1, 0, K, { seg: 8 }); for (const y of [1, 2.7, 5.1]) b.cyl(.11, .11, .07, 0, y, 0, Y, { seg: 8 }); for (const s of [-1, 1]) { rod(b, [0, 5.3, 0], [s * .42, 5.75, 0], .024, K, 5); rod(b, [s * .42, 5.75, 0], [s * .82, 5.62, 0], .024, K, 5); b.cyl(.05, .19, .12, s * .82, 5.48, 0, K, { seg: 8 }); b.cyl(.08, .15, .26, s * .82, 5.2, 0, '#fff0c8', { seg: 8, glow: 1 }); } b.cyl(.05, .005, .35, 0, 6, 0, Y, { seg: 6 }); });
+  b.at2(x, 0, z, th, () => { const K = '#1b1d1f', Y = '#c9a03a'; b.box(.42, .3, .42, 0, 0, 0, '#8f8a7c'); b.cyl(.13, .08, .7, 0, .3, 0, K, { seg: 8 }); b.cyl(.065, .045, 5, 0, 1, 0, K, { seg: 8 }); for (const y of [1, 4.3, 4.62]) b.cyl(.1, .1, .1, 0, y, 0, y > 4 ? Y : K, { seg: 8 });
+    for (const s of [-1, 1]) { let p = [0, 5.15, 0]; for (let i = 1; i <= 7; i++) { const a = Math.PI * (1 - i / 7), q = [s * (.42 + Math.cos(a) * .42), 5.35 + Math.sin(a) * .5, 0]; rod(b, p, q, .02, K, 4); p = q; } rod(b, [0, 4.75, 0], [s * .34, 5.2, 0], .013, Y, 4); b.cyl(.035, .035, .16, s * .84, 5.22, 0, Y, { seg: 6 }); b.cyl(.17, .06, .14, s * .84, 5.08, 0, K, { seg: 10 }); b.cyl(.33, .19, .16, s * .84, 4.92, 0, K, { seg: 10 }); b.cyl(.13, .17, .09, s * .84, 4.84, 0, '#fff0c8', { seg: 8, glow: 1 }); } b.cyl(.05, .005, .3, 0, 6, 0, Y, { seg: 6 }); });
 }
 /** the two roads as points of the open map */
 export const LAMPED = [[[251, -312], [343, -393], [439, -485], [481, -528]], [[-77, -547], [-63, -534], [-10, -495], [2, -487], [61, -446], [104, -416], [130, -397], [134, -395], [166, -372], [171, -369], [200, -348], [228, -329], [251, -312]]];
