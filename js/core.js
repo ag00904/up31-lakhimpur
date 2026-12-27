@@ -1,4 +1,4 @@
-import { SARAFA, MAIN, HOSP, KACH, slot } from './chaurai.js';
+import { SARAFA, MAIN, HOSP, KACH, STATION, slot } from './chaurai.js';
 // The packed middle of town. The free footprints leave holes along the shopping streets that the real ones do not have,
 // so the gaps are closed with invented shops, wall to wall, and the pavement gets its rows of parked motorcycles.
 import { hash, clamp } from './util.js';
@@ -37,8 +37,9 @@ export function fillCore(W, { along, nearestRoad, solidAt, nearBridge, inWater, 
   // the road from Guru Govind Singh Chowk to Saujanya Chowk has big trees and twin lamps instead of shops (news photo, October 2025)
   const [g0, g1] = ['Guru Govind Singh Chowk', 'Saujanya Chowk'].map(n => { const c = W.cross.find(q => q[2] === n); return { x: c[0], z: c[1], y: 0 }; }), leafy = W.leafy, green = p => leafy.some((q, i) => i && segDist([leafy[i - 1].x, leafy[i - 1].z], [q.x, q.z], p.x, p.z) < 9) && Math.min(Math.hypot(p.x - g0.x, p.z - g0.z), Math.hypot(p.x - g1.x, p.z - g1.z)) > 45;
   for (const e of W.edges) {
-    if (green(along(e, e.len / 2))) continue; const m = main(e); if (!m && (e.rank !== 1 || W.galis.has(e))) continue; const mid = along(e, e.len / 2), D = dens(mid.x, mid.z); const named = W.streets.some(t => t.line.some((p, i) => i && segDist(t.line[i - 1], p, mid.x, mid.z) < 7)) || e.rank === 3 && Math.hypot(mid.x - 1330, mid.z - 2200) < 230; /* Rajapur Chauraha: closed rows of shops in the photographs of June 2026 */ if (!named && D < (m ? .13 : .2)) continue; if (m) W.coreRoads.add(e);
-    const set = m ? 2.7 : .95; for (const side of [-1, 1]) for (let s = 1; s < e.len - 1;) {
+    if (green(along(e, e.len / 2))) continue; const m = main(e); if (!m && (e.rank !== 1 || W.galis.has(e))) continue; const mid = along(e, e.len / 2), D = dens(mid.x, mid.z); const named = W.streets.some(t => t.line.some((p, i) => i && segDist(t.line[i - 1], p, mid.x, mid.z) < 7)) || e.rank === 3 && Math.hypot(mid.x - 1330, mid.z - 2200) < 230; /* Rajapur Chauraha: closed rows of shops in the photographs of June 2026 */ const need = m ? .13 : .2, long = e.len > 110, here = []; /* a long road can start in the market and end in the fields: there the houses around each stretch of 25 m decide, not those at its middle */ if (long) for (let q = 0; q <= e.len / 25; q++) { const a = along(e, Math.min(e.len, q * 25 + 12)); here.push(dens(a.x, a.z) >= need || STATION.some((p, i) => i && segDist(STATION[i - 1], p, a.x, a.z) < 7)); }
+    if (!named && (long ? !here.some(Boolean) : D < need)) continue; if (m) W.coreRoads.add(e);
+    const set = m ? 2.7 : .95; for (const side of [-1, 1]) for (let s = 1; s < e.len - 1;) { if (long && !named && !here[Math.floor(s / 25)]) { s += 25 - s % 25 + .01; continue; }
       let done = false; const seed = hash(e.id * 7.7 + s * 3.1 + side); for (const w of [3.7 + seed * 2.6, 3.4]) { if (s + w > e.len + 1) continue; const a = along(e, s + w / 2), nx = Math.cos(a.h) * side, nz = -Math.sin(a.h) * side;
         for (const d of [8.5, 6, 4.2]) { const o = e.w / 2 + set + d / 2, fl = m ? 1 + (hash(seed * 91) < .86) + (hash(seed * 37) < .27) : 1 + (hash(seed * 91) < .6), b = { x: a.x + nx * o, z: a.z + nz * o, w: w + .04, d, th: Math.atan2(-nx, -nz), fl, kind: m || hash(seed * 53) < .3 ? 1 : 0, fh: 3.3, use: 0, part: false, fill: true }; if (!free(b)) continue; b.i = 800000 + n++; b.h = fl * 3.3 + .75; W.buildings.push(b); put(b); done = true; break; } if (done) { s += w; break; } }
       if (!done) s += 1; }

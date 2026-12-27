@@ -314,10 +314,25 @@ Hospital Road 20 and 23 (69 since the correction in section 16). Weaker computer
 | Parked | motorcycles | also cars and e-rickshaws in the sand | photographs of April and June 2026 |
 | Goods | crates | plywood, pipes, water tanks and tyres outside the shops that sell them, grey sheets over heaps, locked tin cabins | the same photographs; pipes and tanks are a guess |
 
-The photographs show two spots of a road of 780 m; where each thing stands is a guess. The school boards carry no name. Still missing: the wide sandy ground that one photograph shows in front of the shops, cycle trolleys,
-open drains with weeds, unplastered brick towers.
+The photographs show two spots of a road of 780 m; where each thing stands is a guess. The school boards carry no name. Still missing: cycle trolleys, unplastered brick towers.
 
 Hospital Road: families wait outside the shops, standing, talking or sitting on the kerb. Within 30 m of the player at one crossing at five in the evening: 21 before, 69 now. The old number was low mainly because of a mistake: at
 three crossings the game took the side lane for the street the player is on. Who waits and where is a guess.
 
 Race, 27 December 2026: the rivals stayed level with the player until the end and won by a few metres (the test player lost four of four on this version, and one of one on the one before). Now they fall back by half a stage towards the end: won twice in two tries, by about one stage of 190 m.
+
+## 17. The road past the railway station
+
+| Feature | Before | Now | From |
+|---|---|---|---|
+| Houses | almost none for 130 m, bare sand | closed rows of shops | the open map holds few outlines here; that a town road to a station is built up is a guess. The gap came from a mistake: a road was filled or left empty by the number of houses at its middle. Now every 25 m counts, so other long roads gained houses too |
+| Width | 7 m | 10 m with edge lines | reports of April and June 2026 on the widening from LRP to Manjhra, which name the railway station |
+| Autos, e-rickshaws | a few driving | 16 stand along the road, slightly slanted | reports of August 2026: they stand on the road up to the station, there is no stand, at Dharamshala crossing they are slanted |
+| People | few | as many as on Main Road | guess |
+
+No photograph of this road was found. Shops and stalls are invented except the names from the open map.
+
+Mela Road, second pass: sand from the tar to the houses, and along the houses a drain: under concrete slabs at shops and gates, open with weeds and litter elsewhere (photograph of June 2026 shows weeds, sand and a ditch at
+one spot; the slabs and the course are a guess). The drain is shallow: one cannot fall in.
+
+Found while testing, 27 December 2026: passers-by who stand about could be put on a spot where somebody already stood, up to five inside one another. Corrected; the crowd counts of sections 15 and 16 included such doubles. New counts within 30 m, one run each at five in the evening: Main Road 47, road to Sankata Devi 44, Kachehri Road 42, Hospital Road 44, Mela Road 19, the road at the station 50.
