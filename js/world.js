@@ -4,6 +4,7 @@ import { bosco } from './campus.js';
 import { mandi, MANDI, WALL } from './mandi.js';
 import { lrp, gandhi } from './civic.js';
 import { bus, FIXED as GROUND } from './adda.js';
+import { PLOTS as BHAWAN } from './vikas.js';
 import { PLOTS as SEVA, FIXED as TANKS } from './ashram.js';
 import { PLOTS as ROADSIDE } from './sadak.js';
 import { PLOTS as STATE, FIXED as WORKS } from './sarkar.js';
@@ -543,7 +544,7 @@ async function landmarks() {
     fixed('kooda1', kooda, 1721, -884.7, -2.272, 8, 1712.8, -891.6, 40); fixed('kooda2', kooda, 1664.7, -953.5, -.936, 8, 1656, -947, 40); fixed('kooda3', kooda, 1676.9, -773.8, -2.158, 8, 1667.9, -779.8, 40); }
   // the mohallas of js/basti.js: each plot faces the road that runs past the given point
   for (const [k, D, x, z, h, r] of [...FIXED, ...GROUND, ...STALLS, ...WORKS, ...TANKS]) { const n = nearestRoad(x + Math.sin(h) * r * .7, z + Math.cos(h) * r * .7, 1, 200, 0); S[k] = { x, z, h, r, road: { x: n.x, z: n.z, h: n.h, w: n.e.w } }; put(k, D, 90); }
-  for (const [k, D, x, z, gap] of [...PLOTS, ...LANES, ...OFFICES, ...MARKETS, ...STATE, ...ROADSIDE, ...SEVA, ['nahar', cafe, 937, 1391, .5]]) { const n = nearestRoad(x, z, /^(garhi|kv|ssb)/.test(k) ? 4 : 1, 60, 0), l = Math.hypot(x - n.x, z - n.z) || 1, u = (x - n.x) / l, v = (z - n.z) / l, o = n.e.w / 2 + gap; S[k] = { x: n.x + u * o, z: n.z + v * o, h: Math.atan2(-u, -v), r: D.r || 18, road: { x: n.x, z: n.z, h: n.h, w: n.e.w } }; for (const q of D.ditch || []) { NH.addDitch(S[k], q); n.e.ditch = true; } put(k, D, 60); }
+  for (const [k, D, x, z, gap] of [...PLOTS, ...LANES, ...OFFICES, ...MARKETS, ...STATE, ...ROADSIDE, ...SEVA, ...BHAWAN, ['nahar', cafe, 937, 1391, .5]]) { const n = nearestRoad(x, z, /^(garhi|kv|ssb)/.test(k) ? 4 : 1, 60, 0), l = Math.hypot(x - n.x, z - n.z) || 1, u = (x - n.x) / l, v = (z - n.z) / l, o = n.e.w / 2 + gap; S[k] = { x: n.x + u * o, z: n.z + v * o, h: Math.atan2(-u, -v), r: D.r || 18, road: { x: n.x, z: n.z, h: n.h, w: n.e.w } }; for (const q of D.ditch || []) { NH.addDitch(S[k], q); n.e.ditch = true; } put(k, D, 60); }
   // the new lamps of Main Road and Sankata Devi road, in two rows about twenty metres apart
   for (const line of LAMPED) { const posts = []; for (let i = 1, left = 12; i < line.length; i++) { const [a, c] = [line[i - 1], line[i]], L = Math.hypot(c[0] - a[0], c[1] - a[1]), h = Math.atan2(c[0] - a[0], c[1] - a[1]); let s = left; for (; s < L; s += 20) for (const d of [-1, 1]) { const m = nearestRoad(a[0] + (c[0] - a[0]) * s / L, a[1] + (c[1] - a[1]) * s / L, 1, 8, 0); if (!m) continue; const o = m.e.w / 2 + .55, x = m.x + Math.cos(h) * d * o, z = m.z - Math.sin(h) * d * o, r = nearestRoad(x, z, 0, 12, 0); if (r && r.d < r.e.w / 2 + .35 || solidAt(x, z, 0, .3)) continue; posts.push([x, z, h]); addSolid(x, z, .3, .3, h, 6); } left = s - L; }
     for (let i = 0; i < posts.length; i += 6) { const g = posts.slice(i, i + 6), x = g.reduce((t, p) => t + p[0], 0) / g.length, z = g.reduce((t, p) => t + p[1], 0) / g.length; place({ x, z, h: 0, r: 40 }, b => { for (const p of g) lampPost(b, p[0] - x, p[1] - z, p[2] + Math.PI); }); } W.lampPosts = [...W.lampPosts || [], ...posts]; }
