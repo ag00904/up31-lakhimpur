@@ -36,6 +36,7 @@ import { FRONT, FRONT_COLS, FRONT_ROWS, frontAtlas } from './fronts.js';
 import * as GD from './gaddha.js';
 import * as KH from './khuli.js';
 import { sarafa, hoardings, outside, signalAt } from './sarafa.js';
+import { melaRoad } from './melaroad.js';
 import { widths, trimFronts, turnFronts } from './chaurai.js';
 import { PLOTS, WET, SURF, COAT } from './basti.js';
 import { cafe } from './patri.js';
@@ -190,6 +191,7 @@ export async function loadWorld(scene, opt, progress) {
   const C = (x, z) => { const k = key(Math.floor((x - x0) / CH), Math.floor((z - z0) / CH)); let c = W.chunks.get(k); if (!c) { const i = k / 4096 | 0, j = k % 4096; W.chunks.set(k, c = { x: x0 + (i + .5) * CH, z: z0 + (j + .5) * CH, b: [], e: [], t: [], f: [], tw: [], y: [], w: [], n: [], group: null }); } return c; };
   if (core) loadYards(core, addSolid, (x, z, o) => C(x, z).y.push(o)); else for (const b of W.buildings) if (b.yard) C(b.x, b.z).y.push(...b.yard);
   W.outside = outside({ place: W.placeLater, nearestRoad, solidAt, addSolid });
+  W.mela = melaRoad({ place: W.placeLater, nearestRoad, solidAt, addSolid, trade: tradeAt, line: W.boards.streets.find(s => s.name === 'Mela Road').line, avoid: Object.values(W.sites).map(s => s.road).filter(Boolean) });
   NH.N.pts.forEach((a, i) => { const b = NH.N.pts[i + 1]; if (b) C((a.x + b.x) / 2, (a.z + b.z) / 2).n.push(i); }); for (const b of W.buildings) C(b.x, b.z).b.push(b); for (const q of W.plots) C(q[0], q[1]).w.push(q); for (const e of W.edges) { const m = along(e, e.len / 2); C(m.x, m.z).e.push(e); }
   for (const [x, z, t] of trees) { const X = x / 10, Z = z / 10; if (W.keep.some(k => Math.hypot(k.x - X, k.z - Z) < k.r) || W.lots?.some(f => f(X, Z)) || nearBridge(X, Z, 8.5) || (q => q && W.dual.has(q.e))(nearestRoad(X, Z, 2, 6.6, 0))) continue; C(X, Z).t.push([X, Z, t]); addSolid(X, Z, .7, .7, 0, 4); }
   const wet = f => { for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) if (inWater(f[0] + i / 4 * f[2], f[1] + j / 4 * f[3])) return true; return false; }; for (const f of map.fields) if (!wet(f) && !W.lots?.some(q => { for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) if (q(f[0] + i / 6 * f[2], f[1] + j / 6 * f[3])) return true; return false; }) && !W.keep.some(k => Math.hypot(k.x - f[0], k.z - f[1]) < k.r + 24)) C(f[0], f[1]).f.push(f); for (const t of map.towers) { C(...t).tw.push(t); addSolid(t[0], t[1], 5, 5, 0, 20); }
@@ -428,6 +430,8 @@ function finishBoards(opt) {
   const bare = []; for (const b of W.buildings) if (b.kind === 1 && !b.wide && !b.deep) { const m = fronts(b), c = Math.cos(b.th), s = Math.sin(b.th); for (let a = 0; a < m; a++) if (b.names?.[a] === undefined && !(a === 0 && b.use && !TX.BY_USE[b.use])) { const u = ((a + .5) / m - .5) * b.w; bare.push({ b, a, kind: a === 0 && b.use ? TX.BY_USE[b.use] : '', x: b.x + u * c + b.d / 2 * s, z: b.z - u * s + b.d / 2 * c }); } }
   hangLocal(bare, local, first); W.localNames = first; W.bare = bare.length; M.names.map = TX.nameAtlas(list, opt.aniso, opt.low, drawBoard); M.local.map = TX.nameAtlas(local.map(([t, k], i) => [t, k, first + i]), opt.aniso, opt.low, drawBoard, TX.LOCAL_COLS, TX.LOCAL_ROWS, .75);
 }
+/** what is sold behind this spot on the pavement: the kind of the nearest shop front within seven metres */
+const tradeAt = (x, z) => { let best = null, bd = 7; for (const b of W.buildings) { if (b.kind !== 1 || Math.abs(b.x - x) > 24 || Math.abs(b.z - z) > 24) continue; const c = Math.cos(b.th), s = Math.sin(b.th), k = fronts(b); for (let a = 0; a < k; a++) { const u = ((a + .5) / k - .5) * b.w, d = Math.hypot(b.x + u * c + b.d / 2 * s - x, b.z - u * s + b.d / 2 * c - z); if (d < bd) { bd = d; best = KH.trade(kindAt(b, a), W.names[b.names?.[a] ?? b.loc?.[a]]?.[2]) || 'none'; } } } return best; };
 const kindAt = (b, a) => { const real = b.names?.[a], loc = b.loc?.[a]; return real !== undefined ? W.names[real][3] : isOpen(b, a) ? loc !== undefined ? W.names[loc][3] : TX.BY_USE[b.use] || 'general' : 'shut'; };
 /** the open shops of a house: null, or for every front what is sold there (null where the front stays flat) */
 const openOf = b => b.open !== undefined ? b.open : b.open = KH.canOpen(b) ? Array.from({ length: fronts(b) }, (_, a) => KH.trade(kindAt(b, a), W.names[b.names?.[a] ?? b.loc?.[a]]?.[2])) : null;

@@ -14,7 +14,7 @@ What stands where in the game compared with the real city. For every place: firs
 | Main Road at the Tehsil, Hiralal Dharamshala | Good | The curved dharamshala in the bend of the overbridge, Hotel Ashirwad, the bank building with red fins, the long row before the tehsil, all from photographs | Exact plot of the bank (only the address and one photo) |
 | Sabzi Mandi | Started | The yellow gabled house and cream house from one photo, vegetables under sheets | The rest of the market |
 | Main Road, Sadar Chauraha | Started | Packed shop rows, named shops in their order | Individual buildings at the crossing |
-| Mela Road | Started | The V-Mart building, BPS School gate with its caged transformer and knot of wires (photos of June 2026) | The brick arcade houses, one by one |
+| Mela Road | Started | The V-Mart building, BPS School gate with its caged transformer and knot of wires (photos of June 2026); trees, old iron poles, parked cars and hardware goods (photo of April 2026, COMPONENTS.md section 16) | The brick arcade houses, one by one |
 | Hospital Road, Arya Kanya Chauraha | Started | Street after photos of November and December 2026, district hospital, new hospital of the Medical College (photo of December 2026), the hoardings and transformer corner at the crossing, District Women's Hospital (photo of May 2026), District Jail (photos of 2025 and 2026) | The small green shrine, CMO and malaria offices, the crossing at Lohia Bhawan |
 | Sankata Devi | Matched | Temple with its forecourt, gate and lane | Subhash Park, the crossing itself |
 | Kachahri Road, Company Bagh | Matched | Memorial Hall on its real plot, open ground beside it, Gandhi Park | GGIC, eye hospital crossing, Jawahar Market |

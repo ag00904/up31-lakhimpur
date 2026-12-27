@@ -33,6 +33,14 @@ export const shops = () => fronts();
 export const market = () => fronts().length;
 /** somebody already busy at a shop, for filling a street */
 export function customer(rnd) { const L = fronts(); if (!L.length) return null; for (let k = 0; k < 6; k++) { const f = pick(L), d = dist({ x: f.x, z: f.z }, P()); if (d < (rnd ? 5 : 16) || d > 78 || !stand(f) || G.peds.some(q => Math.abs(q.x - f.sx) < .9 && Math.abs(q.z - f.sz) < .9)) continue; const n = nearestRoad(f.sx, f.sz, 0, 14, 0); if (!n) continue; const side = Math.sign((f.sx - n.x) * Math.cos(n.h) - (f.sz - n.z) * Math.sin(n.h)) || 1; return { f, n, side }; } return null; }
+/** Hospital Road: the families of the sick outside the pharmacies, on their feet in twos and threes or sitting on the kerb. How many are put there; 0 when no place was found */
+export function waiting(rnd, inView) {
+  const L = fronts(); for (let k = 0; k < 6 && L.length; k++) { const f = pick(L), d = dist(f, P()); if (d < (rnd ? 4 : 30) || d > 60) continue; const sx = Math.cos(f.h), sz = -Math.sin(f.h), out = rand(1.5, 2.6), u = rand(-1.6, 1.6), x = f.x + Math.sin(f.h) * out + sx * u, z = f.z + Math.cos(f.h) * out + sz * u, m = nearestRoad(x, z, 1, 16, 0);
+    if (!m || m.e.lined !== 4 || m.d < m.e.w / 2 + .3 || solidAt(x, z, .5, .3) || G.peds.some(q => Math.abs(q.x - x) < 1.3 && Math.abs(q.z - z) < 1.3) || !rnd && dist({ x, z }, P()) < 38 && inView({ x, z })) continue;
+    const r = Math.random(), a = makePed(x, z, f.h + rand(-.6, .6), { y: 0 }); a.temper = 'calm'; if (r < .3) { a.sit = true; } else if (r < .45) { a.act = 'phone'; } else loiter(a); let n = 1;
+    for (const s of [-1, 1]) { const X = x + sx * s * .85, Z = z + sz * s * .85; if (Math.random() < .35 || solidAt(X, Z, .5, .25)) continue; const q = makePed(X, Z, a.sit ? f.h + rand(-.3, .3) : to({ x: X, z: Z }, a), { y: 0 }); q.temper = 'calm'; if (a.sit) q.sit = Math.random() < .7; else if (n === 1 && a.act !== 'phone') { a.act = q.act = 'talk'; a.move = null; a.h = to(a, q); } else loiter(q); n++; }
+    return n; } return 0;
+}
 export const shopping = (p, f) => { p.st = 'life'; p.er = { k: 'shop', f, x: f.sx, z: f.sz, s: 0, t: 0, n: rand(5, 13) }; };
 
 /** a spot on a road with shops, so that the crowd is where the shops are; and at a crossing most people keep to the street with the shops */

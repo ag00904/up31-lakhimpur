@@ -303,5 +303,19 @@ addresses. Rain with water standing on the road is not in the game.
 ## 15. Crowds in the market streets
 
 The photographs of November 2026 show Main Road full of people. Counted within 30 m of the player at five in the evening, one run each: Main Road 39 before and 50 now, the road to Sankata Devi 16 and 60, Kachehri Road 27 and 65,
-Hospital Road 20 and 23. Weaker computers (the game notices by itself) keep the old number. Hospital Road is still too empty.
+Hospital Road 20 and 23 (69 since the correction in section 16). Weaker computers (the game notices by itself) keep the old number.
 
+## 16. Mela Road
+
+| Feature | Before | Now | From |
+|---|---|---|---|
+| Trees | none | about 30 big shade trees on both sides, wherever a house leaves room | photograph of April 2026 |
+| Poles | concrete only | 24 old iron poles at the edge of the tar, brown and flaking, without lines, with square school boards hung on one corner | photograph of April 2026; report of June 2026: about 30 old poles still to be moved, some new ones without lines |
+| Parked | motorcycles | also cars and e-rickshaws in the sand | photographs of April and June 2026 |
+| Goods | crates | plywood, pipes, water tanks and tyres outside the shops that sell them, grey sheets over heaps, locked tin cabins | the same photographs; pipes and tanks are a guess |
+
+The photographs show two spots of a road of 780 m; where each thing stands is a guess. The school boards carry no name. Still missing: the wide sandy ground that one photograph shows in front of the shops, cycle trolleys,
+open drains with weeds, unplastered brick towers.
+
+Hospital Road: families wait outside the shops, standing, talking or sitting on the kerb. Within 30 m of the player at one crossing at five in the evening: 21 before, 69 now. The old number was low mainly because of a mistake: at
+three crossings the game took the side lane for the street the player is on. Who waits and where is a guess.

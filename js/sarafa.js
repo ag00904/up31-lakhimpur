@@ -7,7 +7,7 @@ import { stall } from './mainroad.js';
 import { SARAFA, MAIN, HOSP, KACH, slot } from './chaurai.js';
 const PAINT = ['#aaa69a', '#9c988c', '#b3afa3', '#8b877b'];
 /** points every d metres: { x, z, h, s } */
-function steps(L, d) { const o = []; let run = 0, next = 0; for (let i = 1; i < L.length; i++) { const [ax, az] = L[i - 1], [bx, bz] = L[i], l = Math.hypot(bx - ax, bz - az), h = Math.atan2(bx - ax, bz - az); for (; next < run + l; next += d) { const t = (next - run) / l; o.push({ x: ax + (bx - ax) * t, z: az + (bz - az) * t, h, s: next }); } run += l; } o.len = run; return o; }
+export function steps(L, d) { const o = []; let run = 0, next = 0; for (let i = 1; i < L.length; i++) { const [ax, az] = L[i - 1], [bx, bz] = L[i], l = Math.hypot(bx - ax, bz - az), h = Math.atan2(bx - ax, bz - az); for (; next < run + l; next += d) { const t = (next - run) / l; o.push({ x: ax + (bx - ax) * t, z: az + (bz - az) * t, h, s: next }); } run += l; } o.len = run; return o; }
 export function sarafa({ place, nearestRoad, solidAt, addSolid }) {
   const snap = q => { const f = nearestRoad(q.x, q.z, 1, 6, 0), n = f && f.e.lined === 2 && f.d < 1.6 ? f : { x: q.x, z: q.z, h: q.h, e: { w: 7 } }; const h = Math.cos(n.h - q.h) < 0 ? n.h + Math.PI : n.h; return { x: n.x, z: n.z, h, w: n.e.w, s: q.s }; }, P = steps(SARAFA, 2).map(snap), end = P.length * 2, off = (q, l, f = 0) => [q.x + Math.cos(q.h) * l + Math.sin(q.h) * f, q.z - Math.sin(q.h) * l + Math.cos(q.h) * f];
   // is there another road under this spot? then the line breaks off

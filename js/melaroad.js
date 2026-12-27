@@ -1,0 +1,40 @@
+// Mela Road after two press photographs: big shade trees in the sand on both sides, rusty iron poles left at the edge of the widened tar with school boards on them, a locked blue tin cabin, cars and
+// e-rickshaws standing in the sand, plywood, pipes and tyres outside the shops, something large under a grey sheet (April and June 2026). A report of June 2026 says that about thirty old poles were still
+// to be moved and that some new ones had no lines yet: so the iron poles here carry none. The photographs show two spots; where each thing stands along the road is a guess.
+import { hash } from './util.js';
+import { rod } from './chowks.js';
+import { leafyTree } from './trees.js';
+import { steps } from './sarafa.js';
+const TAU = Math.PI * 2, OUT = [2.4, 3, 1.9, 3.7, 4.4];
+export function melaRoad({ place, nearestRoad, solidAt, addSolid, line, avoid, trade }) {
+  const P = steps(line, 1), put = [], cars = [], spots = [], count = { trees: 0, poles: 0, goods: 0, cars: 0 };
+  /** a free spot beside the road: s metres along it, d the side, o metres from the tar */
+  const spot = (s, d, o, r, y = 0) => { const q = P[s], n = q && nearestRoad(q.x, q.z, 1, 9, 0); if (!n || n.e.lined !== 1) return null; const D = d * (n.e.w / 2 + o), x = n.x + Math.cos(q.h) * D, z = n.z - Math.sin(q.h) * D, m = nearestRoad(x, z, 0, 16, 0); if (!m || m.d < m.e.w / 2 + Math.min(o, r) - .05 || solidAt(x, z, y, r) || avoid.some(a => Math.hypot(a.x - x, a.z - z) < 8)) return null; return { x, z, h: q.h - d * Math.PI / 2, s }; };
+  const add = (p, draw) => put.push([p, draw]);
+  for (const d of [-1, 1]) {
+    for (let s = 16; s < P.length - 14; s += 34) { const k = s + (d > 0 ? 17 : 0) + Math.floor(hash(s + d) * 6), p = spot(k, d, .4, .3); if (!p || hash(k * 2.3) < .3) continue; count.poles++; spots.push({ ...p, h: p.h + d * Math.PI / 2, t: 9 }); addSolid(p.x, p.z, .3, .3, 0, 8); add(p, (b, sign) => ironPole(b, sign, k)); }
+    for (let s = 12; s < P.length - 12; s += 9) { const k = s + Math.floor(hash(s * 1.7 + d) * 5); if (hash(k * 3.9 + d) > .72) continue; for (const o of OUT) { const p = spot(k, d, o, .5); if (!p) continue; const room = [2, 1.4, .9].find(r => !solidAt(p.x, p.z, 4.2, r)); if (!room) continue; count.trees++; addSolid(p.x, p.z, .6, .6, 0, 4); add(p, b => leafyTree(b, 0, 0, 0, 3.9 + hash(k) * .9, (room > 1.8 ? 3 : room > 1 ? 2.4 : 1.9) + hash(k * 1.3) * .8, hash(k * 5) < .4 ? 1 : 0, k + d, .68 + hash(k * 7) * .22)); break; } }
+    for (let s = 14; s < P.length - 12; s += 13) { const k = s + Math.floor(hash(s * 2.1 + d) * 7), r = hash(k * 4.7 + d); if (r > .6) continue; const p = spot(k, d, 1.2, .8); if (!p || [-1.9, 1.9].some(u => solidAt(p.x + Math.cos(p.h) * u, p.z - Math.sin(p.h) * u, 0, .7))) continue; count.cars++; cars.push({ t: ['hatch', 'erick', 'wagonr', 'sedan', 'erick', 'suv'][r * 10 | 0], x: p.x, z: p.z, h: P[k].h + (d > 0 ? 0 : Math.PI), k: 'mela' }); }
+    let last = -99; for (let s = 10; s < P.length - 12; s += 3) { const k = s, g = spot(k, d, 1.6, .1), w = g && trade(g.x, g.z), t = /hardware/.test(w) ? [4, 0, 5][count.goods % 3] : w === 'furniture' ? 0 : /repair|cycle|auto/.test(w) ? 1 : 2 + k % 2; if (s - last < (t > 1 && t < 4 ? 60 : 9)) continue; for (const o of [2.7, 2.1, 3.3, 1.6, 1.2, 4]) { const p = spot(k, d, o, .55); if (!p || cars.some(c => Math.hypot(c.x - p.x, c.z - p.z) < 3.4) || [-1, 1].some(u => solidAt(p.x + Math.cos(p.h) * u, p.z - Math.sin(p.h) * u, 0, .35)) || ![1.2, 2.4, 3.6].some(e => solidAt(p.x - Math.sin(p.h) * e, p.z - Math.cos(p.h) * e, 1, .1))) continue; count.goods++; last = s; spots.push({ ...p, t }); addSolid(p.x, p.z, [1.6, 2, 2.8, 2, 3, 2][t], [.7, .75, 1.3, 1.3, .7, .9][t], p.h, [2, 1.1, 1.2, 2.2, 1, 1.3][t]); add(p, b => goods(b, t, k)); break; } }
+  }
+  // sixty metres of the road are one drawing
+  const G = new Map(); for (const q of put) { const i = Math.floor(q[0].s / 60); (G.get(i) ?? G.set(i, []).get(i)).push(q); }
+  for (const L of G.values()) { const c = L[L.length >> 1][0], o = { x: c.x, z: c.z, h: 0, r: 40 }; place(o, (b, sign) => { b.framed = true; for (const [p, draw] of L) b.at2(p.x - o.x, 0, p.z - o.z, p.h, () => draw(b, sign)); }); }
+  return { cars, count, spots };
+}
+function ironPole(b, sign, k) {
+  const lean = (hash(k) - .5) * .5, H = 8.6, C = ['#4d3a31', '#57443a', '#433833'][k % 3]; b.of('metal', () => { rod(b, [0, 0, 0], [lean, H, 0], .1, C, 8); b.box(1.5, .09, .09, lean * .93, H - .6, 0, '#40352f'); b.box(.9, .08, .08, lean * .87, H - 1.2, 0, '#40352f'); });
+  for (const [y, h, c] of [[.5, .55, '#8fb0bd'], [1.05, .9, '#cfcabc'], [1.95, .3, '#a3402f']]) b.cyl(.108, .108, h, lean * y / H, y, 0, c, { seg: 8 });
+  for (const u of [-.65, 0, .65]) b.cyl(.04, .05, .15, lean * .93 + u, H - .5, 0, '#e6e1d4', { seg: 6 });
+  // the boards face along the road, one corner up
+  for (const [s, y, r] of [[1, 3.3, .62], [-1, hash(k * 3) < .5 ? 3.3 : 4.2, .5]]) b.at2(lean * y / H, 0, 0, s * Math.PI / 2, () => { const z = .13, top = hash(k * 5 + s) < .5 ? '#b3262b' : '#1f4f94', low = hash(k * 7 + s) < .5 ? '#1c1f2b' : '#e9e6dc'; b.tri([-r, y, z], [r, y, z], [0, y + r, z], top); b.tri([r, y, z], [-r, y, z], [0, y - r, z], low); b.tri([r, y, z - .01], [-r, y, z - .01], [0, y + r, z - .01], '#c9c6bd'); b.tri([-r, y, z - .01], [r, y, z - .01], [0, y - r, z - .01], '#c9c6bd'); b.box(r * 1.3, r * .34, .01, 0, y - r * .17, z + .004, '#f1efe8'); sign('admission', 0, y - r * .15, z + .02, r * 1.25, 0, r * .3); });
+}
+function goods(b, t, k) {
+  const R = i => hash(k * 3.1 + i);
+  if (t === 0) { b.of('wood', () => { for (let i = 0; i < 6; i++) b.box(1.15 + R(i) * .2, 2.05 + R(i + 3) * .2, .022, (R(i + 6) - .5) * .24, .04, .28 - i * .05, ['#c99a62', '#a8743f', '#d8b480', '#8a5a33', '#e0c9a0', '#6f4428'][i], { rx: -.16 }); for (let i = 0; i < 6; i++) b.box(.05, 2.3, .05, .68 + i * .035, .02, .2 - i * .03, i % 2 ? '#b88a55' : '#7a4f2e', { rx: -.14 }); }); return; }
+  if (t === 1) { for (let i = 0; i < 3; i++) for (let y = 0, n = 3 + (R(i) * 3 | 0); y < n; y++) { const x = -.68 + i * .68 + (R(i * 5 + y) - .5) * .05; b.cyl(.31, .31, .19, x, y * .2, 0, y % 2 ? '#1c1c1e' : '#232326', { seg: 14 }); b.cyl(.17, .17, .004, x, y * .2 + .19, 0, '#0d0d0e', { seg: 10 }); } return; }
+  if (t === 2) { b.of('cloth', () => { const n = 9, w = 1.35, y = (i, j) => { const u = i / n * 2 - 1, v = j / 4 * 2 - 1; return 1.05 * Math.pow(Math.max(0, 1 - u ** 4), .5) * Math.pow(Math.max(0, 1 - v ** 4), .5) * (.86 + hash(i * 3 + j * 7 + k) * .2); }, p = (i, j) => [(i / n * 2 - 1) * w, y(i, j), (j / 4 * 2 - 1) * .62]; for (let i = 0; i < n; i++) for (let j = 0; j < 4; j++) b.quad(p(i, j + 1), p(i + 1, j + 1), p(i + 1, j), p(i, j), ['#8f918c', '#7f817c', '#999b95'][(i * 3 + j) % 3]); }); for (const x of [-.7, 0, .7]) rod(b, [x, .02, .68], [x, .95, .3], .012, '#c9b98a', 4); return; }
+  if (t === 3) { const C = ['#3f7ba6', '#4a86ab', '#5a7f72'][k % 3]; for (const x of [-.8, .8]) for (const z of [-.45, .45]) b.box(.22, .2, .22, x, 0, z, '#9a5038'); b.of('metal', () => { b.box(1.9, 1.85, 1.2, 0, .2, 0, C); for (let i = 0; i < 12; i++) b.box(.02, 1.8, .02, -.88 + i * .16, .22, .61, '#2f6288'); b.box(2.05, .05, 1.4, 0, 2.05, 0, '#6f7f88'); b.box(.08, .1, .04, .1, 1, .63, '#b9a13a'); }); return; }
+  if (t === 4) { for (const x of [-1, 1]) for (const z of [-.28, .28]) b.box(.05, .95, .05, x, 0, z, '#4a4e52'); for (let y = 0; y < 3; y++) { for (const x of [-1, 1]) b.box(.05, .04, .56, x, .12 + y * .3, 0, '#4a4e52'); for (let i = 0; i < 6; i++) rod(b, [-1.45 + R(y * 6 + i) * .15, .19 + y * .3, -.22 + i * .088], [1.4 + R(y + i * 3) * .12, .19 + y * .3, -.22 + i * .088], .038, ['#dfe0dc', '#8f979c', '#c8752f'][y], 7); } return; }
+  for (const [x, r, h, c] of [[-.52, .42, 1.05, '#17181a'], [.42, .36, .9, k % 2 ? '#e4e2da' : '#1b1c1f']]) { b.cyl(r, r, h, x, 0, 0, c, { seg: 16 }); for (let i = 1; i < 5; i++) b.cyl(r + .012, r + .012, .03, x, h * i / 5, 0, c, { seg: 16 }); b.cyl(r * .5, r * .95, .14, x, h, 0, c, { seg: 16 }); b.cyl(r * .4, r * .4, .06, x, h + .14, 0, c === '#e4e2da' ? '#2a5fa8' : '#26282c', { seg: 12 }); }
+}
