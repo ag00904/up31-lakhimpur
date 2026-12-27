@@ -15,11 +15,11 @@ What stands where in the game compared with the real city. For every place: firs
 | Sabzi Mandi | Started | The yellow gabled house and cream house from one photo, vegetables under sheets | The rest of the market |
 | Main Road, Sadar Chauraha | Started | Packed shop rows, named shops in their order | Individual buildings at the crossing |
 | Mela Road | Started | The V-Mart building, BPS School gate with its caged transformer and knot of wires (photos of June 2026) | The brick arcade houses, one by one |
-| Hospital Road, Arya Kanya Chauraha | Started | Street after photos of November and December 2026, district hospital, the hoardings and transformer corner at the crossing | The small green shrine, women's hospital |
+| Hospital Road, Arya Kanya Chauraha | Started | Street after photos of November and December 2026, district hospital, new hospital of the Medical College (photo of December 2026), the hoardings and transformer corner at the crossing | The small green shrine, women's hospital |
 | Sankata Devi | Matched | Temple with its forecourt, gate and lane | Subhash Park, the crossing itself |
 | Kachahri Road, Company Bagh | Matched | Memorial Hall on its real plot, open ground beside it, Gandhi Park | GGIC, eye hospital crossing, Jawahar Market |
-| Civil Lines, court, Police Line | Started | Court, Police Line, Christ Church | Collectorate, zila panchayat |
-| Bus station road, Nai Basti | Started | The wide open drain, old roadways building, the Ashok pillar (from the municipal drawing of July 2026; its exact spot is a guess) | Nagar Palika, taxi stand |
+| Civil Lines, court, Police Line | Started | Court, Police Line, Christ Church, the two twelve-storey blocks of police flats (photos of 2026) | Collectorate, zila panchayat |
+| Bus station road, Nai Basti | Started | The wide open drain, old roadways building, the Ashok pillar (from the municipal drawing of July 2026; its exact spot is a guess) | Photo of the front of the Nagar Palika (stands at its address, look is a guess), taxi stand |
 | GIC, Guru Govind Singh Chowk | Matched | The chowk, City Center building, GIC wall, open gym and ball court (photos of 2024 to 2026) | GIC building, Lohia Bhawan, women's hospital |
 | Vikas Bhawan, Saujanya Chowk, Maharaj Nagar | Matched | Saujanya Chowk, the divided road with its lamps and trees | Vikas Bhawan (no photo of its front found), malls |
 | Kheri Road, Awas Vikas | Started | Don Bosco School | Colony parks |
@@ -34,8 +34,8 @@ What stands where in the game compared with the real city. For every place: firs
 | Mukti Dham, Nighasan Road bridge | Started | White and brick red gate with the black board, small arch (photo of February 2026) | Its exact spot is a guess: beside the Ul bridge |
 | Imli Chauraha | Good | The great tree on its round platform, from an aerial picture | Houses round the crossing |
 | Nahar Patri, the city canal | Good | The canal through the whole city, 5.7 km with 13 bridges, and the road on each bank; the cafe behind Don Bosco (news photos of August 2026) | Which posts, trees and shops stand where; Kanchanpuri and Gyan Sthali Academy |
-| Mishrana | Basic | | Google shows only news pictures of other places so far |
 | Naurangabad, Idgah | Started | The Idgah ground of Naurangabad and, since 27 December 2026, the separate Idgah Masjid on Behjam Road (both are in the list of prayer times of March 2026) | The real look of both |
+| YDC Road | Started | Yuvraj Dutt College on its real outline (photo of May 2026), its gate | Other wings of the college, shops one by one |
 | Mishrana | Started | Mudia Mahant Mandir, Mathura Bhawan, Saraswati Shishu Mandir, police chowki | Looks of the school and the police post, exact plots |
 | Babu Ram Sarraf Nagar | Started | One lane after a photo | Its exact place (put in Bahadur Nagar) |
 | Purani Galla Mandi | Started | Three wholesale shops with sacks | Everything, no photo found |
@@ -70,3 +70,5 @@ Since the fifth round every ordinary building also has an age. New ones have til
 Raniganj gali behind the gate, Purani Galla Mandi, Garhi Road, Mishrana, Leela Kuan, Gandhi Vidyalaya road, Bahadur Nagar, Idgah, Jawahar Market, Gola Road, Lohia Bhawan, Vikas Bhawan, Collectorate, Nagar Palika, women's hospital, police Bolero and UP Roadways bus of the Lakhimpur depot, sugar cane trucks and trolleys.
 
 Mohallas, second set, since 27 December 2026 (js/galiyan.js). From news photographs: the drain beside DC Road (pavers, kerb, two concrete walls, black water, chain posts in black and yellow, shrubs, painted wall), now a real opening in the ground about 1.5 m wide and 1 m deep that one can fall into; the same for Nai Basti; the lane of Babu Ram Sarraf Nagar with the blue shop, puddles and rubbish along a brick wall; the waste plot in the Sabzi Mandi with the papaya seller; Mathura Bhawan with its yellow front, carved black door and the shelves of Ramlila costumes (upper floor, windows and crowns are guesses); an overgrown stretch of the canal with madar leaves and white plastic. Only name and place are known, the look is a guess: Saraswati Shishu Mandir, Mishrana police chowki, Idgah Masjid. The mohalla names on the map and under the small map (js/ilaka.js) come from addresses of real shops; the borders are not known.
+
+Public buildings since 27 December 2026 (js/bhavan.js). From news photographs: the front of Yuvraj Dutt College (galleries behind paired round columns, tower with three pierced strips and the emblem, thin pink porch slab, notice board bay, wavy white wall), its iron gate, the new hospital of the Medical College (rows of blue windows, dark red bands, open galleries, OPD porch, black and yellow kerbs) and the police flats (twelve floors on stilts, grey fins, stair tower, red generator boxes). Guesses: the exact plots of the gate, the hospital block and the flats, the plan and every room inside, and the whole look of the Nagar Palika.
