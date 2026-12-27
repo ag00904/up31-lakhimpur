@@ -394,6 +394,17 @@ Known: behind the goods at the third tea delivery there is a narrow pocket; a sc
 | Traffic | thin, as in the country | as in the town | guess |
 
 Speed, one run each: a frame of the simulation takes 1.1 to 1.9 ms (0.8 to 1.2 before). For the first 100 m after the canal the divider is missing, because side roads follow one another closely there.
-Still missing: houses with their fronts broken off, the ATM cabins of the banks by name, Rajapur Chauraha itself from photographs, the wider culvert.
+Still missing: houses with their fronts broken off, the ATM cabins of the banks by name, the wider culvert.
 
 Tea delivery: the test player failed 2 of 11 deliveries. Both times it had fallen off and stood behind the corner of a wall, pressing the key for a vehicle on the other side. The player can walk away there in most directions; the test player has been corrected, not the game.
+
+## 22. Rajapur Chauraha
+
+| Feature | Before | Now | From |
+|---|---|---|---|
+| Under the flyover, in front of the banks | sand with small trees behind a barrier | open dark tar for about 70 m, one can walk and drive across between the piers | photograph of June 2026: tar in the shade of the deck, people standing on it, a food cart at its edge. The length is a guess |
+| Carts | none | food, juice and fruit carts, a tin cabin, with sellers from nine to ten in the evening | the photograph shows one cart; the others are a guess |
+| Tin shed | none | blue corrugated sheet between two piers | the photograph shows blue corrugated sheet under the deck at the right; what it belongs to is a guess |
+| Waiting | roadways buses in front of the banks | also e-rickshaws and autos under the deck | buses: report of June 2026 and photograph; rickshaws under the deck: a guess |
+
+The bank buildings, coloured houses and buses were already built after this photograph (js/sarkar.js). Traffic was watched for two minutes: nothing got stuck. Still missing: the white private buses with curtains, repair work at the roadside, the lamps of the flyover being out of order (report of December 2026).

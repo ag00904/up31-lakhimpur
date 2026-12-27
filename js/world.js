@@ -40,7 +40,7 @@ import { melaRoad } from './melaroad.js';
 import { stationRoad } from './stationroad.js';
 import { garhiRoad } from './garhi.js';
 import { nighasanRoad } from './nighasan.js';
-import { rajapurRoad } from './rajapur.js';
+import { rajapurRoad, under } from './rajapur.js';
 import { busRoad, hedge, schoolwall } from './busroad.js';
 import { STATION, BUS, VIDYA, KHERI, RAJAPUR } from './chaurai.js';
 import { widths, trimFronts, turnFronts } from './chaurai.js';
@@ -202,7 +202,7 @@ export async function loadWorld(scene, opt, progress) {
 { const kit = { place: W.placeLater, nearestRoad, solidAt, addSolid, avoid: Object.values(W.sites).map(s => s.road).filter(Boolean) };
     W.mela = melaRoad({ ...kit, trade: tradeAt, line: W.boards.streets.find(s => s.name === 'Mela Road').line }); W.stand = stationRoad({ ...kit, line: STATION }); W.wait = busRoad({ ...kit, line: BUS, noses: W.noses }); W.garhi = garhiRoad(kit);
     { const line = W.boards.streets.find(s => s.name === 'Nighasan Road').line; W.nighAt = { x: 5, z: -1317 }; W.nigh = nighasanRoad({ ...kit, line, names: W.nameAt }); W.nighEdge = melaRoad({ ...kit, trade: tradeAt, line, red: true }); }
-    W.kheri = rajapurRoad({ ...kit, line: RAJAPUR, near: KHERI, trade: tradeAt }); }
+    W.kheri = rajapurRoad({ ...kit, line: RAJAPUR, near: KHERI, trade: tradeAt }); W.kheri.cars.push(...DECKS.flatMap(d => d.waiting || [])); }
   NH.N.pts.forEach((a, i) => { const b = NH.N.pts[i + 1]; if (b) C((a.x + b.x) / 2, (a.z + b.z) / 2).n.push(i); }); for (const b of W.buildings) C(b.x, b.z).b.push(b); for (const q of W.plots) C(q[0], q[1]).w.push(q); for (const e of W.edges) { const m = along(e, e.len / 2); C(m.x, m.z).e.push(e); }
   for (const [x, z, t] of trees) { const X = x / 10, Z = z / 10; if (W.keep.some(k => Math.hypot(k.x - X, k.z - Z) < k.r) || W.lots?.some(f => f(X, Z)) || nearBridge(X, Z, 8.5) || (q => q && W.dual.has(q.e))(nearestRoad(X, Z, 2, 6.6, 0))) continue; C(X, Z).t.push([X, Z, t]); addSolid(X, Z, .7, .7, 0, 4); }
   const wet = f => { for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) if (inWater(f[0] + i / 4 * f[2], f[1] + j / 4 * f[3])) return true; return false; }; for (const f of map.fields) if (!wet(f) && !W.lots?.some(q => { for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) if (q(f[0] + i / 6 * f[2], f[1] + j / 6 * f[3])) return true; return false; }) && !W.keep.some(k => Math.hypot(k.x - f[0], k.z - f[1]) < k.r + 24)) C(f[0], f[1]).f.push(f); for (const t of map.towers) { C(...t).tw.push(t); addSolid(t[0], t[1], 5, 5, 0, 20); }
@@ -669,11 +669,12 @@ function overbridge(S, place) {
 function flyover(D, S, place) {
   const e = D.e, len = e.len, at = s => { const a = along(e, clamp(s - 2, 0, len)), b = along(e, clamp(s + 2, 0, len)), q = along(e, clamp(s, 0, len)); return { x: q.x, z: q.z, h: Math.atan2(b.x - a.x, b.z - a.z), y: lift(e, s) }; }, open = s => airy(s, e);
   const off = (s, l) => { const q = at(s); return [q.x + Math.cos(q.h) * l, q.z - Math.sin(q.h) * l, q]; }, rail = (s, l, w, h, b) => { const [ax, az] = off(s, l), [bx, bz] = off(Math.min(len, s + 5), l); addSolid((ax + bx) / 2, (az + bz) / 2, w, Math.hypot(bx - ax, bz - az) + .04, Math.atan2(bx - ax, bz - az), h, b); };
-  const cross = (n => { let b = 0, d = 1e9; for (let s = 0; s < len; s += 2) { const q = along(e, s), l = Math.hypot(q.x - n.x, q.z - n.z); if (l < d) { d = l; b = s; } } return b; })(along(D.under, D.under.len / 2)), gap = s => Math.abs(s - cross) < 14; // the crossing below stays open
+  const cross = (n => { let b = 0, d = 1e9; for (let s = 0; s < len; s += 2) { const q = along(e, s), l = Math.hypot(q.x - n.x, q.z - n.z); if (l < d) { d = l; b = s; } } return b; })(along(D.under, D.under.len / 2)), yard = /^Raj/.test(D.name) ? 74 : 14 /* at Rajapur the tar runs on under the deck in front of the banks (photo of June 2026) */, gap = s => s > cross - 14 && s < cross + yard;
   for (let s = 0; s < len; s += 5) { const y = Math.max(lift(e, s), lift(e, s + 5)); if (y < .25) continue; for (const d of [-1, 1]) { rail(s, d * (D.half + .1), .3, y + .95, open(s + 2.5) ? y - 1.5 : -9); if (!gap(s + 2.5)) rail(s, d * (D.half + .75), .5, .95); } }
   const edge = [0, len].map((_, i) => { let s = i ? len : 0; while (!open(s)) s += i ? -.5 : .5; return s; }); for (const s of edge) { const [x, z, q] = off(s, 0); addSolid(x, z, D.half * 2, .6, q.h, q.y - 1.5); }
   const piers = [], n0 = Math.round((edge[1] - edge[0]) / 26); for (let i = 1; i < n0; i++) { let s = edge[0] + (edge[1] - edge[0]) * i / n0; if (Math.abs(s - cross) < 11) s = cross + (s < cross ? -11.5 : 11.5); piers.push(s); for (const l of [-2.6, 2.6]) { const [x, z, q] = off(s, l); addSolid(x, z, 1.9, 1.5, q.h, q.y - 1.5); } }
   const n = Math.ceil(len / 100), F = { at, open, piers, len, gap, half: D.half }; for (let i = 0; i < n; i++) { const s0 = i * 100, s1 = Math.min(len, s0 + 100), c = at((s0 + s1) / 2); place({ x: c.x, z: c.z, h: 0 }, (b, sign) => flyoverPiece(b, sign, F, s0, s1, c)); }
+  if (yard > 14) { const spots = under(place, addSolid, s => at(cross + s), piers.map(s => s - cross), yard); D.waiting = spots; W.keepers = spots.keep; }
   const gl = newFlat(); for (let s = 30; s < len; s += 30) { if (lift(e, s) < .3) continue; const b = gl.pos.length / 3; for (const [a, c, u, v] of [[-8, -5.6, 0, 0], [-8, 5.6, 1, 0], [8, 5.6, 1, 1], [8, -5.6, 0, 1]]) { const [x, z] = off(s + a, c); gl.pos.push(x, lift(e, s + a) + .24, z); gl.nor.push(0, 1, 0); gl.uv.push(u, v); gl.col.push(1, 1, 1); } gl.idx.push(b, b + 1, b + 2, b, b + 2, b + 3); } const g = new THREE.Mesh(flat(gl), M.glow); g.renderOrder = 3; W.scene.add(g);
   const m = at(cross), u = nearestOn(W.edges[[...D.lanes].find(k => W.edges[k].u === D.under.u || W.edges[k].v === D.under.u)], m.x, m.z); S['fly' + D.name.slice(0, 3).toLowerCase()] = { x: m.x, z: m.z, r: 30, h: m.h, road: { x: u.x, z: u.z, h: m.h, w: 7 } };
 }
