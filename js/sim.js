@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { ditchAt } from './nahar.js';
 import { W, pushOut, nearestRoad, along, route, inWater, lineClear, solidAt, floorAt } from './world.js';
 import { TRUCKS } from './mandi.js';
 import * as ANIMALS from './animals.js';
@@ -13,7 +14,7 @@ export const fwd = h => [Math.sin(h), Math.cos(h)];
 const apart = (a, b, m = 2) => Math.abs((a.y || 0) - (b.y || 0)) > m;
 /** keep a vehicle on the road surface and tilt it with the slope */
 function settle(v, dt) {
-  const f = floorAt(v.x, v.z, v.y); if (v.y - f > .6) { v.vy = (v.vy || 0) - 14 * dt; v.y = Math.max(f, v.y + v.vy * dt); } else { v.y = f; v.vy = 0; }
+  let f = floorAt(v.x, v.z, v.y); if (f < -.4 && ditchAt(v.x, v.z)) f = -.4; /* a drain is too narrow to swallow a car: the wheels on one side drop in */ if (v.y - f > .6) { v.vy = (v.vy || 0) - 14 * dt; v.y = Math.max(f, v.y + v.vy * dt); } else { v.y = f; v.vy = 0; }
   const [fx, fz] = fwd(v.h), L = v.T.len * .4; v.tilt = v.y > .01 || f > 0 ? damp(v.tilt || 0, -Math.atan2(floorAt(v.x + fx * L, v.z + fz * L, v.y + .5) - floorAt(v.x - fx * L, v.z - fz * L, v.y + .5), L * 2), 12, dt) : 0;
 }
 

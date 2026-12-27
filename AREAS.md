@@ -35,7 +35,9 @@ What stands where in the game compared with the real city. For every place: firs
 | Imli Chauraha | Good | The great tree on its round platform, from an aerial picture | Houses round the crossing |
 | Nahar Patri, the city canal | Good | The canal through the whole city, 5.7 km with 13 bridges, and the road on each bank; the cafe behind Don Bosco (news photos of August 2026) | Which posts, trees and shops stand where; Kanchanpuri and Gyan Sthali Academy |
 | Mishrana | Basic | | Google shows only news pictures of other places so far |
-| Naurangabad, Idgah | Started | The Idgah ground | Its real look and plot |
+| Naurangabad, Idgah | Started | The Idgah ground of Naurangabad and, since 27 December 2026, the separate Idgah Masjid on Behjam Road (both are in the list of prayer times of March 2026) | The real look of both |
+| Mishrana | Started | Mudia Mahant Mandir, Mathura Bhawan, Saraswati Shishu Mandir, police chowki | Looks of the school and the police post, exact plots |
+| Babu Ram Sarraf Nagar | Started | One lane after a photo | Its exact place (put in Bahadur Nagar) |
 | Purani Galla Mandi | Started | Three wholesale shops with sacks | Everything, no photo found |
 | Bahadur Nagar | Basic | | No photos found yet |
 
@@ -66,3 +68,5 @@ Since the fifth round every ordinary building also has an age. New ones have til
 ## Waiting for a photo search (needs a browser that can open Google Images)
 
 Raniganj gali behind the gate, Purani Galla Mandi, Garhi Road, Mishrana, Leela Kuan, Gandhi Vidyalaya road, Bahadur Nagar, Idgah, Jawahar Market, Gola Road, Lohia Bhawan, Vikas Bhawan, Collectorate, Nagar Palika, women's hospital, police Bolero and UP Roadways bus of the Lakhimpur depot, sugar cane trucks and trolleys.
+
+Mohallas, second set, since 27 December 2026 (js/galiyan.js). From news photographs: the drain beside DC Road (pavers, kerb, two concrete walls, black water, chain posts in black and yellow, shrubs, painted wall), now a real opening in the ground about 1.5 m wide and 1 m deep that one can fall into; the same for Nai Basti; the lane of Babu Ram Sarraf Nagar with the blue shop, puddles and rubbish along a brick wall; the waste plot in the Sabzi Mandi with the papaya seller; Mathura Bhawan with its yellow front, carved black door and the shelves of Ramlila costumes (upper floor, windows and crowns are guesses); an overgrown stretch of the canal with madar leaves and white plastic. Only name and place are known, the look is a guess: Saraswati Shishu Mandir, Mishrana police chowki, Idgah Masjid. The mohalla names on the map and under the small map (js/ilaka.js) come from addresses of real shops; the borders are not known.

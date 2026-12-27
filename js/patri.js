@@ -6,7 +6,7 @@ import { G, puff } from './sim.js';
 import { act } from './acts.js';
 import { rod } from './chowks.js';
 import { at, crew, walker, man, lady, sit } from './jagah.js';
-import { N, canalAt, canalFloor } from './nahar.js';
+import { N, canalAt, canalFloor, ditchAt } from './nahar.js';
 import { hash, pick } from './util.js';
 const say = t => G.hooks.toast(t), P = () => G.player;
 
@@ -52,8 +52,8 @@ export const PARKED = [['scooter', K, -3.2, -.6, .3], ['bike', K, -2.1, -.7, .1]
 let wetT = 0;
 /** falling into the canal, on foot or with a vehicle */
 export function tick(dt) {
-  const p = P(), q = !G.room && !(p.y < -10) && canalAt(p.x, p.z), deep = q && p.y < -.7 && canalFloor(p.x, p.z) < -.8; wetT -= dt; p.wade = !!deep && !p.car;
-  if (!deep) { p.inWater = false; return; } if (!p.inWater) { p.inWater = true; if (wetT < 0) { wetT = 25; say(p.car ? 'Into the canal! Reverse up the bank, or get out and climb.' : 'Black water up to the waist. Walk up the bank to get out.'); } G.hooks.sfx('crash', .25); for (let i = 0; i < 14; i++) puff(p.x + (hash(i) - .5) * 1.6, -.7, p.z + (hash(i * 3) - .5) * 1.6, 'dust'); }
+  const p = P(), q = !G.room && !(p.y < -10) && (ditchAt(p.x, p.z) || canalAt(p.x, p.z)), deep = q && p.y < -.7 && canalFloor(p.x, p.z) < -.8; wetT -= dt; p.wade = !!deep && !p.car;
+  if (!deep) { p.inWater = false; return; } if (!p.inWater) { p.inWater = true; if (wetT < 0) { wetT = 25; say(ditchAt(p.x, p.z) ? 'Into the open drain! It smells the way it looks. Climb out at the side.' : p.car ? 'Into the canal! Reverse up the bank, or get out and climb.' : 'Black water up to the waist. Walk up the bank to get out.'); } G.hooks.sfx('crash', .25); for (let i = 0; i < 14; i++) puff(p.x + (hash(i) - .5) * 1.6, -.7, p.z + (hash(i * 3) - .5) * 1.6, 'dust'); }
 }
 export function spots(spot, eat, { heal, facing, pay, once }) {
   const s = at(K, 0, 0).h; eat({ ...at(K, 3.4, -7.4), y: F, r: 1.7, look: s + Math.PI }, 'Eat a plate of steamed momos', 60, 40, 'Eight momos and red chutney that makes your eyes run. Health up.'); eat({ ...at(K, 7.6, .2), r: 1.6, look: s + Math.PI }, 'Eat chowmein from the cart', 40, 30, 'Cabbage, vinegar, a lot of chilli, out of a paper plate. Health up.');

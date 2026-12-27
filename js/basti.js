@@ -1,6 +1,6 @@
 // The mohallas as the news photographs of 2025 and 2026 show them: Garhi Road with stalls under sheets and fresh asphalt, the dug-up road at
-// Baksa Market, the wholesale row of Purani Galla Mandi, the wide open drain of Nai Basti, a lane under water in Hidayat Nagar, the rubbish plot
-// of Shiv Colony with its cow and cane trolley, the poster wall over the drain on DC Road, and the Idgah of Naurangabad.
+// Baksa Market, the wholesale row of Purani Galla Mandi, a lane under water in Hidayat Nagar, the rubbish plot
+// of Shiv Colony with its cow and cane trolley, and the Idgah of Naurangabad. More of them in galiyan.js.
 // The looks follow the photographs; on which plot each one stands, all of the Galla Mandi and the Idgah are guesses. Local metres, z = 0 at the road, the place lies towards -z.
 import * as THREE from 'three';
 import { G } from './sim.js';
@@ -14,7 +14,7 @@ import { hash, pick, rand, TAU } from './util.js';
 const P = () => G.player, say = t => G.hooks.toast(t);
 
 /** [key, drawing, a point near the plot, metres between the road edge and z = 0]; the plot faces the road from the side the point is on */
-export const PLOTS = [['garhi1', stalls, 20, -1420, .5], ['garhi2', stalls, 62, -1615, .5], ['ssb', ssb, 190, -2030, 1.5], ['kv', kv, 172, -2130, 1.5], ['baksa1', trench, 418, -574, .4], ['baksa2', trench, 250, -688, .4], ['galla', galla, 299, -318, .6], ['naibasti', nala, 384, 170, .9], ['dcwall1', poster, 897, 660, 1.2], ['dcwall2', poster, 872, 722, 1.2], ['shivcolony', kachra, -570, 588, .8], ['idgah', idgah, 2092, -503, 1]];
+export const PLOTS = [['garhi1', stalls, 20, -1420, .5], ['garhi2', stalls, 62, -1615, .5], ['ssb', ssb, 190, -2030, 1.5], ['kv', kv, 172, -2130, 1.5], ['baksa1', trench, 418, -574, .4], ['baksa2', trench, 250, -688, .4], ['galla', galla, 299, -318, .6], ['shivcolony', kachra, -570, 588, .8], ['idgah', idgah, 2092, -503, 1]];
 /** a lane under water: drawn on the lane itself, its heading is that of the lane */
 export const WET = [['hidayat1', paani, 1500, -872], ['hidayat2', paani, 1541, -917]];
 /** what the streets are covered with: freshly laid asphalt, new concrete, or bare sand where the paving is gone */
@@ -23,8 +23,8 @@ export const COAT = { new: [[.17, .17, .185], 0, .5], cc: [[.86, .84, .8], 1.5, 
 
 const box = (n, f) => (b, ...a) => b.of(n, () => f(b, ...a)), soil = (b, w, d, x, z, c = '#9a7a56', y = .02) => b.of('soil', () => b.box(w, .03, d, x, y, z, c));
 /** standing water: a wet dark rim that fades into the ground, and the sky in the middle */
-const pool = (b, x, z, r, sx, sz, y = .06, c = '#5b564a') => { const n = 18, Q = (i, m) => { const a = i / n * TAU, k = r * m * (.8 + Math.sin(a * 2 + x * 5) * .12 + Math.sin(a * 3 + z * 3) * .1 + hash(x * 3 + z * 7 + i % n) * .06); return [x + Math.cos(a) * k * sx, z + Math.sin(a) * k * sz]; }; for (const [m, k, d] of [[1.2, '#8f836c', 0], [1.08, '#7a7262', .003], [.98, '#6a675e', .006], [.86, '#686a69', .009], [.6, '#70767a', .012]]) for (let i = 0; i < n; i++) { const [u, v] = Q(i, m), [a, q] = Q(i + 1, m); b.tri([x, y + d, z], [a, y + d, q], [u, y + d, v], k); } };
-const RAG = ['#e8e6e0', '#d9d4c4', '#2b2b30', '#cfe0ea', '#c8372f', '#e8b530', '#3f78b0', '#d95a8a', '#8fae5a', '#7a5a3a', '#e07a2a', '#b9c2c6'];
+export const pool = (b, x, z, r, sx, sz, y = .06, c = '#5b564a') => { const n = 18, Q = (i, m) => { const a = i / n * TAU, k = r * m * (.8 + Math.sin(a * 2 + x * 5) * .12 + Math.sin(a * 3 + z * 3) * .1 + hash(x * 3 + z * 7 + i % n) * .06); return [x + Math.cos(a) * k * sx, z + Math.sin(a) * k * sz]; }; for (const [m, k, d] of [[1.2, '#8f836c', 0], [1.08, '#7a7262', .003], [.98, '#6a675e', .006], [.86, '#686a69', .009], [.6, '#70767a', .012]]) for (let i = 0; i < n; i++) { const [u, v] = Q(i, m), [a, q] = Q(i + 1, m); b.tri([x, y + d, z], [a, y + d, q], [u, y + d, v], k); } };
+export const RAG = ['#e8e6e0', '#d9d4c4', '#2b2b30', '#cfe0ea', '#c8372f', '#e8b530', '#3f78b0', '#d95a8a', '#8fae5a', '#7a5a3a', '#e07a2a', '#b9c2c6'];
 /** scraps, bags and peelings over an ellipse, higher in the middle */
 export const rubbish = (b, x, z, rx, rz, n, h, s0, y0 = .05) => { b.of('soil', () => { const m = 16; for (let i = 0; i < m; i++) { const p = i / m * TAU, q = (i + 1) / m * TAU; b.tri([x, y0 + h * .8, z], [x + Math.cos(q) * rx, y0, z + Math.sin(q) * rz], [x + Math.cos(p) * rx, y0, z + Math.sin(p) * rz], '#5d5143'); } }); for (let i = 0; i < n; i++) { const a = hash(i * 1.31 + s0) * TAU, r = Math.sqrt(hash(i * 2.17 + s0)), u = x + Math.cos(a) * r * rx, v = z + Math.sin(a) * r * rz, y = y0 + (1 - r) * h * .8 + .02, s = .07 + hash(i * 3.7 + s0) * .16, t = hash(i * 5.1) * TAU, c = Math.cos(t) * s, q = Math.sin(t) * s, e = hash(i * 7.3) * .16, k = RAG[hash(i * 9.7 + s0) * RAG.length | 0]; if (i % 9 === 0) b.geo(new THREE.SphereGeometry(1, 8, 6), k, { x: u, y: y + .06, z: v, sx: s * 1.2, sy: s * .8, sz: s }); else b.quad([u - c, y, v - q], [u + q * .7, y + e, v - c * .7], [u + c, y + e * .4, v + q], [u - q * .7, y + .02, v + c * .7], k); } };
 /** a cloth or plastic sheet on bamboo, sagging between its poles; z runs from the front to the back */
@@ -81,16 +81,6 @@ function galla(b, sign) {
 }
 galla.solids = [[0, -9.6, 21, 4, 8], [0, -7, 21.4, 9.2, .4], ...[-10.35, -3.5, 3.5, 10.35].map(x => [x, -5.8, .5, 3.6, 3.9]), ...[-7, 0, 7].flatMap(x => [[x - 1.5, -6.6, 2.6, 1.7, 2.4], [x + 1.8, -7, 1.9, 1, 1.8], [x - 1.8, -4.6, 2.2, .5, .7], [x + 1.6, -5.6, 1.6, 1.3, .7]]), [3.9, -3.1, 2.5, .8, 2.4], [-3, .1, 3, 1.4, 1.4], [-9.1, -3.2, 1.2, .6, 1.2], [9, -3.2, 1.2, .6, 1.3]]; galla.floors = [[0, -6.8, 21.4, 9.6, .4, .4], ...[-7, 0, 7].map(x => [x, -1.72, 2.4, .7, 0, .4])]; galla.clear = [[0, -5.6, 23, 12]];
 
-/* ---------- Nai Basti: a drain two metres wide between concrete walls, a slab across it without a railing ---------- */
-function nala(b, sign) {
-  const C = '#a9a599', Z = -1.7; b.of('cement', () => { for (const s of [-1, 1]) for (let i = 0; i < 15; i++) { const x = -14 + i * 2, h = .62 - (hash(i * 5 + s) < .2 ? .3 : 0); if (x > 3 && x < 7) continue; b.box(1.99, h, .2, x, 0, Z + s * 1.05, i % 3 ? C : '#9a968b'); } b.box(4, .2, 2.8, 5, .42, Z, '#b5b0a3', { bottom: true }); for (const s of [-1, 1]) b.quad([3, .62, Z + s * 1.4], [7, .62, Z + s * 1.4], [7, .03, Z + s * 2.5], [3, .03, Z + s * 2.5], '#a39f93'); for (const s of [-1, 1]) b.quad([7, .62, Z + s * 1.4], [3, .62, Z + s * 1.4], [3, .03, Z + s * 2.5], [7, .03, Z + s * 2.5], '#a39f93'); });
-  b.box(30, .02, 1.9, 0, .06, Z, '#34372f'); for (let i = 0; i < 26; i++) b.box(.5 + hash(i) * 1.4, .004, .1 + hash(i * 3) * .4, (hash(i * 7) - .5) * 28, .082, Z + (hash(i * 5) - .5) * 1.4, i % 3 ? '#6f7a72' : '#50563f'); for (let i = 0; i < 150; i++) { const x = (hash(i * 1.7) - .5) * 29, z = Z + (hash(i * 2.3) - .5) * 1.7, s = .05 + hash(i * 3.1) * .1; b.quad([x - s, .1, z], [x, .13, z - s], [x + s, .1, z], [x, .11, z + s], RAG[i % RAG.length]); }
-  rubbish(b, -8, -3.9, 4.2, 1.1, 170, .7, 3, .03); rubbish(b, 11, -.2, 1.3, .5, 40, .2, 9, .03); soil(b, 30, 2, 0, -3.8, '#8f7350'); for (let i = 0; i < 60; i++) { const x = -14 + hash(i) * 28, z = -2.95 - hash(i * 3) * .3; b.tri([x - .05, .03, z], [x + .05, .03, z], [x + .1, .3 + hash(i * 7) * .3, z], ['#5f7d34', '#7d9a44'][i % 2]); }
-  // the red umbrella with its seat and trays
-  b.cyl(.03, .03, 2.3, 9.4, 0, -3.8, '#8d9498'); b.geo(new THREE.ConeGeometry(1.5, .5, 10, 1, true), '#c4281e', { x: 9.4, y: 2.45, z: -3.8 }); table(b, 9.4, -3.4, 1.5, .7, .7); for (let i = 0; i < 3; i++) { b.cyl(.2, .22, .06, 8.95 + i * .46, .76, -3.4, '#b9c2c6', { seg: 12 }); heap(b, 8.95 + i * .46, .81, -3.4, .19, .1, [['#e8d8a0', '#d9c284'], ['#c98a3a', '#b3762c'], ['#6d9c42', '#87b05a']][i], i + 40, 9); } b.box(.3, .4, .3, 9.4, 0, -4.4, '#2f74b8');
-}
-nala.solids = [[-6, -1.7, 18, 2.3, .6], [11, -1.7, 8, 2.3, .6], [5, -1.7, 4, 2, .62], [9.4, -3.4, 1.5, .7, 1]]; nala.floors = [[5, -1.7, 4, 2.86, .62, .62], [5, .25, 4, 1.1, 0, .62], [5, -3.65, 4, 1.1, .62, 0]]; nala.clear = [[0, -2, 30, 4.4]];
-
 /* ---------- Hidayat Nagar: a lane of bricks that has sunk, black drain water on it ---------- */
 function paani(b) {
   for (let i = 0; i < 13; i++) { const s = i % 2 ? 1 : -1; pool(b, s * (1.55 + hash(i) * .4), -12 + i * 2, 1.1 + hash(i * 3) * .5, .8, 1.5, .082 + i * .0016, '#3b3c38'); } pool(b, .2, 3, 2.1, .95, 1.4, .108, '#3b3c38'); pool(b, -.2, -6.4, 1.8, 1, 1.2, .111, '#3b3c38'); for (let i = 0; i < 60; i++) { const x = (hash(i) - .5) * 4.6, z = (hash(i * 3) - .5) * 25, s = .04 + hash(i * 5) * .07; b.quad([x - s, .125, z], [x, .14, z - s], [x + s, .125, z], [x, .13, z + s], RAG[i * 5 % RAG.length]); }
@@ -104,14 +94,6 @@ function kachra(b, sign) {
   cane(b, 5.6, -3.6, Math.PI / 2, 40); for (const [x, z] of [[-8.6, -.6], [0, -.5], [8.6, -.6]]) rod(b, [x, 0, z], [x + .15, 5.2, z + .1], .05, '#b99a5c', 6); for (const [u, v] of [[-8.45, .15], [.15, 8.75]]) for (const k of [0, .25, .4]) for (let i = 0; i < 8; i++) { const f = t => [u + (v - u) * t, 5.1 - k - Math.sin(t * Math.PI) * (.5 + k), -.5 + k * .2]; rod(b, f(i / 8), f((i + 1) / 8), .009, '#1d1d1f', 3); } bricks(b, -7.6, -11, 6, 8, 9, .2);
 }
 kachra.solids = [[0, -13, 18.4, .3, 1.7], [5.6, -3.6, 4.4, 2.2, 2.4], [-7.6, -11, 1.5, 1.1, .8], [-8.6, -.6, .2, .2, 5], [0, -.5, .2, .2, 5], [8.6, -.6, .2, .2, 5]]; kachra.clear = [[0, -6.4, 18.6, 13.4]];
-
-/* ---------- DC Road: a long yellow wall full of posters, the open drain and grass before it ---------- */
-function poster(b, sign) {
-  const L = 34; soil(b, L, 2.6, 0, -1.2, '#93805a'); b.of('cement', () => { for (const z of [-1.05, -1.75]) b.box(L, .22, .13, 0, 0, z, '#a39f93'); }); b.box(L, .02, .57, 0, .05, -1.4, '#30332c'); b.of('oldwall', () => { b.box(L, 2.3, .26, 0, 0, -2.5, '#dcb14a'); b.box(L, .45, .3, 0, 0, -2.5, '#a5622c'); b.box(L + .1, .12, .4, 0, 2.3, -2.5, '#c49a3c', { bottom: true }); for (let i = 0; i < 10; i++) b.box(.36, 2.42, .36, -L / 2 + i * L / 9, 0, -2.5, '#cfa340'); });
-  for (let i = 0; i < 9; i++) { const x = -L / 2 + (i + .5) * L / 9; if (hash(i * 3.3) < .82) sign.goods('posters', x + (hash(i) - .5) * .4, .62, -2.34, 2.6 + hash(i * 7) * .5, 1.35 + hash(i * 5) * .2, 0); else sign('chunav', x, 1, -2.34, 3, 0, .9); if (hash(i * 11) < .5) b.quad([x - .9, .5, -2.33], [x - .2, .46, -2.33], [x - .25, 1.0, -2.33], [x - .85, 1.05, -2.33], '#e6dcc4'); }
-  const Q = ['#5f8a34', '#7da544', '#4a7a2c', '#94b35a']; for (let i = 0; i < 620; i++) { const x = (hash(i * 1.3) - .5) * L, z = hash(i * 2.9) < .5 ? -.95 + hash(i * 3) * .8 : -1.85 - hash(i * 7) * .4, h = .1 + hash(i * 5) * .28; b.tri([x - .03, .03, z], [x + .03, .03, z], [x + (hash(i) - .5) * .2, h, z + (hash(i * 9) - .5) * .1], Q[i % 4]); } for (let i = 0; i < 40; i++) { const x = (hash(i * 4.7) - .5) * L; b.quad([x - .08, .08, -1.4], [x, .1, -1.5], [x + .08, .08, -1.4], [x, .09, -1.3], RAG[i % RAG.length]); }
-}
-poster.solids = [[0, -2.5, 34, .4, 2.4]]; poster.clear = [[0, -1.6, 34, 3]];
 
 /* ---------- the two gates at the outer end of Garhi Road ---------- */
 const wall = (b, x0, x1, z, c, d) => { b.of('plaster', () => { b.box(x1 - x0, 1.9, .22, (x0 + x1) / 2, 0, z, c); b.box(x1 - x0, .4, .26, (x0 + x1) / 2, 0, z, d); }); b.box(x1 - x0 + .1, .1, .32, (x0 + x1) / 2, 1.9, z, d); };
@@ -168,7 +150,7 @@ export function spots(spot, eat, { heal, facing, pay, once, loaded, setLoad }) {
   for (const k of ['garhi1', 'garhi2']) { eat({ ...at(k, -3.4, .6), r: 1.8, look: at(k, 0, 0).h + Math.PI }, 'Eat a masala omelette', 30, 45, 'Two eggs, onion, green chilli, bread fried in the same pan. Health up.'); eat({ ...at(k, 2.6, 0), r: 1.7, look: at(k, 0, 0).h + Math.PI }, 'Eat roasted chana', 10, 18, 'Hot chana with salt and lemon, in a paper cone. Health up.'); eat({ ...at(k, 8.6, .1), r: 1.5, look: at(k, 0, 0).h + Math.PI }, 'Buy a packet of namkeen', 10, 10, 'Salty, and gone in a minute.'); }
   for (const k of ['baksa1', 'baksa2']) dig(k, .6, .2, .6, -1.7, 'Dig with the pipe crew', 40, 'Your back hurts, but the pipe lies a metre further. The foreman pays you ₹40.');
   dig('naibasti', -2, .2, -2, -1.7, 'Clear the drain', 35, 'Black mud on the wall, and the water moves again. The mohalla collects ₹35 for you.');
-  eat({ ...at('naibasti', 9.4, -2.7), r: 1.6, look: at('naibasti', 0, 0).h + Math.PI }, 'Eat boiled peanuts', 10, 18, 'Warm peanuts with chilli salt. Health up.');
+  eat({ ...at('naibasti', 8.2, -3.5), r: 1.5, look: at('naibasti', 0, 0).h + Math.PI / 2 }, 'Eat boiled peanuts', 10, 18, 'Warm peanuts with chilli salt. Health up.');
   // sacks from the handcart into the shops
   spot({ ...at('galla', -2.2, 1.3), r: 1.8, label: 'Carry a sack into the shop, ₹20', when: () => !loaded(), run() { act('lift', { face: face('galla', -3, .1), at: 2.5, must: 1, run() { setLoad(3); mine = true; }, after: { k: 'carry' }, say: 'Carry it up the step to the scale of the middle shop.' }); } });
   spot({ ...at('galla', .2, -3.6), y: .4, r: 1.9, label: 'Put the sack down', when: () => mine && loaded(), run() { act('lower', { face: face('galla', -1.5, -6), at: 1.7, run() { const m = P().move; setLoad(null); P().move = m; mine = false; pay(20); say(`₹20 from the owner. Sacks carried today: ${++n}`); } }); } });

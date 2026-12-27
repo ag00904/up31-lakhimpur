@@ -6,12 +6,12 @@ import * as THREE from 'three';
 import { hash, clamp, rng } from './util.js';
 
 export const DEEP = 1.5, SURFACE = -.86; const cell = 20, grid = new Map(), key = (i, j) => (i + 400) * 4096 + j + 400;
-export const N = { pts: [], bridges: [] };
+export const N = { pts: [], bridges: [], ditches: [], road: () => false };
 const smoothT = g => { const f = g / 2 - 2.75; return Math.min(f - Math.max(1, f * .36), 3.3); }, run = t => Math.min(1.25, t * .52);
 
 /** line: [x, z, distance between the middles of the two bank roads]; roads that cross it, and railway lines */
 export function setCanal(map, edges, rails) {
-  N.pts = []; N.bridges = []; grid.clear(); if (!map.canal) return; const L = map.canal.line.map(p => [...p]);
+  N.pts = []; N.bridges = []; N.ditches = []; grid.clear(); if (!map.canal) return; const L = map.canal.line.map(p => [...p]);
   for (const [a, b, put] of [[L[1], L[0], 'unshift'], [L[L.length - 2], L[L.length - 1], 'push']]) { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), u = (b[0] - a[0]) / l, v = (b[1] - a[1]) / l; for (let i = 1; i < 40; i++) L[put]([b[0] + u * i * 10, b[1] + v * i * 10, b[2]]); } // on into the fields beyond the map
   let s = 0; N.pts = L.map(([x, z, g], i) => { if (i) s += Math.hypot(x - L[i - 1][0], z - L[i - 1][1]); const a = L[Math.max(0, i - 1)], b = L[Math.min(L.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]), t = smoothT(g); return { x, z, s, t, f: g / 2 - 2.75, r: run(t), nx: (b[1] - a[1]) / l, nz: -(b[0] - a[0]) / l }; });
   N.pts.forEach((p, i) => { if (!i) return; const a = N.pts[i - 1], seen = new Set(); for (const q of [a, p]) for (let u = -1; u < 2; u++) for (let v = -1; v < 2; v++) seen.add(key(Math.floor(q.x / cell) + u, Math.floor(q.z / cell) + v)); for (const k of seen) { if (!grid.has(k)) grid.set(k, []); grid.get(k).push(i - 1); } });
@@ -25,9 +25,15 @@ function sideWalls(b) { const o = []; for (const s of [-1, 1]) { let lo = 9, hi 
 /** the nearest point of the middle line within reach: distance, side, and the shape of the channel there */
 export function canalAt(x, z) { const L = grid.get(key(Math.floor(x / cell), Math.floor(z / cell))); if (!L) return null; let r = null; for (const i of L) { const a = N.pts[i], b = N.pts[i + 1], dx = b.x - a.x, dz = b.z - a.z, l = dx * dx + dz * dz || 1, k = clamp(((x - a.x) * dx + (z - a.z) * dz) / l, 0, 1), px = x - a.x - dx * k, pz = z - a.z - dz * k, d = Math.hypot(px, pz); if (!r || d < r.d) r = { d, i, k, side: px * dz - pz * dx > 0 ? 1 : -1, t: a.t + (b.t - a.t) * k, f: a.f + (b.f - a.f) * k, r: a.r + (b.r - a.r) * k }; } return r; }
 const onBridge = (x, z, pad = 0) => N.bridges.some(b => { const dx = x - b.x, dz = z - b.z; return Math.abs(dx * b.uz - dz * b.ux) < b.w + pad && Math.abs(dx * b.ux + dz * b.uz) < b.L + 1; });
+/** an open drain with upright walls, cut out of the ground in front of a place: from x0 to x1 along the road, middle line z, width, depth, water level */
+export function addDitch(s, [x0, x1, z, w, deep, wet]) { const c = Math.cos(s.h), q = Math.sin(s.h), X = (x0 + x1) / 2; N.ditches.push({ x: s.x + X * c + z * q, z: s.z - X * q + z * c, c, q, l: (x1 - x0) / 2, w: w / 2, deep, wet }); }
+export const ditchAt = (x, z, pad = 0) => N.ditches.find(d => { const dx = x - d.x, dz = z - d.z; return Math.abs(dx * d.c - dz * d.q) < d.l + pad && Math.abs(dx * d.q + dz * d.c) < d.w + pad; });
+const corners = d => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => [d.x + u * d.l * d.c + v * d.w * d.q, d.z - u * d.l * d.q + v * d.w * d.c]);
+/** outlines of all openings in the ground */
+export const openings = () => [...(N.pts.length ? [outline()] : []), ...N.ditches.map(corners)];
 /** ground height, 0 or below */
-export function canalFloor(x, z) { const q = canalAt(x, z); if (!q || q.d >= q.t || onBridge(x, z)) return 0; return -DEEP * clamp((q.t - q.d) / q.r, 0, 1); }
-export const inCanal = (x, z, pad = 0) => { const q = canalAt(x, z); return !!q && q.d < q.t - .4 + pad && !onBridge(x, z); };
+export function canalFloor(x, z) { const u = ditchAt(x, z); if (u) return -u.deep; const q = canalAt(x, z); if (!q || q.d >= q.t || onBridge(x, z)) return 0; return -DEEP * clamp((q.t - q.d) / q.r, 0, 1); }
+export const inCanal = (x, z, pad = 0) => { if (ditchAt(x, z, pad)) return true; const q = canalAt(x, z); return !!q && q.d < q.t - .4 + pad && !onBridge(x, z); };
 /** the strip between the two roads */
 export const onStrip = (x, z, pad = 0) => { const q = canalAt(x, z); return !!q && q.d < q.f + pad; };
 export const byCanal = p => { const q = canalAt(p.x, p.z); return !!q && q.d < q.f + 6; };
@@ -42,7 +48,7 @@ export function guardsOf(taken) {
 }
 
 const MUD = ['#7d6b4c', '#8a7654', '#6f6044'], GR = ['#5f7a34', '#6f8a3c', '#527030', '#7c8c44', '#48642c', '#8a8c50'], CEM = ['#a59c82', '#978d74', '#aca287', '#8b826b'];
-const DRY = ['#7a7f48', '#6f7a3e', '#85834f', '#78804a', '#8a8050'], RAG = ['#e8e6e0', '#d9d4c4', '#2b2b30', '#cfe0ea', '#c8372f', '#e8b530', '#3f78b0', '#d95a8a', '#7a5a3a'];
+const MADAR = ['#8fae6a', '#7d9f58', '#a3bd7e', '#6d8f4a'], DRY = ['#7a7f48', '#6f7a3e', '#85834f', '#78804a', '#8a8050'], RAG = ['#e8e6e0', '#d9d4c4', '#2b2b30', '#cfe0ea', '#c8372f', '#e8b530', '#3f78b0', '#d95a8a', '#7a5a3a'];
 /** the pieces of the canal that lie in one square of the city */
 export function canalPieces(x0, z0, x1, z1) { const o = []; for (let i = 0; i < N.pts.length - 1; i++) { const a = N.pts[i], b = N.pts[i + 1], x = (a.x + b.x) / 2, z = (a.z + b.z) / 2; if (x >= x0 && x < x1 && z >= z0 && z < z1) o.push(i); } return o; }
 const at = (p, o, y) => [p.x + p.nx * o, y, p.z + p.nz * o];
@@ -63,17 +69,28 @@ export function drawCanal(p, I, leafyTree) {
 }
 /** tall weeds, rubbish and lilies, only near you */
 export function drawWeeds(put, I) {
-  for (const i of I) { const a = N.pts[i], b = N.pts[i + 1], thick = hash(Math.floor(i / 3) * 5.3); for (let k = 0; k < 104; k++) { const H = hash(i * 53.7 + k * 1.93), u = hash(i * 7.1 + k * 3.7), s = k % 2 ? 1 : -1, x = a.x + (b.x - a.x) * u, z = a.z + (b.z - a.z) * u, w = a.f - a.t, low = H < .3, o = s * (low ? a.t - a.r * 1.3 * H : a.t + .1 + (w - .15) * hash(k * 9.1 + i)), X = x + a.nx * o, Z = z + a.nz * o, y = low ? -DEEP * 1.3 * H : .04; if (onBridge(X, Z, .3)) continue; const p = put(X, Z); p.at(0, 0, 0);
+  for (const i of I) { const a = N.pts[i], b = N.pts[i + 1], thick = hash(Math.floor(i / 3) * 5.3), busy = N.bridges.some(q => Math.hypot(q.x - a.x, q.z - a.z) < 22) ? N.road : () => false; for (let k = 0; k < 104; k++) { const H = hash(i * 53.7 + k * 1.93), u = hash(i * 7.1 + k * 3.7), s = k % 2 ? 1 : -1, x = a.x + (b.x - a.x) * u, z = a.z + (b.z - a.z) * u, w = a.f - a.t, low = H < .3, o = s * (low ? a.t - a.r * 1.3 * H : a.t + .1 + (w - .15) * hash(k * 9.1 + i)), X = x + a.nx * o, Z = z + a.nz * o, y = low ? -DEEP * 1.3 * H : .04; if (onBridge(X, Z, .3) || busy(X, Z)) continue; const p = put(X, Z); p.at(0, 0, 0);
       if (k % 9 === 5) { const r = .04 + hash(k + i) * .1, y1 = y + .04; p.quad([X - r, y1, Z], [X, y1 + .04, Z - r], [X + r, y1, Z], [X, y1 + .02, Z + r], RAG[(H * 977 | 0) % 9]); continue; }
       // a low plant: leaves that lean out from the middle, taller where the bank is overgrown
       const rich = thick > .4 && H > .55, t = (rich ? .26 : .1) + thick * .3 * hash(k * 3.3 + i), n = rich ? 11 : 6; for (let q = 0; q < n; q++) { const f = H * 9 + q * 2.4, h = t * (.5 + hash(q * 3.1 + k) * .7), r = t * (.35 + hash(q * 1.7 + k) * .75), e = rich ? .05 + t * .09 : .028, c = Math.cos(f), v = Math.sin(f), mx = X + c * r * .5, mz = Z + v * r * .5, col = GR[(H * 911 + q | 0) % 6]; p.tri([X, y, Z], [mx - v * e, y + h * .75, mz + c * e], [mx + v * e, y + h * .75, mz - c * e], col); p.tri([mx + v * e, y + h * .75, mz - c * e], [mx - v * e, y + h * .75, mz + c * e], [X + c * r, y + h * (rich ? .8 : 1.1), Z + v * r], col); } }
+    // stretches that nobody clears: broad pale leaves of madar on the banks, a jam of white plastic across the water (news photograph of the mohalla Nahar Patri)
+    if (thick > .55) for (let k = 0; k < 7; k++) { const H = hash(i * 13.3 + k * 4.1), u = hash(i * 3.7 + k * 5.9), s = k % 2 ? 1 : -1, w = a.f - a.t, o = s * (a.t + .1 + (w - .5) * hash(k * 3.1 + i) - (H < .4 ? .5 : 0)), X = a.x + (b.x - a.x) * u + a.nx * o, Z = a.z + (b.z - a.z) * u + a.nz * o, y0 = H < .4 ? -.35 : .03; if (H > .85 || onBridge(X, Z, .8) || busy(X, Z)) continue; const p = put(X, Z); p.at(0, 0, 0);
+      for (let m = 0; m < 4; m++) { const A = H * 9 + m * 1.6, lean = .16 + hash(k + m * 3) * .3, T = .55 + hash(i + m * 7 + k) * .7; for (let q = 0; q < 6; q++) { const t = (q + 1) / 6, cx = X + Math.cos(A) * lean * t, cz = Z + Math.sin(A) * lean * t, cy = y0 + T * t, L = .2 + .1 * hash(q + m * 5), col = MADAR[(q + m + k) % 4]; for (const e of [0, Math.PI]) { const f = A + q * 1.57 + e, c = Math.cos(f), v = Math.sin(f), g = L * .36, P = [cx, cy, cz], M1 = [cx + c * L * .5 - v * g, cy + .07, cz + v * L * .5 + c * g], M2 = [cx + c * L * .5 + v * g, cy + .07, cz + v * L * .5 - c * g], E = [cx + c * L, cy + .02, cz + v * L]; p.quad(P, M2, E, M1, col); p.quad(P, M1, E, M2, col); } } } }
+    if (thick > .8 && i % 3 === 1) for (let k = 0; k < 210; k++) { const H = hash(i * 17 + k * 2.3), u = .5 + (hash(i + k * 1.9) - .5) * .34, o = (hash(k * 7.7 + i) - .5) * 1.9 * (a.t - a.r * .55), X = a.x + (b.x - a.x) * u + a.nx * o, Z = a.z + (b.z - a.z) * u + a.nz * o, r = .07 + H * .16, y = SURFACE + .02 + hash(k * 3.9) * .14, t = hash(k * 5.1) * 3; if (onBridge(X, Z)) continue; const p = put(X, Z); p.at(0, 0, 0); const c = Math.cos(t) * r, v = Math.sin(t) * r; p.quad([X - c, y, Z - v], [X + v, y + .04, Z - c], [X + c, y + .01, Z + v], [X - v, y + .05, Z + c], H < .72 ? ['#f1f0ea', '#e4e2da', '#f8f7f3'][k % 3] : RAG[k % 9]); }
     for (let k = 0; k < 5; k++) { const H = hash(i * 31 + k * 7), u = hash(i + k * 2.9), o = (hash(k * 5 + i * 2.3) - .5) * 1.7 * (a.t - a.r * .6), X = a.x + (b.x - a.x) * u + a.nx * o, Z = a.z + (b.z - a.z) * u + a.nz * o, r = .05 + H * .1; const p = put(X, Z); p.at(0, 0, 0); p.quad([X - r, SURFACE + .015, Z], [X, SURFACE + .02, Z - r], [X + r, SURFACE + .015, Z], [X, SURFACE + .02, Z + r], k < 2 ? '#5d7a3a' : RAG[(H * 977 | 0) % 9]); } }
 }
 /** still, dark water that takes the colour of the sky where you look along it */
-let wm = null; export function waterMesh(I, uniforms) {
+const wms = []; export function waterMesh(I, uniforms) {
   if (!I.length) return null; const pos = [], nor = [], idx = []; for (const i of I) for (const p of [N.pts[i], N.pts[i + 1]]) { const w = p.t - p.r * (SURFACE / -DEEP), n = pos.length / 3; pos.push(...at(p, w, SURFACE), ...at(p, -w, SURFACE)); nor.push(0, 1, 0, 0, 1, 0); if (p === N.pts[i + 1]) idx.push(n - 2, n, n - 1, n - 1, n, n + 1); }
+  return still(pos, nor, idx);
+}
+/** the water of all open drains */
+export function ditchWater() {
+  const pos = [], nor = [], idx = []; for (const d of N.ditches) { const n = pos.length / 3; for (const [x, z] of corners(d)) { pos.push(x, d.wet, z); nor.push(0, 1, 0); } idx.push(n, n + 2, n + 1, n, n + 3, n + 2); } return pos.length ? still(pos, nor, idx, 1) : null;
+}
+function still(pos, nor, idx, foul = 0) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setIndex(idx);
-  if (!wm) { wm = new THREE.MeshPhongMaterial({ color: '#2a2f20', shininess: 60, specular: 0x55564e, side: THREE.DoubleSide }); wm.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvP=position;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vP;').replace('#include <opaque_fragment>', `vec3 e=normalize(cameraPosition-vP); float k=pow(1.-clamp(e.y,0.,1.),2.2); float r=sin(vP.x*1.9+vP.z*.7)*sin(vP.z*2.3-vP.x*.4); vec3 sky=vec3(.6,.66,.7); float q=sin(vP.x*.21+vP.z*.13)*sin(vP.z*.27-vP.x*.09)+.45*sin(vP.x*.83-vP.z*.61); q=smoothstep(-.35,.5,q); // houses and trees standing in the water
-\n#ifdef USE_FOG\nsky=fogColor;\n#endif\noutgoingLight=mix(outgoingLight,mix(vec3(.17,.19,.13),sky*(.8+.06*r),.25+.75*q),k*.85);\n#include <opaque_fragment>`); }; }
+  let wm = wms[foul]; if (!wm) { wm = wms[foul] = new THREE.MeshPhongMaterial({ color: foul ? '#14160f' : '#2a2f20', shininess: 60, specular: 0x55564e, side: THREE.DoubleSide }); wm.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvP=position;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vP;').replace('#include <opaque_fragment>', `vec3 e=normalize(cameraPosition-vP); float k=pow(1.-clamp(e.y,0.,1.),2.2); float r=sin(vP.x*1.9+vP.z*.7)*sin(vP.z*2.3-vP.x*.4); vec3 sky=vec3(.6,.66,.7); float q=sin(vP.x*.21+vP.z*.13)*sin(vP.z*.27-vP.x*.09)+.45*sin(vP.x*.83-vP.z*.61); q=smoothstep(-.35,.5,q); // houses and trees standing in the water
+\n#ifdef USE_FOG\nsky=fogColor;\n#endif\noutgoingLight=mix(outgoingLight,mix(vec3(.17,.19,.13),sky*(.8+.06*r),.25+.75*q),k*${foul ? .42 : .85});\n#include <opaque_fragment>`); }; }
   const m = new THREE.Mesh(g, wm); m.receiveShadow = true; return m;
 }
