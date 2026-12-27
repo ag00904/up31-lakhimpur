@@ -10,6 +10,8 @@ import { rod } from './chowks.js';
 import { stack, sack, heap } from './mandi.js';
 import { at, crew, walker, cane, man, lady, sit } from './jagah.js';
 import { leafyTree } from './trees.js';
+import { qibla } from './namaz.js';
+import { namazi } from './masjid.js';
 import { hash, pick, rand, TAU } from './util.js';
 const P = () => G.player, say = t => G.hooks.toast(t);
 
@@ -130,9 +132,8 @@ function idgah(b, sign) {
   const w = '#f2f4ee', g = '#2f8a5c', D = -29; b.of('grass', () => b.box(33, .04, 29, 0, 0, -14.8, '#8a9a58')); b.of('brick', () => b.box(3, .06, 12, 0, .01, -6, '#a8674a'));
   for (const s of [-1, 1]) { b.of('plaster', () => { b.box(.24, 1.6, 29, s * 16.6, 0, -14.8, w); b.box(13.4, 1.6, .24, s * 9.9, 0, -.4, w); }); b.box(.34, .1, 29, s * 16.6, 1.6, -14.8, g); b.box(13.4, .1, .34, s * 9.9, 1.6, -.4, g); b.box(.9, 4, .9, s * 2.8, 0, -.4, w); b.cyl(.34, .3, .5, s * 2.8, 4, -.4, g, { seg: 10 }); b.geo(new THREE.SphereGeometry(.36, 12, 8), w, { x: s * 2.8, y: 4.75, z: -.4 }); b.at2(s * 2.35, 0, -.5, s * 1.4, () => grille(b, -s * 1.1, 0, 2.1, 1.9, g)); }
   b.box(6.4, .9, .5, 0, 3.4, -.4, g, { bottom: true }); sign('idgah', 0, 3.43, -.12, 5, 0, .84);
-  // the wall towards Mecca with its niche and corner towers
-  b.of('plaster', () => { b.box(33, 3.4, .5, 0, 0, D, w); b.box(6.4, 5.8, .9, 0, 0, D + .1, w); }); b.box(33.2, .16, .7, 0, 3.4, D, g); for (let i = 0; i < 40; i++) if (Math.abs(i - 19.5) > 4) b.box(.42, .4, .3, -16 + i * .82, 3.56, D, w, { tx: .3 }); const arch = (W0, h, z, c) => { const n = 12, p = i => { const a = i / n * Math.PI; return [Math.cos(a) * W0 / 2, h + Math.sin(a) ** .8 * W0 * .62]; }; for (let i = 0; i < n; i++) { const [u, y] = p(i), [v, q] = p(i + 1); b.quad([v, .3, z], [u, .3, z], [u, y, z], [v, q, z], c); } }; arch(3.9, 2.5, D + .57, g); arch(3.3, 2.4, D + .59, '#dfe9dc'); arch(2, 2, D + .61, '#1f6b46'); arch(1.6, 1.9, D + .63, '#c9dccb'); for (const s of [-1, 1]) for (let i = 0; i < 4; i++) b.at2(s * (5.6 + i * 3), 0, 0, 0, () => { arch(1.7, 1.5, D + .27, '#cfe0d2'); arch(1.4, 1.45, D + .28, '#e9efe6'); });
-  b.cyl(.6, .5, .4, 0, 5.8, D + .1, g, { seg: 14 }); b.geo(new THREE.SphereGeometry(.85, 16, 10), g, { x: 0, y: 6.7, z: D + .1, sy: 1.05 }); b.cyl(.03, .01, .8, 0, 7.5, D + .1, '#d9b13a'); for (const x of [-16.4, -3.1, 3.1, 16.4]) { const h = Math.abs(x) < 4 ? 6.6 : 7.4; b.cyl(.46, .36, h, x, 0, D + .1, w, { seg: 10 }); for (const y of [2.4, 4.6, h - .3]) b.cyl(.52, .52, .16, x, y, D + .1, g, { seg: 10 }); b.geo(new THREE.SphereGeometry(.42, 10, 8), g, { x, y: h + .3, z: D + .1, sy: 1.2 }); b.cyl(.02, .01, .5, x, h + .8, D + .1, '#d9b13a'); }
+  // the wall towards Mecca, see namaz.js
+  qibla(b, 33, D);
   b.of('cement', () => { b.box(2.2, .3, 1.6, 0, 0, D + 1.4, '#d9d6c8'); for (let i = 0; i < 3; i++) b.box(.9, .3 + i * .28, .3, 1.75, 0, D + 1.9 - i * .3, '#d9d6c8'); });
   // awning of white, orange and yellow cloth on bamboo, mats in rows beneath
   for (const x of [-8.2, 0, 8.2]) for (const z of [-24, -18.6]) sheet(b, x, z, 8.1, 5.3, 3.5, 3.9, ['#f4f0e4', '#e07a2a', '#f4f0e4', '#e8b530', '#f4f0e4', '#e07a2a', '#e8b530'], x + z, 'cloth'); for (let r = 0; r < 5; r++) for (let i = 0; i < 3; i++) b.of('cloth', () => b.box(7.6, .02, 1.1, -8.2 + i * 8.2, .045, -25.4 + r * 2, ['#a83a34', '#2f6b5c', '#8a6a3a'][(r + i) % 3])); for (let r = 0; r < 5; r++) for (let i = 0; i < 3; i++) b.box(7.6, .024, .08, -8.2 + i * 8.2, .045, -25 + r * 2, '#e8dcb8');
@@ -154,7 +155,7 @@ export const LIFE = {
   hidayat3: () => crew('hidayat3', add => { add(.5, -8, 0, { ...walker('hidayat3', .3, -9.6, -.2, 9.4), load: 'bag', look: lady() }); add(.9, 4.4, Math.PI / 2, { look: man(), move: { k: 'talk1', every: 7 } }); add(3.3, 8.8, -Math.PI / 2, { y: .46, look: lady() }); add(3.7, -3.4, -Math.PI / 2, { look: wrk({ shirt: '#e0701c' }), move: { k: 'dig', every: 5 } }); }),
   hidayat1: () => crew('hidayat1', add => { add(-2.4, 7.2, Math.PI / 2, { look: lady(), move: { k: 'talk1', every: 6 } }); add(-1.2, 7.5, -Math.PI / 2, { look: lady() }); add(2.1, -4.4, 0, { look: wrk(), move: { k: 'examine' } }); }),
   shivcolony: () => crew('shivcolony', add => { add(3, -.6, 2.5, { look: man(), move: { k: 'talk1', every: 8 } }); add(3.8, -1.2, -1, { look: wrk() }); add(-5, -6.5, 1, { look: wrk({ shirt: '#e0701c' }), move: { k: 'dig' } }); }),
-  idgah: () => crew('idgah', add => { const K = () => man({ kind: 2, shirt: pick(['#f4f1e8', '#e6eef0', '#dfe6d6', '#f4f1e8']), pant: '#e8e4da', hat: 0 }); for (let r = 0; r < 3; r++) for (let i = 0; i < 6; i++) if (hash(r * 7 + i) < .72) add(-6.2 + i * 2.2 + hash(i + r), -23.4 + r * 2, Math.PI, { sit: true, look: K() }); add(0, -27.4, 0, { y: .3, look: K(), move: { k: 'talk1', every: 5 } }); add(-13.6, -3.2, Math.PI, { sit: true, look: K() }); add(9, -6, 1, { look: K(), move: { k: 'give', every: 9 } }); add(2, -8, 0, { ...walker('idgah', 1, -3, 1, -14), look: K() }); }) };
+  idgah: () => crew('idgah', add => { const K = namazi; for (let r = 0; r < 3; r++) for (let i = 0; i < 6; i++) if (hash(r * 7 + i) < .72) add(-6.2 + i * 2.2 + hash(i + r), -23.4 + r * 2, Math.PI, { sit: true, look: K() }); add(0, -27.4, 0, { y: .3, look: K(), move: { k: 'talk1', every: 5 } }); add(-13.6, -3.2, Math.PI, { sit: true, look: K() }); add(9, -6, 1, { look: K(), move: { k: 'give', every: 9 } }); add(2, -8, 0, { ...walker('idgah', 1, -3, 1, -14), look: K() }); }) };
 /** vehicles that stand here: [kind, place, x, z, turn] */
 export const PARKED = [['tractor', 'shivcolony', 9.2, -3.6, Math.PI / 2], ['erick', 'garhi1', 13.4, 1.2, Math.PI / 2], ['bike', 'galla', 5.4, .2, .4], ['bike', 'garhi2', 5.4, .3, 1.8]];
 
