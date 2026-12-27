@@ -13,7 +13,7 @@ const say = t => G.hooks.toast(t);
 const ball = (b, r, x, y, z, c, o = {}) => b.geo(new THREE.SphereGeometry(r, 7, 5), c, { x, y, z, smooth: true, ...o });
 const wood = (b, w, h, d, x, y, z, c, o = {}) => b.of('wood', () => b.box(w, h, d, x, y, z, c, { bottom: true, ...o }));
 /** a wall with a round arch cut in it: front face, the inside of the arch and the back face */
-function archWall(b, x0, x1, H, z, t, cx, r, spring, c, inner = c) {
+export function archWall(b, x0, x1, H, z, t, cx, r, spring, c, inner = c) {
   b.box(cx - r - x0, H, t, (x0 + cx - r) / 2, 0, z - t / 2, c); b.box(x1 - cx - r, H, t, (cx + r + x1) / 2, 0, z - t / 2, c); const n = 12, P = i => { const a = Math.PI - i / n * Math.PI; return [cx + Math.cos(a) * r, spring + Math.sin(a) * r]; };
   for (let i = 0; i < n; i++) { const p = P(i), q = P(i + 1); b.quad([p[0], p[1], z], [q[0], q[1], z], [q[0], H, z], [p[0], H, z], c); b.quad([q[0], q[1], z - t], [p[0], p[1], z - t], [p[0], H, z - t], [q[0], H, z - t], c); b.quad([p[0], p[1], z - t], [q[0], q[1], z - t], [q[0], q[1], z], [p[0], p[1], z], inner); }
 }
