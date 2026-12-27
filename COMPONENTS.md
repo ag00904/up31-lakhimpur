@@ -319,3 +319,5 @@ open drains with weeds, unplastered brick towers.
 
 Hospital Road: families wait outside the shops, standing, talking or sitting on the kerb. Within 30 m of the player at one crossing at five in the evening: 21 before, 69 now. The old number was low mainly because of a mistake: at
 three crossings the game took the side lane for the street the player is on. Who waits and where is a guess.
+
+Race, 27 December 2026: the rivals stayed level with the player until the end and won by a few metres (the test player lost four of four on this version, and one of one on the one before). Now they fall back by half a stage towards the end: won twice in two tries, by about one stage of 190 m.
