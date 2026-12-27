@@ -300,3 +300,8 @@ No photograph that names this road was found, so its look is judged from reports
 the paving (June and August 2026). Added: rows of motorcycles, goods outside the shops, boards on iron legs, flex boards on side walls. Their places and texts are guesses. The shop names come from the open map and from lists of
 addresses. Rain with water standing on the road is not in the game.
 
+## 15. Crowds in the market streets
+
+The photographs of November 2026 show Main Road full of people. Counted within 30 m of the player at five in the evening, one run each: Main Road 39 before and 50 now, the road to Sankata Devi 16 and 60, Kachehri Road 27 and 65,
+Hospital Road 20 and 23. Weaker computers (the game notices by itself) keep the old number. Hospital Road is still too empty.
+
