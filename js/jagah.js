@@ -9,6 +9,7 @@ import { G, makeVehicle, nearestCar, teleport, puff } from './sim.js';
 import { act } from './acts.js';
 import { PARKED } from './basti.js';
 import { PARKED as AT_HOSPITAL } from './aspatal.js';
+import { PARKED as AT_WOMEN } from './mahila.js';
 import { PARKED as AT_CANAL } from './patri.js';
 import { PARKED as AT_LANES } from './galiyan.js';
 import { PARKED as AT_OFFICES } from './bhavan.js';
@@ -96,7 +97,7 @@ export const LIFE = {
   court: () => crew('court', add => { const ADV = o => ({ kind: 0, av: 'biz', shirt: '#f4f4f0', pant: '#15161a', skin: pick(SK), size: 1, hat: 0, ...o }); for (const s of [-1, 1]) for (let i = 0; i < 2; i++) { const x = s * (7 + i * 4), z = 9; add(x, z - .7, 0, sit({ look: ADV(), move: { k: 'read', every: 12, o: x } })); add(x - .5, z + 1.1, Math.PI, sit({ look: man() })); if (i) add(x + .6, z + 1.5, Math.PI, { look: lady(), move: { k: 'talk1', every: 9, o: x } }); } add(1.6, 5, .6, { look: ADV() }); add(2.6, 5.7, -2.4, { move: { k: 'talk1', every: 7 } }); add(-1.4, 6, 0, { ...walker('court', -1.2, 18, -.8, 4), look: ADV() }); add(1.3, 3.7, 0, { look: man({ shirt: '#b9a26a', pant: '#b9a26a', hat: 1, kind: 0, role: 'guard' }) }); }),
   gic: () => crew('gic', add => { const T1 = () => man({ kind: 0, shirt: '#2f7fc4', pant: '#e8ecee', hat: 0 }), T2 = () => man({ kind: 0, shirt: '#c4342c', pant: '#e8ecee', hat: 0 }); add(BAT[0] - .5, BAT[1], Math.PI / 2, { cr: 'bat', look: T1() }); add(BAT[0] + 1.3, -7.4, 0, { cr: 'non', move: { k: 'batwait' }, look: T1() }); add(BAT[0] + .5, -19, 0, { cr: 'bowl', look: T2(), script: idle }); add(BAT[0] + 1.7, BAT[1] + 3.2, Math.PI, { cr: 'keep', look: T2(), script: idle }); for (const [x, z] of FIELD) add(x, z, Math.atan2(BAT[0] - x, -z), { cr: 'field', look: T2(), script: idle }); add(BAT[0] - 1.2, -10.4, 0, { look: man({ kind: 0, shirt: '#f4f4f0', pant: '#23262b', hat: 1 }) }); for (let i = 0; i < 12; i++) add(-16.5 - (i % 4) * 2, -2.2 + (i / 4 | 0) * 1.9, Math.PI / 2, { y: 1.1, look: any(), sit: i % 3 === 0, move: i % 5 === 1 ? { k: 'gong', every: 15, o: i } : undefined }); }),
 };
-export const stay = () => [...PARK, ...PARKED, ...AT_CANAL, ...AT_LANES, ...AT_OFFICES, ...AT_MARKETS, ...AT_STATE, ...AT_ROAD, ...AT_ASHRAM, ...AT_VIKAS, ...AT_MAIDAN, ...AT_TEMPLES, ...AT_HOSPITAL].map(([t, k, x, z, h]) => { const p = at(k, x, z); return { t, x: p.x, z: p.z, h: p.h + h, k }; });
+export const stay = () => [...PARK, ...PARKED, ...AT_CANAL, ...AT_LANES, ...AT_OFFICES, ...AT_MARKETS, ...AT_STATE, ...AT_ROAD, ...AT_ASHRAM, ...AT_VIKAS, ...AT_MAIDAN, ...AT_TEMPLES, ...AT_HOSPITAL, ...AT_WOMEN].map(([t, k, x, z, h]) => { const p = at(k, x, z); return { t, x: p.x, z: p.z, h: p.h + h, k }; });
 const PARK = [['tractor', 'mill', 12, 10.6, Math.PI], ['tractor', 'mill', -3.9, 17, Math.PI / 2], ['truck', 'mill', -16, 11, .1], ['bike', 'garage', -2, 1.5, .4], ['bullet', 'garage', 1.2, -2.6, 1.4], ['wagonr', 'pump', 4.2, 6, Math.PI / 2], ['bike', 'pump', -4.4, 5, Math.PI / 2], ['erick', 'station', -9, 13, Math.PI / 2], ['auto', 'station', 9, 13.2, -Math.PI / 2], ['auto', 'bus', 9.5, 15.5, 1.4], ['bus', 'bus', -9.4, -20, 0], ['bus2', 'bus', -5.6, -21, .05], ['bus', 'bus', 7, -19, -.06]];
 
 /* ---------- cricket on the GIC ground ---------- */
