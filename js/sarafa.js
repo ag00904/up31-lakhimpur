@@ -4,7 +4,7 @@
 import { hash } from './util.js';
 import { rod } from './chowks.js';
 import { stall } from './mainroad.js';
-import { SARAFA } from './chaurai.js';
+import { SARAFA, MAIN } from './chaurai.js';
 const PAINT = ['#aaa69a', '#9c988c', '#b3afa3', '#8b877b'];
 /** points every d metres: { x, z, h, s } */
 function steps(L, d) { const o = []; let run = 0, next = 0; for (let i = 1; i < L.length; i++) { const [ax, az] = L[i - 1], [bx, bz] = L[i], l = Math.hypot(bx - ax, bz - az), h = Math.atan2(bx - ax, bz - az); for (; next < run + l; next += d) { const t = (next - run) / l; o.push({ x: ax + (bx - ax) * t, z: az + (bz - az) * t, h, s: next }); } run += l; } o.len = run; return o; }
@@ -31,4 +31,12 @@ export function signalAt({ place, nearestRoad, solidAt, addSolid }, cx, cz) {
   for (const q of o) { addSolid(q.x, q.z, .4, .4, 0, 6); place({ x: q.x, z: q.z, h: q.h, r: 5 }, b => { const Y = '#e3a81c', K = '#17181a'; b.framed = true; b.box(.5, .25, .5, 0, 0, 0, '#8f8a7c'); b.cyl(.11, .09, 6.1, 0, 0, 0, Y, { seg: 8 }); rod(b, [0, 5.95, 0], [0, 6.15, 4.3], .06, Y, 6); rod(b, [0, 5.1, 0], [0, 6, 1.1], .035, Y, 5);
     b.box(.2, .42, 1.7, 0, 5.9, 4.6, K, { bottom: true }); b.box(.2, 1.7, .42, 0, 2.5, .3, K, { bottom: true }); for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { b.box(.03, .3, .3, s * .11, 5.96, 3.96 + i * .41, '#2c2e31'); b.box(.03, .3, .3, s * .11, 2.6 + i * .4, .3, '#2c2e31'); b.box(.14, .03, .32, s * .16, 6.27, 3.96 + i * .41, K); } }); }
   return o;
+}
+/** flex boards on bare side walls that show above or between the shops, as at Arya Kanya Chauraha (December 2026). What they advertise is invented, and so is every place */
+export function hoardings({ place, solidAt }, buildings) {
+  const near = (x, z) => [SARAFA, MAIN].some(L => { for (let i = 1; i < L.length; i++) { const [ax, az] = L[i - 1], dx = L[i][0] - ax, dz = L[i][1] - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))); if (Math.hypot(ax + dx * t - x, az + dz * t - z) < 15) return true; } return false; });
+  const put = []; for (const b of buildings) { if (b.use || !(b.h > 5.5) || !near(b.x, b.z)) continue; const c = Math.cos(b.th), q = Math.sin(b.th), W = Math.min(3.6, b.d - 1.2), H = W * .56, v = b.d / 2 - W / 2 - .5, y = Math.min(3.4, b.h - H - .5); if (W < 2 || y < 2) continue;
+    for (const s of [-1, 1]) { const at = (u, w) => [b.x + u * c + w * q, b.z - u * q + w * c], X = s * b.w / 2; if (hash(b.x * 1.3 + s) > .94 || [1, 3, 5].some(o => [-W / 2, 0, W / 2].some(k => solidAt(...at(X + s * o, v + k), y + .3, .1)))) continue; const [x, z] = at(X, v); if (put.some(p => Math.hypot(p.x - x, p.z - z) < 9)) continue; put.push({ x, z, h: b.th + s * Math.PI / 2, W, H, y }); } }
+  put.forEach((p, i) => place({ x: p.x, z: p.z, h: p.h, r: 3 }, (b, sign) => { b.framed = true; b.box(p.W, p.H, .07, 0, p.y, .1, '#5d5347', { bottom: true }); sign('hb' + i % 6, 0, p.y + .06, .15, p.W - .1, 0, p.H - .12); for (const s of [-1, 1]) b.box(.05, p.H + .3, .05, s * p.W * .4, p.y - .15, .04, '#7d8286', { bottom: true }); }));
+  return put.length;
 }

@@ -269,3 +269,14 @@ Still weak: nobody new to it has tried it, which is the only real test; no Hindi
 Still weak: the shops stand on the ground and not on a plinth over the open drain, as they do near Sankata Devi (photograph of July 2026); the houses are lower and further apart than in the photographs;
 iron lattice poles are missing; a few blank side walls remain, and the corner beside the signal is bare ground; which house looks how is a guess except where AREAS.md says otherwise.
 
+## 12. Main Road from Sadar Chauraha to Arya Kanya Chauraha
+
+| Feature | Before | Now | From |
+|---|---|---|---|
+| Surface | pale | dark tar with worn grey patches, no lines | photograph of November 2026 |
+| Edge of the road | motorcycles here and there on the footpath | rows side by side along the tar | report of November 2026 and photograph of the crowd |
+| Side walls | bare | flex boards | photographs of November and December 2026 at Arya Kanya; texts and places are invented |
+
+Checked and already right: the clock-tower island, the half-covered drain with bamboo and barrier, the road to Baksa Market without its tiles and with sand (state of 23 December 2026), lamps every 20 m.
+Still weak: the real street is far more crowded, and its shops have more tall upright boards and shutters. The heaps of earth at the lamp pits are not drawn, because the lamps stand by now in the game.
+

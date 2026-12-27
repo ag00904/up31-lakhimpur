@@ -4,10 +4,12 @@
 import { hash } from './util.js';
 /** Sankata Devi Chauraha to Sadar Chauraha */
 export const SARAFA = [[-79, -548], [-63, -534], [-9, -494], [1, -486], [60, -445], [103, -415], [133, -394], [170, -369], [199, -348], [227, -328], [250, -313]];
-/** [name in data/boards.json or own points, carriageway in metres, how, brick footpath at the sides in metres, only so many metres of it, painted lines] */
+/** Sadar Chauraha to Arya Kanya Chauraha */
+export const MAIN = [[251, -312], [343, -393], [439, -485], [474, -521]];
+/** [name in data/boards.json or own points, carriageway in metres, how, brick footpath at the sides in metres, only so many metres of it, painted lines: 1 centre line, 2 double line on dark tar, 3 dark tar without lines] */
 export const ROADS = [
   ['Mela Road', 10, 'report', 0, 0, 1], ['Nighasan Road', 10, 'report', 0, 0, 1], ['Sitapur Road', 10, 'report', 0, 0, 1], ['Garhi Road', 5, 'report', 2],
-  ['Main Road', 7, 'space', 1.8], ['Khaprail Bazar', 6, 'space'], ['Hospital Road', 8, 'photo', 1.8], ['Seth Ghat Road, Arjunpurwa', 7, 'space'], ['Kapoorthala Road', 7, 'type'], ['Mishrana Road', 6.4, 'space'],
+  ['Main Road', 7, 'space', 1.8, 0, 3], ['Khaprail Bazar', 6, 'space'], ['Hospital Road', 8, 'photo', 1.8], ['Seth Ghat Road, Arjunpurwa', 7, 'space'], ['Kapoorthala Road', 7, 'type'], ['Mishrana Road', 6.4, 'space'],
   ['Kachehri Road, Willoughby Road', 7, 'space', 1.8], ['Bus Station Road, Guru Gobind Singh Marg', 7, 'type', 1.8], ['Hiralal Dharamshala', 7, 'type'], ['Naurangabad Road, Aira Road', 7, 'report', 1.8, 700], ['Behjam Road', 7, 'type'],
   [SARAFA, 7, 'photo', 0, 0, 2], [[[768, -539], [713, -583], [706, -589], [664, -626], [650, -640], [641, -652], [612, -695]], 7, 'photo'], [[[481, -528], [552, -614], [608, -690], [639, -732], [703, -827]], 7, 'type']];
 const NH = 10; // state and district roads 7 m, two lanes; the Pilibhit to Basti highway: two lanes with paved shoulders, 7 + 2 x 1.5 m
