@@ -11,7 +11,7 @@ const BASE = { bike: 22, bullet: 5, scooter: 12, erick: 17, auto: 7, hatch: 5, w
 /** a kind of vehicle for this road at this hour. Heavy ones stay out of the town from half past eight in the morning to nine in the evening */
 export function kind(e, at) {
   const h = G.clock, town = inTown(at), day = between(h, 8.5, 21), night = between(h, 21.5, 5.5), school = between(h, 7, 8.2) || between(h, 12.4, 13.6), m = { ...BASE }; if (town && day) { m.truck = 0; m.tractor = .25; } if (!town) { m.truck = 3; m.tractor = 4; m.erick = 8; } if (night) { m.truck *= town ? 3 : 2.4; m.erick = 2.5; m.auto = 2; m.scooter = 4; } if (school) { m.erick *= 1.4; m.scooter *= 1.5; m.bus2 = 2.6; }
-  if (e.rank <= 1) { for (const k of ['bus', 'bus2', 'truck']) m[k] = 0; m.tractor *= .5; m.sedan *= .5; m.suv *= .5; m.auto *= .5; } if (e.w < 6) m.bus = m.bus2 = m.truck = m.tractor = 0; let s = 0; for (const k in m) s += m[k]; let r = Math.random() * s; for (const k in m) if ((r -= m[k]) <= 0) return k; return 'bike';
+  if (e.rank <= 1) { for (const k of ['bus', 'bus2', 'truck']) m[k] = 0; m.tractor *= .5; m.sedan *= .5; m.suv *= .5; m.auto *= .5; } if (e.w < 4.7) for (const k of ['hatch', 'wagonr', 'sedan', 'suv', 'auto']) m[k] *= .12; if (e.w < 6) m.bus = m.bus2 = m.truck = m.tractor = 0; let s = 0; for (const k in m) s += m[k]; let r = Math.random() * s; for (const k in m) if ((r -= m[k]) <= 0) return k; return 'bike';
 }
 /** how full the roads are: thin at night, most from five to eight, a second peak when the schools let out */
 export const flow = (h, p) => (between(h, 22, 5) ? .3 : between(h, 5, 7.5) ? .65 : between(h, 12.4, 13.6) ? 1.6 : between(h, 17, 20) ? 1.65 : between(h, 20, 22) ? .8 : 1.3) * (inTown(p) ? 1 : .62);

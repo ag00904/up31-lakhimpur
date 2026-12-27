@@ -130,7 +130,7 @@ Compared with photographs and reports in Amar Ujala of 2026. Ours were one pale,
 | Feature | Before | Now |
 |---|---|---|
 | Colour of tar | pale, like concrete | grey where worn, black where new |
-| State of each road | all alike | from the reports: broken on Kachehri, Kapoorthala, Naurangabad (first part), Behjam, Gola and Nighasan Road; dug up to the sand between Arya Kanya Chauraha and Baksa Market |
+| State of each road | all alike | from the reports: broken on Kachehri, Kapoorthala, Naurangabad (first part), Behjam and Gola Road; Nighasan and Mela Road are whole since the widening of June; dug up to the sand between Arya Kanya Chauraha and Baksa Market |
 | New tar | Nighasan Road only | also Imli Chauraha to Mela Maidan and the road past GGIC (October), Garhi Road (end of November), with a black lip above the earth at the edge |
 | Potholes | faint spots in the picture | broken rim, stones, dust carried out; peeled top layer, cracks, patches |
 | Brick lanes | whole | bricks missing in steps, earth below, loose ones lying about, grass along the edge |
@@ -145,6 +145,30 @@ open map, 222 m, fits the 230 m of the report).
 
 Still weak: holes are pictures, not hollows, so there is no depth from very near; no water in them; traffic drives through them instead of round them (next: traffic); no manholes, no covered
 drains, no painted numbers on the poles; white lines only on the wide roads.
+
+### 6b. Width and layout (js/chaurai.js, tools/build_widths.py, data/widths.json)
+
+The open map has the lines of the roads but no widths. Until now every road had one standard width for its type (highway 13 m, main road 11, 10 or 8, lesser road 6.4, lane 5.2), which was our guess.
+
+| Road | Before | Now | Where the figure comes from |
+|---|---|---|---|
+| Sitapur Road in town, Mela Road, Nighasan Road | 11 m | 10 m, white edge lines, dashed middle line | report: LRP to Manjhra widened from 7 to 10 m, finished June 2026; the lines from its photo |
+| Rajapur crossing to the canal bridge | 14 m with divider | the same | report: 7 to 14 m, 930 m long |
+| Garhi Road | 8 m | 5 m of tar, brick strips at both sides | report: 5 m planned (3 m before), first 800 m rebuilt; the rest is assumed to follow; strips from the photo |
+| Naurangabad Road | 6.4 m | 7 m, brick strips on the first 700 m | report: 7 m today, four lanes planned; strips from a photo |
+| Canal road | 5.5 m | the same | report |
+| Hospital Road | 6.4 m | 8 m, footpaths | judged from a photo; footpaths from a report without a width |
+| Road past GGIC | 5.2 m | 7 m | judged from a photo |
+| Main Road, Kachehri Road, Seth Ghat Road, Khaprail Bazar, Mishrana Road | 5.2 to 8 m | 7, 7, 7, 6 and 6.4 m | chosen to fit the measured space between the houses; footpaths on Main and Kachehri Road from reports |
+| Bus Station, Kapoorthala, Behjam, Kheri Road, other state and district roads | 8 to 11 m | 7 m | usual two-lane width in India, not measured here |
+| Highway 730 (Gola Road, LRP bypass) | 13 m | 10 m | listed as two lanes with paved shoulders; 10 m is the usual size of that type |
+| 488 narrow lanes (24 km) | 5.2 m | 3.4 to 5.1 m | the space between the houses, from the building outlines, times .62; the share is a guess |
+| All other lanes and lesser roads | 5.2 and 6.4 m | the same | guess |
+
+Also: houses that stood on the tar are cut back at the front (117; most by less than a metre), and cars seldom enter lanes under 4.7 m.
+
+Still weak: footpaths are flat strips without a kerb, and their width (about 2 m) is a guess; a road keeps one width over its whole length; no turning lanes or islands at the crossings; the building outlines
+were drawn from the air, so the space between two houses can be off by a metre or more.
 
 ## 7. Traffic (js/yatayat.js, drive() in js/sim.js)
 

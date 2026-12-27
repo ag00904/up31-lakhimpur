@@ -1,0 +1,29 @@
+// Chaurai: how wide the roads are. The open map gives lines without widths, so every type of road first gets a standard width (tools/build_map.py). Here the named roads are set
+// right, one by one. how: 'report' a figure from a newspaper report, 'photo' judged from a photograph by what stands on the road, 'type' the national standard for a road of that
+// type, 'space' from the measured space between the houses. Sources in COMPONENTS.md, section 6b. Lanes: data/widths.json, made by tools/build_widths.py from the building outlines.
+import { hash } from './util.js';
+/** [name in data/boards.json or own points, carriageway in metres, how, brick footpath at the sides in metres, only so many metres of it, painted lines] */
+export const ROADS = [
+  ['Mela Road', 10, 'report', 0, 0, 1], ['Nighasan Road', 10, 'report', 0, 0, 1], ['Sitapur Road', 10, 'report', 0, 0, 1], ['Garhi Road', 5, 'report', 2],
+  ['Main Road', 7, 'space', 1.8], ['Khaprail Bazar', 6, 'space'], ['Hospital Road', 8, 'photo', 1.8], ['Seth Ghat Road, Arjunpurwa', 7, 'space'], ['Kapoorthala Road', 7, 'type'], ['Mishrana Road', 6.4, 'space'],
+  ['Kachehri Road, Willoughby Road', 7, 'space', 1.8], ['Bus Station Road, Guru Gobind Singh Marg', 7, 'type', 1.8], ['Hiralal Dharamshala', 7, 'type'], ['Naurangabad Road, Aira Road', 7, 'report', 1.8, 700], ['Behjam Road', 7, 'type'],
+  [[[768, -539], [713, -583], [706, -589], [664, -626], [650, -640], [641, -652], [612, -695]], 7, 'photo'], [[[481, -528], [552, -614], [608, -690], [639, -732], [703, -827]], 7, 'type']];
+const NH = 10; // state and district roads 7 m, two lanes; the Pilibhit to Basti highway: two lanes with paved shoulders, 7 + 2 x 1.5 m
+export function onLine(e, line, segDist, r = 14, far = 0) {
+  const m = e.pts[e.pts.length >> 1], a = e.pts[0], z = e.pts[e.pts.length - 1], q = { x: (a.x + z.x) / 2, z: (a.z + z.z) / 2 }; let run = 0; for (let i = 1; i < line.length; i++) { const A = line[i - 1], B = line[i], L = Math.hypot(B[0] - A[0], B[1] - A[1]); if (far && run > far) return false; run += L;
+    if (segDist(A, B, q.x, q.z) > r || segDist(A, B, m.x, m.z) > r && e.pts.length < 5) continue; if (Math.abs(Math.cos(Math.atan2(z.x - a.x, z.z - a.z) - Math.atan2(B[0] - A[0], B[1] - A[1]))) > .8) return true; } return false;
+}
+export function widths(W, streets, lanes, segDist) {
+  const fixed = e => e.deck || e.bank || W.galis.has(e) || W.dual.has(e) || W.station.includes(e); W.wideFrom = new Map(); for (const i in lanes) { const e = W.edges[i]; if (e && e.rank === 1 && !fixed(e)) { e.w = lanes[i] / 10; W.wideFrom.set(e, 'space'); } }
+  for (const e of W.edges) if (e.rank === 5 && e.w === 13 && !fixed(e)) { e.w = NH; W.wideFrom.set(e, 'type'); }
+  for (const e of W.edges) { if (fixed(e) || W.wideFrom.has(e)) continue; const z = e.pts[0].z, w = e.rank === 5 && e.w === 11 ? z > 1100 ? 10 : 7 : e.rank === 4 && e.w === 10 || e.rank === 3 && e.w === 8 ? 7 : 0; if (w) { e.w = w; W.wideFrom.set(e, 'type'); } }
+  for (const [name, w, how, foot = 0, far = 0, lined = 0] of ROADS) { const line = typeof name === 'string' ? streets.find(s => s.name === name)?.line : name; if (!line) continue; for (const e of W.edges) { if (e.rank < 1 || fixed(e) || e.rank === 1 && e.len < 14 || !onLine(e, line, segDist, e.rank === 1 ? 8 : 13)) continue; e.w = w; W.wideFrom.set(e, how); if (foot && (!far || onLine(e, line, segDist, 13, far))) e.foot = foot; if (lined) e.lined = true; } }
+}
+/** Houses whose front would now stand on the tar lose that strip at the front; the back wall stays where it is. */
+export function trimFronts(W, segDist) {
+  const L = W.edges.filter(e => !e.deck && (e.rank > 1 || W.wideFrom.has(e) && e.w > 5.2)), K = 40, G = new Map(); let n = 0;
+  for (const e of L) for (let i = 1; i < e.pts.length; i++) { const a = e.pts[i - 1], b = e.pts[i], l = Math.hypot(b.x - a.x, b.z - a.z), S = new Set(); for (let q = 0; q <= l; q += 20) for (let u = -1; u < 2; u++) for (let v = -1; v < 2; v++) S.add(Math.floor((a.x + (b.x - a.x) * q / (l || 1)) / K) + u + ',' + (Math.floor((a.z + (b.z - a.z) * q / (l || 1)) / K) + v)); for (const k of S) (G.get(k) ?? G.set(k, []).get(k)).push([[a.x, a.z], [b.x, b.z], e.w / 2 + .5]); }
+  for (const b of W.buildings) { const near = G.get(Math.floor(b.x / K) + ',' + Math.floor(b.z / K)); if (!near) continue; const s = Math.sin(b.th), c = Math.cos(b.th); let cut = 0; for (let t = 0; t <= 2 && cut >= 0; t += .25) { let ok = true; for (const u of [-.5, -.25, 0, .25, .5]) { const x = b.x + u * b.w * c + (b.d / 2 - t) * s, z = b.z - u * b.w * s + (b.d / 2 - t) * c; if (near.some(([p, q, r]) => segDist(p, q, x, z) < r)) { ok = false; break; } } if (ok) { cut = t; break; } if (t === 2) cut = -1; }
+    if (cut > 0 && b.d - cut > 2.4) { b.d -= cut; b.x -= s * cut / 2; b.z -= c * cut / 2; n++; } }
+  return n;
+}
