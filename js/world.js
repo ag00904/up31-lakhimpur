@@ -39,6 +39,7 @@ import { sarafa, hoardings, outside, signalAt } from './sarafa.js';
 import { melaRoad } from './melaroad.js';
 import { stationRoad } from './stationroad.js';
 import { garhiRoad } from './garhi.js';
+import { nighasanRoad } from './nighasan.js';
 import { busRoad, hedge, schoolwall } from './busroad.js';
 import { STATION, BUS, VIDYA } from './chaurai.js';
 import { widths, trimFronts, turnFronts } from './chaurai.js';
@@ -198,7 +199,8 @@ export async function loadWorld(scene, opt, progress) {
   if (core) loadYards(core, addSolid, (x, z, o) => C(x, z).y.push(o)); else for (const b of W.buildings) if (b.yard) C(b.x, b.z).y.push(...b.yard);
   W.outside = outside({ place: W.placeLater, nearestRoad, solidAt, addSolid });
 { const kit = { place: W.placeLater, nearestRoad, solidAt, addSolid, avoid: Object.values(W.sites).map(s => s.road).filter(Boolean) };
-    W.mela = melaRoad({ ...kit, trade: tradeAt, line: W.boards.streets.find(s => s.name === 'Mela Road').line }); W.stand = stationRoad({ ...kit, line: STATION }); W.wait = busRoad({ ...kit, line: BUS, noses: W.noses }); W.garhi = garhiRoad(kit); }
+    W.mela = melaRoad({ ...kit, trade: tradeAt, line: W.boards.streets.find(s => s.name === 'Mela Road').line }); W.stand = stationRoad({ ...kit, line: STATION }); W.wait = busRoad({ ...kit, line: BUS, noses: W.noses }); W.garhi = garhiRoad(kit);
+    { const line = W.boards.streets.find(s => s.name === 'Nighasan Road').line; W.nighAt = { x: 5, z: -1317 }; W.nigh = nighasanRoad({ ...kit, line, names: W.nameAt }); W.nighEdge = melaRoad({ ...kit, trade: tradeAt, line, red: true }); } }
   NH.N.pts.forEach((a, i) => { const b = NH.N.pts[i + 1]; if (b) C((a.x + b.x) / 2, (a.z + b.z) / 2).n.push(i); }); for (const b of W.buildings) C(b.x, b.z).b.push(b); for (const q of W.plots) C(q[0], q[1]).w.push(q); for (const e of W.edges) { const m = along(e, e.len / 2); C(m.x, m.z).e.push(e); }
   for (const [x, z, t] of trees) { const X = x / 10, Z = z / 10; if (W.keep.some(k => Math.hypot(k.x - X, k.z - Z) < k.r) || W.lots?.some(f => f(X, Z)) || nearBridge(X, Z, 8.5) || (q => q && W.dual.has(q.e))(nearestRoad(X, Z, 2, 6.6, 0))) continue; C(X, Z).t.push([X, Z, t]); addSolid(X, Z, .7, .7, 0, 4); }
   const wet = f => { for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) if (inWater(f[0] + i / 4 * f[2], f[1] + j / 4 * f[3])) return true; return false; }; for (const f of map.fields) if (!wet(f) && !W.lots?.some(q => { for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) if (q(f[0] + i / 6 * f[2], f[1] + j / 6 * f[3])) return true; return false; }) && !W.keep.some(k => Math.hypot(k.x - f[0], k.z - f[1]) < k.r + 24)) C(f[0], f[1]).f.push(f); for (const t of map.towers) { C(...t).tw.push(t); addSolid(t[0], t[1], 5, 5, 0, 20); }

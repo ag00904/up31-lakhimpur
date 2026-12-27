@@ -364,3 +364,19 @@ Still missing: a traffic constable at the chowk, the tarpaulin roofs of the e-ri
 | Plots | bare sand between the houses | grey or bare brick walls with creepers, weeds, white steel gates with a brace | photograph of December 2025; which gap has a wall is a guess |
 
 The school's buildings and both gates are not after photographs. The map ends about 200 m after the camp, so Midaniya crossing is not in the game. Private buses, which the reports mention on this road, are missing.
+
+## 20. Nighasan Road
+
+| Feature | Before | Now | From |
+|---|---|---|---|
+| Width | 10 m, but 7 m on the first 107 and the last 100 m | 10 m with edge lines all the way to the edge of the map | reports of June 2026: widened from 7 to 10 m from LRP to Indira Manoranjan Park. The gaps came from a mistake with straight pieces of road, which also left two pieces of Sitapur Road (295 m together) too narrow |
+| Edge | bare | sand to the houses, a drain under slabs or open with weeds | as on Mela Road; the course is a guess |
+| Poles | concrete | also 31 red-brown iron poles without lines | photographs of June 2025 and July 2026; the number and places are a guess |
+| Trees | none | 25 at the edge where a house leaves room | the photograph of June 2025 shows one small tree; the others are a guess |
+| Shops | all alike | gates and iron bars outside Kotakpura Engineering Works, slabs outside Shree Shyam Marbles, sacks outside Lakhimpur Feed Depot, plywood, pipes and tyres at the shops that sell them | the names are from the open map, what stands outside is a guess from the trade |
+| Culverts | none | low walls of two new culverts, with rubble beside them | report of June 2025: two were built at the same time; where they lie is a guess |
+| People, traffic | thin, as in the country | as in the town; most near Mela Maidan Chauraha | photograph of June 2025: a dense stream of motorcycles |
+| Man on traffic duty | none | one in khaki at Mela Maidan Chauraha and one at Guru Gobind Singh Chowk, 8.30 in the morning to 8.30 in the evening | the photograph shows a home guard; the hours and places are a guess. In the photograph the cap is red, in the game it is a police cap. He waves, but the drivers do not obey him |
+
+Speed, one run each: a frame of the simulation takes 1.3 to 2.0 ms here (0.8 to 1.7 before), with up to 70 vehicles within reach (58 before).
+Known: behind the goods at the third tea delivery there is a narrow pocket; a scooter that turns there has to reverse out. After six seconds the game offers to set it back on the road.

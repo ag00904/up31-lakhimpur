@@ -5,7 +5,7 @@ import { G } from './sim.js';
 import { W, along, nearestRoad, solidAt } from './world.js';
 import { holesNear } from './gaddha.js';
 import { clamp, angDiff, hash, dist } from './util.js';
-const TOWN = { x: 250, z: -500, r: 1150 }, inTown = p => Math.hypot(p.x - TOWN.x, p.z - TOWN.z) < TOWN.r, between = (h, a, b) => a < b ? h >= a && h < b : h >= a || h < b;
+const TOWN = { x: 250, z: -500, r: 1150 }, inTown = p => Math.hypot(p.x - TOWN.x, p.z - TOWN.z) < TOWN.r, built = p => inTown(p) || p.x > -20 && p.x < 260 && p.z < -1300 /* Nighasan Road: rows of shops to the edge of the map */, between = (h, a, b) => a < b ? h >= a && h < b : h >= a || h < b;
 /* ---------- who is on the road ---------- */
 const BASE = { bike: 22, bullet: 5, scooter: 12, erick: 17, auto: 7, hatch: 5, wagonr: 4, sedan: 3.5, suv: 4, tractor: 1.6, truck: 1.4, bus: 1, bus2: .8 };
 /** a kind of vehicle for this road at this hour. Heavy ones stay out of the town from half past eight in the morning to nine in the evening */
@@ -14,7 +14,7 @@ export function kind(e, at) {
   if (e.rank <= 1) { for (const k of ['bus', 'bus2', 'truck']) m[k] = 0; m.tractor *= .5; m.sedan *= .5; m.suv *= .5; m.auto *= .5; } if (e.w < 4.7) for (const k of ['hatch', 'wagonr', 'sedan', 'suv', 'auto']) m[k] *= .12; if (e.w < 6) m.bus = m.bus2 = m.truck = m.tractor = 0; if (e.lined >= 2 && e.lined < 5) { m.bus *= .1; m.bus2 *= .3; m.tractor *= .4; } let s = 0; for (const k in m) s += m[k]; let r = Math.random() * s; for (const k in m) if ((r -= m[k]) <= 0) return k; return 'bike';
 }
 /** how full the roads are: thin at night, most from five to eight, a second peak when the schools let out */
-export const flow = (h, p) => (between(h, 22, 5) ? .3 : between(h, 5, 7.5) ? .65 : between(h, 12.4, 13.6) ? 1.6 : between(h, 17, 20) ? 1.65 : between(h, 20, 22) ? .8 : 1.3) * (inTown(p) ? 1 : .62);
+export const flow = (h, p) => (between(h, 22, 5) ? .3 : between(h, 5, 7.5) ? .65 : between(h, 12.4, 13.6) ? 1.6 : between(h, 17, 20) ? 1.65 : between(h, 20, 22) ? .8 : 1.3) * (built(p) ? 1 : .62);
 const PACE = { bike: 1.2, bullet: 1.2, scooter: 1.06, erick: 1.45, auto: 1, tractor: 1.1, truck: .82, bus: .9, bus2: .85 };
 export const pace = v => (PACE[v.type] || 1) * (v.seek ? .5 : 1);
 /* ---------- the line a driver takes ---------- */
