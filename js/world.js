@@ -2,7 +2,8 @@ import { PLACES } from './places.js';
 import * as NH from './nahar.js';
 import { bosco } from './campus.js';
 import { mandi, MANDI, WALL } from './mandi.js';
-import { lrp, bus, gandhi } from './civic.js';
+import { lrp, gandhi } from './civic.js';
+import { bus, FIXED as GROUND } from './adda.js';
 import { ggs, citycenter, gicpark, saujanya, divider, median, compound, gicgate, mela, bhui } from './chowks.js';
 import { kalamdawat, ashok, tyreshop, kooda, chakbandi } from './mohalla.js';
 import { sethghat, muktidham, melamart, schoolgate, aryacorner, lrpsign } from './riverside.js';
@@ -528,7 +529,7 @@ async function landmarks() {
     fixed('kalamdawat', kalamdawat, 1143.5, -616, -.566, 3, 1137, -606, 40); fixed('ashok', ashok, 592, 62, 1.5, 9, 609, 62, 60); fixed('tyres1', tyreshop, 1391.2, -365.4, -2.081, 5, 1383, -370, 30); fixed('tyres2', tyreshop, 1399, -422.6, 1.106, 5, 1408, -418, 30); fixed('chakbandi', chakbandi, 1305.5, 2047, 1.604, 14, 1318.5, 2047, 60);
     fixed('kooda1', kooda, 1721, -884.7, -2.272, 8, 1712.8, -891.6, 40); fixed('kooda2', kooda, 1664.7, -953.5, -.936, 8, 1656, -947, 40); fixed('kooda3', kooda, 1676.9, -773.8, -2.158, 8, 1667.9, -779.8, 40); }
   // the mohallas of js/basti.js: each plot faces the road that runs past the given point
-  for (const [k, D, x, z, h, r] of FIXED) { const n = nearestRoad(x + Math.sin(h) * r * .7, z + Math.cos(h) * r * .7, 1, 200, 0); S[k] = { x, z, h, r, road: { x: n.x, z: n.z, h: n.h, w: n.e.w } }; put(k, D, 90); }
+  for (const [k, D, x, z, h, r] of [...FIXED, ...GROUND]) { const n = nearestRoad(x + Math.sin(h) * r * .7, z + Math.cos(h) * r * .7, 1, 200, 0); S[k] = { x, z, h, r, road: { x: n.x, z: n.z, h: n.h, w: n.e.w } }; put(k, D, 90); }
   for (const [k, D, x, z, gap] of [...PLOTS, ...LANES, ...OFFICES, ['nahar', cafe, 937, 1391, .5]]) { const n = nearestRoad(x, z, /^(garhi|kv|ssb)/.test(k) ? 4 : 1, 60, 0), l = Math.hypot(x - n.x, z - n.z) || 1, u = (x - n.x) / l, v = (z - n.z) / l, o = n.e.w / 2 + gap; S[k] = { x: n.x + u * o, z: n.z + v * o, h: Math.atan2(-u, -v), r: D.r || 18, road: { x: n.x, z: n.z, h: n.h, w: n.e.w } }; for (const q of D.ditch || []) { NH.addDitch(S[k], q); n.e.ditch = true; } put(k, D, 60); }
   for (const [k, D, x, z, gap] of [...TEMPLES, ['kachehri', kachehri, 1179, -345, .7]]) { const n = nearestRoad(x, z, 1, 60, 0), l = Math.hypot(x - n.x, z - n.z) || 1, u = (x - n.x) / l, v = (z - n.z) / l, o = n.e.w / 2 + gap, s = S[k] = { x: n.x + u * o, z: n.z + v * o, h: Math.atan2(-u, -v), r: 9, road: { x: n.x, z: n.z, h: n.h, w: n.e.w }, front: D.clear[0], pray: D.pray }; put(k, D, 45); if (D.pray) (W.shrines ||= []).push(k); s.off = 0; }
   for (const [k, D, x, z] of WET) { const n = nearestRoad(x, z, 1, 40, 0); S[k] = { x: n.x, z: n.z, h: n.h, r: 14, road: { x: n.x, z: n.z, h: n.h, w: n.e.w } }; put(k, D, 1); }

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { Batch, fxMaterial, uniforms, TAU, hash } from './util.js';
-import { Shine, gaadiMaterial, WHEELS, car, auto, erick, splendor, bullet, activa, tractor, truck, bus } from './gaadi.js';
+import { Shine, gaadiMaterial, WHEELS, car, auto, erick, splendor, bullet, activa, tractor, truck, bus, bus2 } from './gaadi.js';
 /* ================= people: one instanced mesh per body type, limbs bent in the vertex shader ================= */
 const SKIN = 0, SHIRT = 1, PANT = 2, FIX = 3;
 function body(kind) {
@@ -82,6 +82,7 @@ export const TYPES = {
   tractor: { name: 'Mahindra 475 tractor', len: 3.3, wid: 1.8, max: 9, acc: 2.4, brake: 5.8, grip: 5.8, turn: .74, base: 1.9, mass: 2, hp: 260, soft: .6, wk: 'farm', seat: [0, .26, -.7], open: 1, wheels: [[.62, 1.18, .38, .2], [.72, -.72, .72, .36]], paints: ['#b91f1c', '#b91f1c', '#1f55a0'], geo: gd(tractor) },
   truck: { name: 'Tata cane truck', len: 7.5, wid: 2.4, max: 20, acc: 1.7, brake: 6.2, grip: 5.3, turn: .56, base: 4.3, mass: 6, hp: 400, soft: 1.2, wk: 'big', seat: [-.6, 1.05, 2.75], wheels: [[.98, 2.72, .5, .28], [.92, -1.5, .5, .5], [.92, -2.62, .5, .5]], paints: ['#c4391d', '#c98a1c', '#1f55a0', '#d9d2c0'], geo: gd(truck) },
   bus: { name: 'UP Roadways bus', len: 8.6, wid: 2.4, max: 22, acc: 1.9, brake: 6.4, grip: 5.3, turn: .56, base: 4.7, mass: 6, hp: 400, soft: 1.3, wk: 'big', seat: [-.7, 1, 3.4], wheels: [[1, 2.65, .5, .28], [.94, -2.3, .5, .5]], paints: ['#e06a24', '#e06a24', '#dd6320'], geo: gd(bus) },
+  bus2: { name: 'UP Roadways bus', len: 8.6, wid: 2.4, max: 22, acc: 1.9, brake: 6.4, grip: 5.3, turn: .56, base: 4.7, mass: 6, hp: 400, soft: 1.3, wk: 'big', seat: [-.7, 1, 3.4], wheels: [[1, 2.65, .5, .28], [.94, -2.3, .5, .5]], paints: ['#a81f2a', '#a81f2a', '#9d1c28'], geo: gd(bus2) },
 };
 export class Vehicles {
   constructor(scene, cap = 14) {

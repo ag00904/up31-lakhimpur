@@ -201,7 +201,7 @@ function playerStep(dt) {
 
 /* ---------- population ---------- */
 function ringRoad(a, b, rank) { const P = G.player; for (let k = 0; k < 8; k++) { const t = rand(TAU), r = rand(a, b), n = nearestRoad(P.x + Math.sin(t) * r, P.z + Math.cos(t) * r, rank, 60); if (!n) continue; const d = dist(n, P); if (d < a * .8 || d > b * 1.3) continue; const f = Math.cos(angDiff(G.cam.yaw, Math.atan2(n.x - P.x, n.z - P.z))); if (f > .42 && d < 150 && !G.warp) { const o = n.e.w / 2 + .3, c = Math.cos(n.h) * o, s = Math.sin(n.h) * o, C = { x: P.x - Math.sin(G.cam.yaw) * 4.6, z: P.z - Math.cos(G.cam.yaw) * 4.6 }; if ([[0, 0], [c, -s], [-c, s]].some(([x, z]) => lineClear({ x: n.x + x, z: n.z + z }, P, 1.5) || lineClear({ x: n.x + x, z: n.z + z }, C, 1.5))) continue; } return n; } return null; }
-const MIX = [['bike', 11], ['bullet', 3], ['scooter', 6], ['erick', 11], ['auto', 6], ['hatch', 4], ['wagonr', 3], ['sedan', 3.4], ['suv', 3], ['tractor', 1.6], ['truck', 1.2], ['bus', 1.1]], MT = MIX.reduce((s, m) => s + m[1], 0);
+const MIX = [['bike', 11], ['bullet', 3], ['scooter', 6], ['erick', 11], ['auto', 6], ['hatch', 4], ['wagonr', 3], ['sedan', 3.4], ['suv', 3], ['tractor', 1.6], ['truck', 1.2], ['bus', .9], ['bus2', .7]], MT = MIX.reduce((s, m) => s + m[1], 0);
 const roll = () => { let r = Math.random() * MT; for (const [k, w] of MIX) if ((r -= w) <= 0) return k; return 'bike'; };
 /** could the player see something standing here right now? */
 const inView = o => { const P = G.player, d = dist(o, P); if (d > 170) return false; const C = { x: P.x - Math.sin(G.cam.yaw) * 4.6, z: P.z - Math.cos(G.cam.yaw) * 4.6 }; return d < 14 || Math.cos(angDiff(G.cam.yaw, Math.atan2(o.x - C.x, o.z - C.z))) > .42 && (lineClear(o, P, 1.5) || lineClear(o, C, 1.5)); };
