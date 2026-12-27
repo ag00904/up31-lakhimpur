@@ -145,3 +145,27 @@ open map, 222 m, fits the 230 m of the report).
 
 Still weak: holes are pictures, not hollows, so there is no depth from very near; no water in them; traffic drives through them instead of round them (next: traffic); no manholes, no covered
 drains, no painted numbers on the poles; white lines only on the wide roads.
+
+## 7. Traffic (js/yatayat.js, drive() in js/sim.js)
+
+Facts: reports in Amar Ujala of 2026 (about 7,000 e-rickshaws in the city and no stand; where they wait; jams when schools close and in the evening; vehicles parked on both sides of the busy
+roads; heavy vehicles barred by day in the week of Diwali), a study with sensors in six Indian cities (the gap at the side grows with speed, two-wheelers keep the smallest), and an
+interview with Rockstar (drivers go round what stands in the way, stop for no clear reason, brake for walkers).
+
+| Feature | Before | Now |
+|---|---|---|
+| Line | one fixed track on each side | every driver weighs the whole width several times a second: who is slower ahead, who comes the other way, holes, their own habit |
+| Overtaking, 75 s near the player | 0 or 1 | 5 to 22, often with a short horn |
+| Number near the player (110 m) | about 11 | 15 to 30, a third of that at night |
+| Mix | the same everywhere | mostly two-wheelers and rickshaws; hardly any car in the lanes; lorries in the town only at night, with tractors outside it; more school vehicles at school hours |
+| Rickshaws | drove on and on | stand at an angle at eight crossings named in the reports, leave when somebody gets in; empty ones crawl along the edge and stop |
+| Crossings | full speed | off the pedal, wait for whoever is already in it |
+| Wrong side | nobody | one two-wheeler in twenty |
+| Brushing through each other | 4 to 5 times in 75 s | once in four such tests |
+
+Missions in the new traffic: fare, tea, sugarcane, fight and stealing pass. The race is lost by the test driver as before the change.
+
+Guesses: the exact places of the waiting rickshaws within a crossing, the shares of the vehicles, and that heavy vehicles are kept out on ordinary days too.
+
+Still weak: no carts pulled by hand or by horse in the moving traffic, no traffic policeman who really holds vehicles back, no drivers who get out and quarrel after a crash, no ambulance in the
+jam; buses do not stop for passengers.

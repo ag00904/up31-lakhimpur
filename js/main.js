@@ -19,7 +19,7 @@ const sky = new THREE.Mesh(new THREE.SphereGeometry(1300, 24, 14), new THREE.Sha
  void main(){ vec3 v=normalize(d); float t=pow(clamp(v.y,0.,1.),.55); vec3 c=mix(b,a,t); float k=max(0.,dot(v,s)); c+=g*(pow(k,6.)*.28+pow(k,60.)*.5+smoothstep(.9993,.9997,k)*2.); vec3 q=floor(v*150.); c+=step(.9975,h(q))*n*.8*smoothstep(.05,.4,v.y); gl_FragColor=vec4(c,1.); #include <tonemapping_fragment>
  #include <colorspace_fragment>
  }`.replace('gl_FragColor=vec4(c,1.); #include', 'gl_FragColor=vec4(c,1.);\n #include') })); sky.renderOrder = -1; sky.frustumCulled = false; scene.add(sky);
-const people = new People(scene, 90), cars = new Vehicles(scene, 16), glow = glowTexture();
+const people = new People(scene, 90), cars = new Vehicles(scene, 34), glow = glowTexture();
 ANIMALS.init(scene);
 const loco = new THREE.InstancedMesh(trainGeo(true), fxMaterial(), 1), coach = new THREE.InstancedMesh(trainGeo(false), fxMaterial(), CARS); for (const m of [loco, coach]) { m.frustumCulled = false; m.castShadow = true; m.count = 0; scene.add(m); }
 const beams = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: glow, color: 0xffe2a8, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0, fog: false }), 40); beams.frustumCulled = false; beams.renderOrder = 4; scene.add(beams);
