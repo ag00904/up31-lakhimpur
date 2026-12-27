@@ -1,0 +1,199 @@
+# Real shop names of Lakhimpur by the street they stand on. A street line is "@ name | x,z x,z ..." (points the street passes),
+# then "kind: name; name; ...". A star marks a market street, where nearly every house has a shop below. "@ ?" holds real names whose street is not known. The order along a street is not known either.
+@ Mela Road | -81,-545 -28,-904 9,-1316
+mobile: vivo Service Center; Oppo Service Center|MD Square Complex; Sonsy Electronic Equipment; Raj Electronics; Mishra Electronic; Jaiswal Electricals; Himanshu Lokvani Kendra
+general: Bajrang Stores; Shri Bala Ji Agencies; Choudhary Machinery Store; Ravi And Company; Jaiswal Brothers|Sleepwell World; Modern Tiles
+clothes: Annapurna Boutique|& Gift Shop; Chandigarh Garments; FirstCry
+chemist: Zeelab Pharmacy; Shukla Medical Store
+jewel: Rastogi Gilet Ornaments
+barber: Haryana Gents Parlour; Matrix Bhoomy Spa Salon
+repair: TVS Ajmani Tractors
+: Rahul Travels
+general: Soni Loha Bhandar; Garg Enterprises; IG Traders
+mobile: Akash Mobiles
+@ Garhi Road | 9,-1316 -166,-1455 -485,-1680 -685,-1885
+general: Awasthi Kirana Store; Awasthi General Store; Tatva Magic Corner|Mini Store; Shivam Kirana Store; Ansari Glass Stores; Simpa Energy
+food: Yogi Bakery; Rohit Kanha Ice Cream
+chemist: Uday Medical Store; RV Drug House
+mobile: Sandeep Electronics|& Inverter
+clothes: Madan Saree Centre; Kudiyeni
+barber: A S Professional|Beauty Salon
+food: Mangal Samosa Shop
+@ Nighasan Road | 9,-1316 97,-1728 138,-1845 204,-2118 215,-2281
+chemist: Uvesh Medical Store; Wholesale Medicine; Shri Madan Homeo|Naturo Care
+clothes: Tamanna Boutique Centre; Balaji Shares & Garments; Delhi Fashion House; PK Garments Collection
+mobile: Utkarsh Electronics|& Inverter; Mi Service Center; My Jio Store; Taniya Electronic; Shyam Radio; Reliance Digital Mini
+repair: Lakhimpur Diesels; MRF Tyres; Goga Battery Service; Sriram Gomti Hero
+general: Verma General Store; New Modern Dry Cleaners; Suraj Agency; Veer Baba Stores; Shree Krishna|Granites & Tiles
+barber: Sagar Skin &|Unani Care Center
+general: Jaiswal Hardware Store|Mahewaganj Road
+mobile: Reliance Jio Office
+@ Main Road | 250,-313 343,-393 439,-485 481,-528
+food: Mithai Wala; Go 69 Pizza; Punjab Confectionery
+clothes: Sahu Garments; Raj Ratan; Jaiswal Fashion & Sarees; Shanti Sarees; Maya Saree Bhandar; Saree Sansar; Rana Garments; Shree Ram Garments; New Lucknow Chikan House; COBB; Janpriya; Jain Bandhu
+general: Jaiswal Stores; Dayal Enterprises; Sai Sheelam Traders; Modern Stores; Amberlal Radheyshyam; Janta Foam & Furniture; Siddiqui Brothers
+mobile: Mobile Care; Redmi; Om Computers
+chemist: Prem Medicals; Mishra Medical Stores
+jewel: Harnam Jewellers; Ganga Jewellers; Madan Bhushan Bhandar; Kanhiya Jewellers
+clothes: Mirza Footwear; Modern Shoe Company; Priya Shoe Company; Gulati Garments
+repair: Chaudhary Auto|& Battery Service
+general: Shringar Shop
+@ *Khaprail Bazar | 200,-268 286,-378 320,-373 343,-393
+jewel: Santosh Abhushan Bhandar; Sarvesh Kumar|Shailesh Kumar Sarraf; Lala Babu Ram Sarraf; Suraj Jewellers
+general: New Puri; Parma Button House; Jai Maa Pooja Ghar; Sri Gopal Brothers|General Store; Mehrotra Enterprises|& Gift Shop; Patanjali Store; Manoj Pan Bhandar; Patwa Rope Store; Gupta Provisional Store; Anshuman Trading Company; Lucky Traders; Jaiswal Enterprises; New Gupta Brothers; Chotu Pandit Belt
+clothes: Prem Sadi Centre; Prateek Kumar Rachit Kumar|Saree Store; Shekhar Cloth Agency; Abbul Suit Collection; Madhu Cloth House; Radheshyam Garments; Sachin Garments; Riddhi Siddhi Collection; SD Hosiery; Loveli Boutique; Nazma Boutique
+food: Krishna Bakery
+mobile: Vodafone Store; Airtel Store; Neha Studio
+books: Master Book Depot; Rajjan Book Shop
+chemist: Vinod Medical Store; M.S. Medical Agencies; Adesh Medical
+general: Farhan Belt Shop; Deepak Patwa Belt Shop; Verma Hardware Stores; Vijay Metal Stores; Rambilas Ramchandra|Trading Shop
+clothes: Brand Nation; Golden Readymade Store; Shekhar Bandhu
+books: Jagdish Book Store
+mobile: Abhishek Mobile Care; Kanha Mobile
+food: Puneet Misthan Bhandar
+jewel: Munna Jeweller
+@ Hospital Road | 250,-313 448,-175 599,-69 670,-16
+chemist: Sundar Medicals; Chandan Pharmacy|Kamnath Market; Banswar Medical Store; Narayan Medical Agency; S.H. Medical Store; Balaji Medical Agency; SM Medical Store; New Raj Medical Store; Trivedi Medical Store|Trivedi Market; Megha Medicals|Pratham Complex; Ragini Medicos; Gaurav Medical Agencies; Shakti Medical Store; Sanjay Medical Store; K.S. Medical Agencies; Reliance Pharmaceuticals; National Homeopathic Store; Goel Surgicals|Ashish Market; New Anupam Medical Store; Baranwal Medical Store; Bharat Medical Store; Viom Medical Store
+general: Goswami Traders; Swati Agencies|Verma Market; Shyam Agencies; Shri Shyam Provision Store; Verma Agencies; Haryana Handloom
+mobile: New Verma Radios; New Beauty Electricals; S K Electricals; Tandon Electric|& Electronics
+jewel: Gupta Jewellers
+clothes: Shivam Fashions
+mobile: Prateek Electronics|Shukla Market
+@ *Sankata Devi Road, Galla Mandi, Sarafa Bazar | -81,-545 -4,-523 14,-422 87,-443 114,-399 228,-322 250,-313
+jewel: Akhilesh Jewellers; Vikram Jewellers; Vishwnath Jewellers; Abhishek Jewellers; Hariom Jewellers; Puttan Lal Jewellers; Shri Pramod Jewellers; Shivankar Jewellers; Atam Prakash|Govind Ji Sarraf; Manoj Jewellery|Durgesh Market; Radheshyam|Santosh Kumar Rastogi
+general: Mushtaq Watch House; Mishra Watch House; Popular Watch House; Chopra Consumer Stores; R.R. and Sons; B K Khanna General Stores; Shree Nirale Nath|Puja Grah; Anil Agencies; Maa Sankata General Store
+clothes: Prestige Xclusive; Harichand Cloth Merchant|Khoya Bazar; Praveen Garments
+food: Chandra Shekhar|Laddu Bhandar; Mahendra Yagyasaini|Chole Bhature Corner; Cake Delights
+mobile: iBASP Pragya Mobile Care
+@ *Station Road | 99,-283 7,-293 -22,-361
+chemist: New Pradeep Medical Agencies
+general: Mohan Singh and Sons; Om Agencies
+mobile: Mobile Repairing Center
+@ *Hiralal Dharamshala | 169,-234 78,-136 25,-222
+books: Vidyarthi Pustak Bhandar
+food: Sudama Sweets|and Restaurant
+clothes: Durga Traders
+@ Bus Station Road, Guru Gobind Singh Marg | 78,-136 198,-62 344,54 412,127 494,217 606,249
+food: Gala Scooping Parlour; Shivaji Sweets; Chholewala CWC; Al Baik Xpress; Hand Tossed Pizzas|& Cafe King; Bajrang Dairy & Sweets
+general: Nishant Sports; Young India Sports; Sanjay Thakur|General Store; Vikas Deep; New Krishna Cosmetic; Vishnu Plastic Store
+clothes: Kartik Fashions; Lovely Tailors; Agarwal Shoes; New Prince Cloth House
+chemist: Hind Medical Stores; Chawla Medical & Surgicals
+mobile: Digi World; R.S. Electronics
+barber: Femina Makeup Studio
+repair: Khurana Automobiles
+mobile: Vikas Mobile World; Electronics World; AIET Computer|& Mobile Centre
+books: Awasthi Competition Center
+@ *Mishrana Road | 478,-546 473,-611 703,-827
+clothes: Prem Saree Bhandar; Soubhagya Fashion
+jewel: Atul Kumar Anoop Kumar|Jewellers
+mobile: Vishok Computers|Shyam Complex; Pragya PCO; Prince Mobile Gallery; Naveen Electronics; Sharma Electronic; Shine Computer; Chhaya Electricals
+books: Musk Print; Id World Grafix
+chemist: Reliable Medical Store; Dinesh Medical Stores; Mishra Medical Agency; Ravi Homeo Clinic
+general: Prashant General Store; Rohit Agencies; Lucknow Laundry|& Drycleaners; Shekhar General Store; Vimal Traders
+food: Santosh Sweets; K K Bakers
+books: Gupta Book Depot; Sachdeva Book Store; ShriRam Stationery|& Gift Shop
+@ Seth Ghat Road, Arjunpurwa | 703,-827 575,-929 413,-995 244,-1096 137,-1207 9,-1316
+general: Kalyan Coal Depot; Mini Patanjali Store
+barber: Bhoomi Beauty Parlour
+@ *Gurudwara Road, Baksa Market | 481,-528 203,-743 143,-809 68,-932 66,-1087
+clothes: Ansar Cloth House|Baksa Market
+general: Verma Steel Traders; Khan Timber
+@ *Tharbaranganj Road | 403,-223 430,-333 445,-420 481,-476
+clothes: Hussain Collection; Bharat Garments; Antique Collection; Asif Garments|Raja Market; I K Menswear; Aisha Suit Center; Fashion Panda; Fashion First; New Smart Collection; Liberty Garments
+general: Kamaal Traders; Ragini Cosmetics|Sahu Gali; Nirmala Associates; Goswami Drinks; Muscles Fuels Nutrition
+jewel: Madina Jewellers
+chemist: Manglam Medical Agencies|Pasha Complex; Vimal Medical Agencies; J V Medical Agency; Shreay Pharmaceuticals; Vinay Medical Store
+general: Bhalla Provision Store
+@ Kachehri Road, Willoughby Road | 481,-528 571,-520 675,-525 765,-546 848,-538 968,-600 1139,-587
+jewel: New Punjab Jewellers; Lala Kashi Nath|Seth Jewellers; Gitanjali Jewels; Saubhagya Jewels; Amit Jewellers
+mobile: Shivam Electricals; Chhabra Electronics; Prince Computer|Zila Panchayat Market; Shakti Electric Company; Agarwal Electronics; Chopra Electronics; Prime Computers; Khan Computers; New Barnwal Mobile Shop; Chhabra Electricals
+clothes: Madhur Tiaara Enterprises; Parx; U.S. Polo Assn; Monteil|Gaddha Market; Peter England|Jawahar Market; Red Chief; K-Lounge; Popular Dupatta|Suit Store; Delight Suit Collection; City Garments; Rana Fashion; Denizen; Moustache Jeans; Haryana Handloom House
+general: Bharat Furniture & Timbers|Court Road; Sunder General Stores; Unique Sales Corporation; M/s Kumar Agencies|Khushwakt Rai Market; Ashu Emporium; Dheeraj & Sons
+food: New Makhanbhog Sweets; Maa Kripa Mughal Darbar|Jawahar Complex
+books: Seth Printing Press
+repair: Vijay Automobiles Hero
+food: Awadh Non Veg Point; Enjoy Pizza Plus; Pali Restaurant; Dastarkhan Restaurant
+general: Bharat Foam & Furniture; Sagar Furniture
+mobile: Hazra Infotech Computers; Mi Care
+books: किताब घर
+repair: Manjeet Automobiles
+@ Jail Road | 622,15 637,9 1012,-134 1080,-480
+mobile: Yashraj Computers; Qamar Computer Point
+chemist: G S and Sons|Medical Store
+@ Kheri Road | 606,249 848,784 1100,1400 1347,2176
+clothes: Citi Trends; Fashion World; Titan Eye Plus
+general: Value Plus; Easyday; Bhalla General Stores; Renu Confectionery; Gaura General Store; Bhagwati General Store; Ganesh Plywood
+food: Rewari Sweets; The Bakery Desert; Dayal Dairy; Cakes n Bakes; Young Cafe & Pizza Point
+mobile: LG Best Shop; Veer Electronics; Husain Electronics; Baranwal Electricals; Kanika Sales & Services
+chemist: Pankaj Medical Store; Deepak Medical Store; Indra Diagnostics
+repair: R.K Auto Mobile; Tata Motors
+bank: Mahindra Finance
+ward: Nayan Jyoti Eye Hospital|Islamiya Complex
+food: Kanhaiya Chaat; बालाजी भोजनालय
+general: Neelkamal Showroom; City Life Retail
+@ Naurangabad Road, Aira Road | 1145,-611 1384,-465 1434,-410 1616,-349 1732,-273 1903,-78
+general: Banglamukhi Kirana; Babuji Paints & Hardware; Avon Cycles; Goyal Cycle House; Adarsh Enterprises; Fashion Bangles; Sab Kuch Emporium; Vijay Trading Company
+mobile: Shama Electronics; Romy.com; Gionee Care; Maurya Info Solution; Fast Track Computer
+books: HD Movies Zone; Lokvani Kendra
+repair: Sagar Automobiles
+food: Maa Sankata Tea Stall
+clothes: Fashion Adda
+chemist: Shri Ram Homoeo Pharmacy; Hasan Medical Centre; Aditya Medical Store
+general: JK Aluminium Traders; Shri Laxmi Loha Bhandar
+food: Suhel Bakery
+mobile: Shakir Mobile Care
+@ Kapoorthala Road | 703,-827 815,-947 970,-940 1135,-901 1243,-885 1382,-831
+chemist: Prakriti Pharmacy; Shubham Medical Store; Alka Medical Store; Hind Medical Agencies; Balaji Pharma
+general: Rajasthan Plaster Udyog
+@ Hidayat Nagar | 1227,-870 1400,-900 1550,-950
+general: Ranjan General Store; Tufail Kirana Store; Chand Kirana Store
+clothes: NF Fashion Collection
+food: Subedar Biryani; अंशु समोसा कॉर्नर
+@ Behjam Road | -33,-21 -173,-61 -440,26 -693,54 -858,96 -1065,182 -1461,215
+food: Shree Sudama Sweets; Maa Vaishno Dairy; Tulshi Sweet & Milk; Gupta Confectionery; Freezo Ice Cream Parlour
+jewel: Shri Dwarikadheesh Ji|Jewellers; Rama Jewellers|& Shikha Enterprises
+general: Bajrang Cycle Store; Sagar Cycle Store; Om Hardware & Ply; Shamim General Store; Mishra Aata Chakki
+clothes: Bajrang Cloth Store; Standard Fashion Boutique
+mobile: Jio Store; Anupam Computer Shop; Sun Computers; Mishra Mobile Store; Intex Service Center; Ankisha Computers
+chemist: Lavi Medicine Store; Manish Medical Store; Mishra Medical Store
+books: Copyland; Saarawi Cyber Cafe
+clothes: Raja Shoe Store
+repair: Guddu Auto Spare Parts
+mobile: K.D. Mobile Zone; Idea Store
+general: Patel Hardware Store; Verma Hardware|and Ply House; Pratap Enterprises; New Family Bazar
+food: Girish Chandra|Sweets & Milk; Maa Vaishno Sweets
+@ Gola Road | -524,1148 -650,979 -900,787 -1143,591 -1495,216
+general: Subba Lal and Sons; Kamal General Store; Sunil Kirana Store; Bajrang Agency; Patel Machinery Store
+food: Verma Sweets & Bakery; Pizza Town 31
+clothes: Akash Saree Center
+mobile: BRV Mobile Shop
+chemist: Pankaj Medical Store|Gola Road; Shubham Medical|Chhauch
+repair: Maruti Suzuki Arena; Mahindra First|Choice Wheels
+: Bharat Transport Company
+@ LRP Road | -524,1148 -97,1510 324,1913 617,2092 1347,2176
+repair: Singh Honda; Mosaram Hero; Mosaram Ford; Lakhimpur Suzuki; Sharma Car Sales; AVR Group
+food: Buns N Fries; The Harsh Restaurant
+general: Puneet General Store; Kisan Sewa Kendra; Ursa Commercial; Jeevan & Company; M/s Aradhya Enterprises
+mobile: New India Electrical
+general: Narendra General Merchant; Hari Om Traders
+food: Garam Masala|Fun Mall
+@ Sitapur Road | -3,65 -207,462 -236,553 -343,796 -524,1148
+general: Pets World; Maa Gayatri General Store; Verma Sanitary & Hardware; Shreya Departmental Store; Shakti General Store; Hariom Traders|& Enterprise
+mobile: Samraat Computers; Haier India; Akash Mobile; Ambika Electricals; Epson Service Center; Om Shanti Electricals; Triveni Computers; Shubh Mobile
+clothes: Krishna Saree House; Sakhi Collection
+chemist: New Sakshi Medical; Shilpa Medical; Verma Medical
+repair: One Stop Auto
+general: New Patel Hardware|and Sanitary Store; Hindustan Sanitary|and Hardware; Laxmi Kitchen Center
+@ Punjabi Colony Road | -207,462 -171,418 15,430
+clothes: Fashion Hut; Akash Omkara Garments; Phulkari Fashion Boutique; Muskan Fashions; Nirmal Collections
+mobile: Jai Durge Mobile Shop
+general: General Store & Boutique
+@ ?
+general: Gupta Kirana Store; Alam and Sons; Vidyut Bazaar; Sanu Cycle Shop; Amaan Kite Center; Mittal Agencies; New Khan Furniture House; New Bharat Furniture & Foam; Kheri Foam House; Shri Krishna Furniture; Rahman Furniture; Mamta Furniture Shop; Star Hardware; Kanyadan Furniture; Lakshmi Traders; Lakhimpur Foam House
+clothes: Haji Cloth Merchant; Modern Hosiery; Collection Point
+chemist: Himanshu Medical Store; Sant Medicals; Mangala Medical Agency; Jan Aushadhi Store; Sahu Medical Store; Krishna Medical Center
+mobile: Digi Tech Services; Abhinav Photo Studio; Advance Computer Solution; Vaishnavi Mobile; Raunak Computers
+food: Chandan Samosa
+barber: Riyaz Habibi Salon; Aroma Magic Salon; Gulshan Unisex Saloon; Queens Way Beauty Parlour; Krati Makeover; Glam World|Makeover Saloon; Golden Door Spa Saloon
+general: Bobby Provision Store; Shakeel General Store; Bajrang General Store; Pankaj General Store; Kuber Basket
+mobile: Qazi Telecom Centre

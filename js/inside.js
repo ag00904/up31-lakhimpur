@@ -18,7 +18,7 @@ export function init(sc) {
 /** the landmark door or shop front within reach */
 function door() {
   const p = P(); if (Math.abs(p.y) > 1) return null; for (const d of doors) if (dist(d, p) < d.r) return d; if (G.t < shopT && G.t > shopT - 1) return shop;
-  shopT = G.t + .2; const s = shopAt(p); shop = s && { x: s.x + Math.sin(s.th) * .7, z: s.z + Math.cos(s.th) * .7, th: s.th, kind: s.real ? s.real[3] : BY_USE[s.use] || BY_SIGN[s.n % 40] || 'general', name: (s.real ? s.real[2].replace('|', ' ') : signText[s.n]).replace(/ {2,}/g, ' ') }; return shop;
+  shopT = G.t + .2; const s = shopAt(p); shop = s && { x: s.x + Math.sin(s.th) * .7, z: s.z + Math.cos(s.th) * .7, th: s.th, kind: s.real ? s.real[3] || 'general' : BY_USE[s.use] || BY_SIGN[s.n % 40] || 'general', name: (s.real ? s.real[2].replace('|', ' ') : signText[s.n]).replace(/ {2,}/g, ' ') }; return shop;
 }
 const local = p => { const r = W.room, dx = p.x - r.x, dz = p.z - r.z; return [dx * r.c - dz * r.s, dx * r.s + dz * r.c]; }, world = (x, z) => { const r = W.room; return { x: r.x + x * r.c + z * r.s, z: r.z - x * r.s + z * r.c }; };
 /** name of the room you are in, and a place in it, for missions */

@@ -42,6 +42,7 @@ import { PLOTS as PRISON } from './jail.js';
 import { TEMPLES, bhuiyamata } from './dham.js';
 import { pumpYard, millYard } from './jagah.js';
 import * as TX from './textures.js';
+import { localBoards, hangLocal, hangAlong, alongLine, drawBoard } from './dukaan.js';
 import { MAT, GRAIN, GRAIN_N, grain, grainTexture, grainUniforms } from './grain.js';
 import { fillCore, yards, loadCore, loadYards } from './core.js';
 export const CH = 200, FLOOR = 3.2;
@@ -154,7 +155,7 @@ export const inWater = (x, z) => NH.inCanal(x, z) || W.water.some(w => x > w.x0 
 /* ---------- loading ---------- */
 export async function loadWorld(scene, opt, progress) {
   W.scene = scene; W.view = opt.view; W.low = opt.low; const get = async (n, a, b) => { const r = await fetch(`data/${n}.json`); if (!r.ok) throw Error(n + ' ' + r.status); const j = await r.json(); progress(b); return j; };
-  const [map, B, trees, names, streets, core] = await Promise.all([get('map', 0, .2), get('buildings', .2, .5), get('trees', .5, .55), get('names', .55, .56), get('streets', .56, .57), globalThis.BAKE_CORE ? null : get('core', .57, .58)]);
+  const [map, B, trees, names, streets, boards, core] = await Promise.all([get('map', 0, .2), get('buildings', .2, .5), get('trees', .5, .55), get('names', .55, .56), get('streets', .56, .57), get('boards', .56, .57), globalThis.BAKE_CORE ? null : get('core', .57, .58)]);
   const [x0, z0, x1, z1] = map.bounds; W.bounds = { x0, z0, x1, z1 }; W.map = map;
   W.nodes = map.nodes.map(([x, z]) => ({ x: x / 10, z: z / 10 })); W.adj = W.nodes.map(() => []);
   const moved = layBridge(map);
@@ -174,7 +175,7 @@ export async function loadWorld(scene, opt, progress) {
   W.rails = map.rails.filter(r => r.length > 1 && Math.hypot(r[0][0] - r[r.length - 1][0], r[0][1] - r[r.length - 1][1]) > 30);
   NH.setCanal(map, W.edges, W.rails);
   W.buildings = B.map(([x, z, w, d, a, fl, kind, fh, use = 0, back = 0], i) => ({ x: x / 10, z: z / 10, w: w / 10, d: d / 10, th: -a * Math.PI / 1800, fl, kind, fh: fh / 10, use, part: back > 0, o: i, i: i - back, h: fl * fh / 10 + .75 })); // storeys and heights are measured estimates
-  W.streets = streets; W.pinned = streets.flatMap(s => s.shops); W.names = [...W.pinned, ...names]; for (const n of W.names) if (/^(Hotel Ashirwad|New Om Sweets|Swad Restaurant|Heera Lal Dharamshalas?)/.test(n[2])) { n[0] = n[1] = 1e6; } W.galiNames = W.names.length; for (const [t, , k] of GALI) W.names.push([1e6, 1e6, t, k]); clearBridge(); setBack(); materials(opt); await landmarks(opt); (W.lots ||= []).push((x, z) => NH.onStrip(x, z, .3)); const near = { along, nearestRoad, solidAt, nearBridge, inWater, segDist, route, lanes: new Set(DECKS.flatMap(d => [...d.lanes])) }; if (core) loadCore(W, core); else fillCore(W, near); hangNames(); khaprail(); { const b = W.buildings.find(b => Math.max(b.w, b.d) > 55 && Math.hypot(b.x - 106, b.z + 183) < 14); if (b) W.placeLater({ x: b.x + Math.sin(b.th) * b.d / 2, z: b.z + Math.cos(b.th) * b.d / 2, h: b.th, r: 30 }, (q, sign) => { q.framed = true; tehsilRow(q, sign, b.w, b.fh + .35, b.h); }); } progress(.7);
+  W.streets = streets; W.pinned = streets.flatMap(s => s.shops); W.names = [...W.pinned, ...names]; for (const n of W.names) if (/^(Hotel Ashirwad|New Om Sweets|Swad Restaurant|Heera Lal Dharamshalas?)/.test(n[2])) { n[0] = n[1] = 1e6; } W.galiNames = W.names.length; for (const [t, , k] of GALI) W.names.push([1e6, 1e6, t, k]); W.boards = boards; W.rows = TX.NAME_ROWS; W.cell = {}; for (let i = 0; i < GALI.length; i++) W.cell[W.galiNames + i] = i; W.cell[W.names.findIndex(n => /^Surendra Mohan/.test(n[2]))] = GALI.length; for (const st of boards.streets) { st.first = W.names.length; for (const [t, k] of st.shops) W.names.push([1e6, 1e6, t, k]); } clearBridge(); setBack(); materials(opt); await landmarks(opt); (W.lots ||= []).push((x, z) => NH.onStrip(x, z, .3)); const near = { along, nearestRoad, solidAt, nearBridge, inWater, segDist, route, lanes: new Set(DECKS.flatMap(d => [...d.lanes])) }; if (core) loadCore(W, core); else fillCore(W, near); hangNames(); khaprail(); finishBoards(opt); { const b = W.buildings.find(b => Math.max(b.w, b.d) > 55 && Math.hypot(b.x - 106, b.z + 183) < 14); if (b) W.placeLater({ x: b.x + Math.sin(b.th) * b.d / 2, z: b.z + Math.cos(b.th) * b.d / 2, h: b.th, r: 30 }, (q, sign) => { q.framed = true; tehsilRow(q, sign, b.w, b.fh + .35, b.h); }); } progress(.7);
   for (const b of W.buildings) addSolid(b.x, b.z, b.w, b.d, b.th, b.h); for (const [x, z, L, th] of W.plots) addSolid(x, z, L, .3, th, 1.7); pickHomes(W, { nearestRoad, solidAt }); { const built = new Set(); for (const b of W.buildings) built.add(Math.floor(b.x / 25) * 4096 + Math.floor(b.z / 25)); W.drained = e => { const m = along(e, e.len / 2); let n = 0; for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) n += built.has((Math.floor(m.x / 25) + i) * 4096 + Math.floor(m.z / 25) + j); return n > 4; }; } if (!core) yards(W, { nearestRoad, solidAt, addSolid });
   if (!W.noGuard) guards();
   ground(map, trees); progress(.85);
@@ -230,10 +231,10 @@ function claim(x, z, r) { W.keep.push({ x, z, r }); W.buildings = W.buildings.fi
 let M = {};
 function materials(opt) {
   const a = opt.aniso; M.facade = TX.facadeArray(a, opt.low); M.sign = new THREE.MeshLambertMaterial({ map: TX.signAtlas(a) }); W.M = M;
-  M.names = new THREE.MeshLambertMaterial({ map: TX.nameAtlas(W.names, a, opt.low) });
+  M.names = new THREE.MeshLambertMaterial(); M.local = new THREE.MeshLambertMaterial(); // its picture is drawn once it is known which boards hang: finishBoards
   M.front = new THREE.MeshLambertMaterial({ map: frontAtlas(a, opt.low) });
   M.goods = new THREE.MeshLambertMaterial({ map: goodsTexture(a), alphaTest: .5, vertexColors: true, side: THREE.DoubleSide }); M.brick = new THREE.MeshLambertMaterial({ map: brickTexture(a), vertexColors: true });
-  M.sign.onBeforeCompile = M.names.onBeforeCompile = M.front.onBeforeCompile = M.goods.onBeforeCompile = s => { s.uniforms.uNight = uniforms.uNight; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNight;').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += diffuseColor.rgb*uNight*.55;'); };
+  M.sign.onBeforeCompile = M.names.onBeforeCompile = M.local.onBeforeCompile = M.front.onBeforeCompile = M.goods.onBeforeCompile = s => { s.uniforms.uNight = uniforms.uNight; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNight;').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += diffuseColor.rgb*uNight*.55;'); };
   M.road = new THREE.MeshLambertMaterial({ map: TX.roadTexture(a), vertexColors: true }); grain.uGrain.value = grainTexture(opt.low, a); M.fx = fxMaterial(THREE.MeshLambertMaterial, { side: THREE.DoubleSide }, true); M.noise = TX.noiseTexture(); M.road.onBeforeCompile = s => { grainUniforms(s); // tar, pavers or cast slabs close up, by the strip of the road picture
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vGm;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvGm=position.xz;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vGm;' + GRAIN).replace('#include <map_fragment>', '#include <map_fragment>\nfloat st=vMapUv.x*4.; int gl=st<2.?LAYER_TAR:LAYER_CEMENT; diffuseColor.rgb=grainAt(diffuseColor.rgb,vGm,gl,st>2.&&st<3.?.45:1.);'.replace('LAYER_TAR', MAT.asphalt - 2).replace('LAYER_CEMENT', MAT.cement - 2)).replace('#include <normal_fragment_maps>', GRAIN_N); };
@@ -246,8 +247,8 @@ function materials(opt) {
       attribute vec4 iDim; attribute vec4 iKind; varying vec2 vUvB; varying vec2 vMet; flat varying vec4 vInfo; flat varying float vBays; flat varying float vAge;`)
       .replace('#include <begin_vertex>', `vec3 transformed=position; vec3 nn=abs(normal); 
       vBays=1.; vAge=iKind.w; vMet=vec2(0.); if(nn.y>.5){ transformed.y-=.75/iDim.y; vUvB=position.xz*iDim.xz/6.; vMet=position.xz*iDim.xz; vInfo=vec4(mod(iKind.x,4.),2.,iDim.w,iKind.y); }
-      else { float len=nn.x>.5?iDim.z:iDim.x; float t=nn.x>.5?position.z+.5:position.x+.5; float bays=max(1.,floor(len/3.3+.5));
-        vUvB=vec2(t*bays, position.y*iDim.y/iKind.z); vBays=bays; vMet=vec2(t*len, position.y*iDim.y); vInfo=vec4(mod(iKind.x,4.), normal.z>.5&&iKind.x<3.5?1.:0., iDim.w, iKind.y); }`);
+      else { float len=nn.x>.5?iDim.z:iDim.x; float t=nn.x>.5?position.z+.5:position.x+.5; if(normal.x>.5||normal.z<-.5) t=1.-t; float bays=max(1.,floor(len/3.3+.5));
+        vUvB=vec2(t*bays, position.y*iDim.y/iKind.z); vBays=bays; vMet=vec2(t*len, position.y*iDim.y); vInfo=vec4(mod(iKind.x,4.), normal.z>.5&&iKind.x<3.5?1.:normal.x>.5?.3:0., iDim.w, iKind.y); }`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       ${GRAIN} uniform sampler2DArray uFac; uniform sampler2D uAge; uniform float uNight; varying vec2 vUvB; varying vec2 vMet; flat varying vec4 vInfo; flat varying float vBays; flat varying float vAge; float gGlow; float gSeed; float gLayer;
       float h21(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x*7.13); }`)
@@ -258,7 +259,7 @@ function materials(opt) {
       else if(vInfo.x>.5&&vInfo.x<1.5&&cid.y<.5&&vInfo.y>.5){ layer=hh<.72||vInfo.z>1.5?4.:3.; tint=vec3(1.); }
       else if(vInfo.x>2.5){ layer=vInfo.y>.5||hh<.4?5.:10.; tint=mix(vec3(1.),tint,.4); }
       else if(vInfo.y<.5){ float s=h21(vec2(seed,9.)); // side and back walls are rarely painted: brick, cement, a few windows
-        if(s<.2||vInfo.x>1.5){ layer=hh<.2?7.:9.; tint=vec3(1.); } else if(s<.46){ layer=hh<.25?0.:10.; tint=vec3(.76,.74,.7); } else if(s>.93&&vInfo.w>1.5&&vBays>1.5&&cid.y==1.&&cid.x==1.){ layer=16.; tint=vec3(1.); } else layer=hh<.3?0.:hh<.44?2.:10.; }
+        if(s<.2||vInfo.x>1.5){ layer=hh<.2?7.:9.; tint=vec3(1.); } else if(s<.46){ layer=hh<.25?0.:10.; tint=vec3(.76,.74,.7); } else if(s>.93&&vInfo.y>.2&&vInfo.w>1.5&&vBays>1.5&&cid.y==1.&&cid.x==1.){ layer=16.; tint=vec3(1.); } else layer=hh<.3?0.:hh<.44?2.:10.; }
       else if(cid.y<.5&&vInfo.x!=1.&&cid.x==floor(vBays*.5)){ layer=8.; if(vInfo.x>1.5) tint=vec3(.8,.76,.7); }
       else if(vInfo.x>1.5){ layer=7.; tint=vec3(1.); }
       else if(vInfo.x>.5&&vInfo.w>2.5&&fract(fract(vInfo.z)*91.)<.45){ layer=11.; tint=mix(vec3(1.),tint,.5); }
@@ -369,7 +370,7 @@ function boardAt(idx, x, y, z, w, h, th, C, R, lean = 0) { const c = Math.cos(th
 /** the shop fronts (a board's width each) of a building */
 const fronts = b => b.kind === 3 || b.wide ? 1 : clamp(Math.round(b.w / 4.4), 1, 4);
 /** is this front open, or has its shutter down? */
-const isOpen = (b, a) =>  b.i >= 900000 || b.use && a === 0 || hash(b.i * 2.9 + a * 5.3) < .76;
+const isOpen = (b, a) => b.i >= 900000 || b.use && a === 0 || hash(b.i * 2.9 + a * 5.3) < .76;
 /** A street from data/streets.json: every shop keeps its side of the road and its place in the order. Shops are [x, z, name, kind, side, large]. */
 function hangStreet(st, hang) {
   const L = st.line, cum = [0]; for (let i = 1; i < L.length; i++) cum.push(cum[i - 1] + Math.hypot(L[i][0] - L[i - 1][0], L[i][1] - L[i - 1][1]));
@@ -392,13 +393,30 @@ function hangStreet(st, hang) {
 /** Hangs every real name on the nearest free shop front. The pins are good to about a house or two, so this is close, not exact. */
 function hangNames() {
   const near = new Map(), K = 40, k = (x, z) => Math.floor(x / K) + ',' + Math.floor(z / K); for (const b of W.buildings) if (!b.part && !b.hid && b.w > 2.6 && b.i < 900000) { const q = k(b.x, b.z); near.get(q)?.push(b) ?? near.set(q, [b]); }
-  W.nameAt = []; const hang = (n, { b, a, x, z }) => { (b.names ||= {})[a] = n; if (b.kind !== 3) b.kind = 1; W.nameAt.push({ x, z, h: b.th, n, name: W.names[n][2].replace('|', ' '), kind: W.names[n][3], off: Math.hypot(x - W.names[n][0], z - W.names[n][1]) }); };
+  W.nameAt = []; const hang = (n, { b, a, x, z }) => { (b.names ||= {})[a] = n; if (b.kind !== 3) b.kind = 1; W.nameAt.push({ x, z, h: b.th, n, b, name: W.names[n][2].replace('|', ' '), kind: W.names[n][3], off: Math.hypot(x - W.names[n][0], z - W.names[n][1]) }); };
   for (const st of W.streets) hangStreet(st, hang);
   W.names.forEach(([x, z], n) => { if (n < W.pinned.length) return;
     let best = null, bd = 34; for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const b of near.get(k(x + i * K, z + j * K)) || []) {
       const m = fronts(b), c = Math.cos(b.th), s = Math.sin(b.th); for (let a = 0; a < m; a++) { if (b.names?.[a] !== undefined) continue; const u = ((a + .5) / m - .5) * b.w, X = b.x + u * c + b.d / 2 * s, Z = b.z - u * s + b.d / 2 * c, inside = Math.abs((x - b.x) * c - (z - b.z) * s) < b.w / 2 && Math.abs((x - b.x) * s + (z - b.z) * c) < b.d / 2, d = (inside ? .3 : 1) * Math.hypot(X - x, Z - z) + (b.kind === 1 ? 0 : b.kind === 3 ? 4 : 9); if (d >= bd) continue; if (b.front === undefined) b.front = !solidAt(b.x + (b.d / 2 + 1.6) * s, b.z + (b.d / 2 + 1.6) * c, 0, .3) && nearestRoad(b.x + b.d / 2 * s, b.z + b.d / 2 * c, 0, 40, 0)?.d < 14; if (b.front) { bd = d; best = { b, a, x: X, z: Z }; } } }
     if (best) hang(n, best);
   });
+  W.road = {}; for (const st of W.streets) for (const r of st.shops) W.road[W.names.indexOf(r)] = st.name; const spare = [], NOT = new Set([1, 2, 4, 5, 11, 13]), free = W.buildings.filter(b => !b.part && !b.hid && !b.deep && !b.wide && b.kind !== 3 && b.w > 2.6 && b.i < 900000), rest = () => free.flatMap(b => { const m = fronts(b), c = Math.cos(b.th), s = Math.sin(b.th); return Array.from({ length: m }, (_, a) => { const u = ((a + .5) / m - .5) * b.w; return { b, a, x: b.x + u * c + b.d / 2 * s, z: b.z - u * s + b.d / 2 * c }; }).filter(f => b.names?.[f.a] === undefined && !(f.a === 0 && (NOT.has(b.use) || typeof b.use === 'string'))); });
+  const open = f => { const { b } = f; if (b.front === undefined) b.front = !solidAt(b.x + (b.d / 2 + 1.6) * Math.sin(b.th), b.z + (b.d / 2 + 1.6) * Math.cos(b.th), 0, .3) && nearestRoad(b.x + b.d / 2 * Math.sin(b.th), b.z + b.d / 2 * Math.cos(b.th), 0, 40, 0)?.d < 14; return b.front; };
+  const by = L => { const x0 = Math.min(...L.map(q => q[0])) - 40, x1 = Math.max(...L.map(q => q[0])) + 40, z0 = Math.min(...L.map(q => q[1])) - 40, z1 = Math.max(...L.map(q => q[1])) + 40; return (x, z) => x > x0 && x < x1 && z > z0 && z < z1; };
+  let plots = []; const walls = f => plots.filter(([x, z, L, th]) => { const dx = x - f.x, dz = z - f.z, s = Math.sin(f.b.th), c = Math.cos(f.b.th), v = dx * s + dz * c, u = dx * c - dz * s; return v > -.5 && v < 7 && Math.abs(u) < L / 2 + 1.5 && Math.abs(Math.sin(th) * s + Math.cos(th) * c) > .7; });
+  // the market streets: nearly every house has a shop below, and no compound wall in front of it
+  for (const st of W.boards.streets) if (st.bazar) { const inBox = by(st.line), gone = new Set(); plots = W.plots.filter(q => inBox(q[0], q[1])); for (const f of alongLine(st.line, rest().filter(f => inBox(f.x, f.z) && open(f)))) if (f.b.kind !== 1 && !f.b.use && f.b.w < 16 && hash(f.b.i * 6.1) < .82) { f.b.kind = 1; for (const q of walls(f)) gone.add(q); } W.plots = W.plots.filter(q => !gone.has(q)); }
+  for (const st of W.boards.streets) { const ids = st.shops.map((_, i) => st.first + i); if (!st.line) { spare.push(...ids); continue; } const inBox = by(st.line); plots = W.plots.filter(q => inBox(q[0], q[1])); spare.push(...hangAlong(st.line, ids, rest().filter(f => inBox(f.x, f.z) && open(f) && !walls(f).length), (n, f) => { W.road[n] = st.name.split(',')[0]; hang(n, f); })); }
+  // real names of the town whose street is not known: anywhere among the shops of the middle of town
+  const F = rest().filter(f => f.b.kind === 1 && Math.hypot(f.x - 300, f.z + 200) < 1300 && open(f)).sort((a, b) => hash(a.x) - hash(b.x)); spare.slice(0, F.length).forEach((n, i) => hang(n, F[i])); W.adrift = spare.length;
+}
+/** After the last building stands: an invented board for every shop still without one, and the sheet with the pictures of all boards. */
+function finishBoards(opt) {
+  const all = new Set(W.buildings); W.nameAt = W.nameAt.filter(q => all.has(q.b) && Object.values(q.b.names).includes(q.n)); const cell = W.cell, list = [], add = n => { if (cell[n] === undefined || !list[cell[n]]) { cell[n] = list.length; list.push([W.names[n][2], W.names[n][3], n, W.boards.hi[W.names[n][2]], W.road[n]]); } };
+  for (const n of Object.keys(cell).map(Number).sort((a, b) => cell[a] - cell[b])) add(n); for (const q of W.nameAt) add(q.n); for (const b of W.buildings) for (const k in b.names || {}) add(b.names[k]);
+  const first = W.names.length, local = localBoards(TX.LOCAL_COLS * TX.LOCAL_ROWS); if (list.length > TX.NAME_COLS * TX.NAME_ROWS) console.warn('names sheet too small', list.length); for (const [t, k] of local) W.names.push([1e6, 1e6, t, k]);
+  const bare = []; for (const b of W.buildings) if (b.kind === 1 && !b.wide && !b.deep) { const m = fronts(b), c = Math.cos(b.th), s = Math.sin(b.th); for (let a = 0; a < m; a++) if (b.names?.[a] === undefined && !(a === 0 && b.use && !TX.BY_USE[b.use])) { const u = ((a + .5) / m - .5) * b.w; bare.push({ b, a, kind: a === 0 && b.use ? TX.BY_USE[b.use] : '', x: b.x + u * c + b.d / 2 * s, z: b.z - u * s + b.d / 2 * c }); } }
+  hangLocal(bare, local, first); W.localNames = first; W.bare = bare.length; M.names.map = TX.nameAtlas(list, opt.aniso, opt.low, drawBoard); M.local.map = TX.nameAtlas(local.map(([t, k], i) => [t, k, first + i]), opt.aniso, opt.low, drawBoard, TX.LOCAL_COLS, TX.LOCAL_ROWS, .75);
 }
 const pickSign = (b, a) => { const L = TX.useSigns[b.use]; return L[(b.i + a) % L.length]; };
 /** cantilevered balcony on the street side, with a grille or a low wall */
@@ -439,7 +457,7 @@ function dropNear(c) { for (const f of c.near || []) { c.group.remove(f); f.geom
 /** shops with a real open front: the body of the house starts behind them */
 const stepBack = b => b.deep ? { ...b, x: b.x - Math.sin(b.th) * b.deep / 2, z: b.z - Math.cos(b.th) * b.deep / 2, d: b.d - b.deep } : b;
 function buildChunk(c) {
-  if (!tplReady) { templates(); tplReady = true; } const G = new THREE.Group(), p = new Batch(), sg = newFlat(), nm = newFlat(), fr = newFlat(), rd = newFlat(), wires = [], gl = newFlat(), r = rng((c.x * 73 + c.z * 191) | 0);
+  if (!tplReady) { templates(); tplReady = true; } const G = new THREE.Group(), p = new Batch(), sg = newFlat(), nm = newFlat(), lo = newFlat(), fr = newFlat(), rd = newFlat(), wires = [], gl = newFlat(), r = rng((c.x * 73 + c.z * 191) | 0);
   smalls(c, p, NONE4);
   if (c.b.length) {
     const g = new THREE.InstancedBufferGeometry(); g.index = box.index; g.attributes = { ...box.attributes }; const n = c.b.length, dim = new Float32Array(n * 4), kind = new Float32Array(n * 4), me = new THREE.InstancedMesh(g, M.wall, n), m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new V(0, 1, 0);
@@ -447,9 +465,9 @@ function buildChunk(c) {
       me.setMatrixAt(i, m.compose(new V(b.x, 0, b.z), q.setFromAxisAngle(up, b.th), new V(b.w, b.h, b.d))); me.setColorAt(i, COLORS[hash(b.i * 3.1) * COLORS.length | 0]); dim.set([b.w, b.h, b.d, b.names ? hash(b.i) + 2 : hash(b.i)], i * 4); kind.set([b.kind + (b.mk ? 4 : 0), b.fl, b.fh, ageOf(b)], i * 4);
       const co = Math.cos(b.th), si = Math.sin(b.th), at = (x, z) => [b.x + x * co + z * si, b.z - x * si + z * co], H = hash(b.i * 1.7);
       const bal = hasBalcony(b); if (b.deep) return;
-      const board = (a, x, y, z, w, h, out) => signQuad(nm, b.names[a], x, y, z, b.th, w, h, out, TX.NAME_COLS, Math.max(1, Math.ceil(W.names.length / TX.NAME_COLS)));
+      const board = (a, x, y, z, w, h, out) => { const n = b.names?.[a]; if (n !== undefined) signQuad(nm, W.cell[n], x, y, z, b.th, w, h, out, TX.NAME_COLS, W.rows); else signQuad(lo, b.loc[a] - W.localNames, x, y, z, b.th, w, h, out, TX.LOCAL_COLS, TX.LOCAL_ROWS); };
       if (b.kind === 3 && b.names && !b.wide) { const [x, z] = at(0, b.d / 2); board(0, x, b.fh - .4, z, Math.min(6.2, b.w * .8), 1.4, .2); } else if (b.kind === 3 && b.use === 1 && !b.part) { const [x, z] = at(0, b.d / 2); signQuad(sg, pickSign(b, 0), x, b.fh - .5, z, b.th, Math.min(5.6, b.w * .8), 1.4, .2); }
-      if (b.wide) { const m = Math.max(1, Math.round(b.w / 5.2)), kd = W.names[b.names[0]][3], fh = Math.min(b.h - .8, 3.1); for (let a = 0; a < m; a++) { const [x, z] = at((a + .5 - m / 2) * b.w / m, b.d / 2); signQuad(fr, FRONT[kd], x, .06, z, b.th, b.w / m, fh, .06, FRONT_COLS, FRONT_ROWS); } const [x, z] = at(0, b.d / 2), W1 = Math.min(b.w * .94, 11); board(0, x, b.h - 1.4 - W1 / 4.8, z, W1, W1 / 4.8, .25); } else if (b.kind === 1) { const k = clamp(Math.round(b.w / 4.4), 1, 4), w = b.w / k; for (let a = 0; a < k; a++) { const [x, z] = at((a + .5 - k / 2) * w, b.d / 2); const sn = b.use && a === 0 ? pickSign(b, a) : (H * 977 + a * 13 | 0) % 48, kd = b.names?.[a] !== undefined ? W.names[b.names[a]][3] : isOpen(b, a) ? b.use && a === 0 && TX.BY_USE[b.use] || TX.BY_SIGN[sn % 40] : 'shut'; signQuad(fr, FRONT[kd], x, .06, z, b.th, w * .97, Math.min(2.75, b.fh - .3), .06, FRONT_COLS, FRONT_ROWS); if (b.names?.[a] !== undefined) board(a, x, bal ? b.fh - .06 : 2.62, z, Math.min(w * .96, 4.8), 1.05, bal ? 1.02 : .14); else signQuad(sg, sn, x, bal ? b.fh - .06 : 2.62, z, b.th, Math.min(w * .94, 4.6), .98, bal ? 1.02 : .14); } }
+      if (b.wide) { const m = Math.max(1, Math.round(b.w / 5.2)), kd = W.names[b.names[0]][3], fh = Math.min(b.h - .8, 3.1); for (let a = 0; a < m; a++) { const [x, z] = at((a + .5 - m / 2) * b.w / m, b.d / 2); signQuad(fr, FRONT[kd], x, .06, z, b.th, b.w / m, fh, .06, FRONT_COLS, FRONT_ROWS); } const [x, z] = at(0, b.d / 2), W1 = Math.min(b.w * .94, 11); board(0, x, b.h - 1.4 - W1 / 4.8, z, W1, W1 / 4.8, .25); } else if (b.kind === 1) { const k = clamp(Math.round(b.w / 4.4), 1, 4), w = b.w / k; for (let a = 0; a < k; a++) { const [x, z] = at((a + .5 - k / 2) * w, b.d / 2); const real = b.names?.[a], loc = b.loc?.[a], kd = real !== undefined ? W.names[real][3] : isOpen(b, a) ? loc !== undefined ? W.names[loc][3] : TX.BY_USE[b.use] || 'general' : 'shut'; signQuad(fr, FRONT[kd], x, .06, z, b.th, w * .97, Math.min(2.75, b.fh - .3), .06, FRONT_COLS, FRONT_ROWS); if (real !== undefined || loc !== undefined) board(a, x, bal ? b.fh - .06 : 2.62, z, Math.min(w * .96, 4.8), 1.05, bal ? 1.02 : .14); else signQuad(sg, b.use ? pickSign(b, a) : 0, x, bal ? b.fh - .06 : 2.62, z, b.th, Math.min(w * .94, 4.6), .98, bal ? 1.02 : .14); } }
     });
     g.setAttribute('iDim', new THREE.InstancedBufferAttribute(dim, 4)); g.setAttribute('iKind', new THREE.InstancedBufferAttribute(kind, 4)); me.castShadow = me.receiveShadow = true; me.computeBoundingSphere(); G.add(me);
   }
@@ -474,7 +492,7 @@ function buildChunk(c) {
     const X = [x - a, x + a], Z = [z - b, z + b]; Q([[X[0], 0, Z[1]], [X[1], 0, Z[1]], [X[1], h, Z[1]], [X[0], h, Z[1]]], [0, .4, 1], w, h / 3); Q([[X[1], 0, Z[0]], [X[0], 0, Z[0]], [X[0], h, Z[0]], [X[1], h, Z[0]]], [0, .4, -1], w, h / 3); Q([[X[1], 0, Z[1]], [X[1], 0, Z[0]], [X[1], h, Z[0]], [X[1], h, Z[1]]], [1, .4, 0], d, h / 3); Q([[X[0], 0, Z[0]], [X[0], 0, Z[1]], [X[0], h, Z[1]], [X[0], h, Z[0]]], [-1, .4, 0], d, h / 3); const rows = Math.round(d / 4.5); for (let i = 0; i < rows; i++) { const za = Z[1] - d * i / rows, zb = Z[1] - d * (i + 1) / rows; Q([[X[0], h, za], [X[1], h, za], [X[1], h, zb], [X[0], h, zb]], [0, 1, 0], w, 1); } } const f = new THREE.Mesh(flat(o), M.crop); f.receiveShadow = true; G.add(f); }
   for (let i = 0; i < rd.uv.length; i += 2) rd.uv[i] *= .5; // four strips across the road texture
   if (rd.pos.length) { const f = new THREE.Mesh(flat(rd), M.road); f.receiveShadow = true; G.add(f); }
-  if (sg.pos.length) G.add(new THREE.Mesh(flat(sg), M.sign)); if (nm.pos.length) G.add(new THREE.Mesh(flat(nm), M.names)); if (fr.pos.length) { const f = new THREE.Mesh(flat(fr), M.front); f.receiveShadow = true; G.add(f); }
+  if (sg.pos.length) G.add(new THREE.Mesh(flat(sg), M.sign)); if (nm.pos.length) G.add(new THREE.Mesh(flat(nm), M.names)); if (lo.pos.length) G.add(new THREE.Mesh(flat(lo), M.local)); if (fr.pos.length) { const f = new THREE.Mesh(flat(fr), M.front); f.receiveShadow = true; G.add(f); }
   if (c.n.length) { NH.drawCanal(p, c.n, leafyTree); G.add(NH.waterMesh(c.n)); }
   if (p.pos.length) { const f = new THREE.Mesh(p.build(), M.fx); f.castShadow = f.receiveShadow = true; G.add(f); }
   if (p.leaf) G.add(leafMesh(p.leaf)); c.near = null;
@@ -501,7 +519,7 @@ export function shopAt(p) {
   let best = null, bd = 2.3; if (!W.shopFronts) W.shopFronts = W.buildings.filter(b => b.kind === 1 || b.names);
   for (const b of W.shopFronts) { const dx = p.x - b.x, dz = p.z - b.z; if (Math.abs(dx) > 26 || Math.abs(dz) > 26) continue; const c = Math.cos(b.th), s = Math.sin(b.th), u = dx * c - dz * s, v = dx * s + dz * c - b.d / 2; if (v < -.3 || v > bd || Math.abs(u) > b.w / 2) continue;
     const k = fronts(b), a = clamp(Math.floor((u / b.w + .5) * k), 0, k - 1), nm = b.names?.[a];
-    if (nm === undefined ? b.kind !== 1 || !isOpen(b, a) : !W.names[nm][3]) continue; const uu = ((a + .5) / k - .5) * b.w; bd = v; best = { x: b.x + uu * c + b.d / 2 * s, z: b.z - uu * s + b.d / 2 * c, th: b.th, n: b.use && a === 0 ? pickSign(b, a) : (hash(b.i * 1.7) * 977 + a * 13 | 0) % 48, use: a === 0 ? b.use : 0, real: nm === undefined ? null : W.names[nm] }; }
+    if (nm === undefined ? b.kind !== 1 || !isOpen(b, a) : !W.names[nm][3]) continue; const uu = ((a + .5) / k - .5) * b.w; bd = v; best = { x: b.x + uu * c + b.d / 2 * s, z: b.z - uu * s + b.d / 2 * c, th: b.th, n: b.use && a === 0 ? pickSign(b, a) : 0, use: a === 0 ? b.use : 0, real: W.names[nm ?? b.loc?.[a]] || null }; }
   return best;
 }
 /* ---------- hand-built landmarks ---------- */
@@ -509,7 +527,7 @@ async function landmarks() {
   W.keep = []; W.landmarkMeshes = []; const L = W.map.landmarks, S = W.sites;
   const place = (s, draw) => { const b = new Batch(), o = newFlat(), wares = newFlat(), walls = newFlat(), nm = newFlat(); b.floor = 'yard'; b.at(0, 0, 0, 0);
     const sign = (k, x, y, z, w, th = 0, h = w / 4) => b.framed ? patch(o, b, ...boardAt(TX.landmarkIndex[k] ?? TX.useSigns[k.slice(0, -1)][0], x, y, z, w, h, th, TX.SIGN_COLS, TX.SIGN_ROWS)) : signQuad(o, TX.landmarkIndex[k] ?? TX.useSigns[k.slice(0, -1)][0], x, y, z, th, w, h, .06);
-    sign.goods = goodsOn(wares, b); sign.brick = brickOn(walls, b); sign.shop = (n, x, y, z, w, h, th = 0, { lean = 0 } = {}) => patch(nm, b, ...boardAt(n, x, y, z, w, h, th, TX.NAME_COLS, Math.max(1, Math.ceil(W.names.length / TX.NAME_COLS)), lean));
+    sign.goods = goodsOn(wares, b); sign.brick = brickOn(walls, b); sign.shop = (n, x, y, z, w, h, th = 0, { lean = 0 } = {}) => patch(nm, b, ...boardAt(W.cell[n], x, y, z, w, h, th, TX.NAME_COLS, W.rows, lean));
     draw(b, sign); (W.models ||= []).push([b, s]); const G = new THREE.Group(), m = new THREE.Mesh(b.build(), M.fx); m.castShadow = m.receiveShadow = true; G.add(m); if (b.leaf) G.add(leafMesh(b.leaf)); if (o.pos.length) G.add(new THREE.Mesh(flat(o), M.sign)); if (nm.pos.length) G.add(new THREE.Mesh(flat(nm), M.names));
     for (const [q, mat] of [[wares, M.goods], [walls, M.brick]]) if (q.pos.length) { const f = new THREE.Mesh(flat(q), mat); f.receiveShadow = true; f.castShadow = mat === M.brick; G.add(f); }
     G.position.set(s.x, .03, s.z); G.rotation.y = s.h; G.userData = { x: s.x, z: s.z, r: 100 + s.r }; W.scene.add(G); W.landmarkMeshes.push(G); return G; };

@@ -41,7 +41,7 @@ const cells = [
   // 15 new front: steel and glass railing before a wide door, wood panel
   [(g, r) => { g.fillStyle = '#e4e2dd'; g.fillRect(0, 0, S, S); g.fillStyle = '#9a6a42'; g.fillRect(184, 26, 60, 200); for (let y = 26; y < 226; y += 14) { g.fillStyle = `rgba(40,20,8,${.12 + r() * .16})`; g.fillRect(184, y, 60, 12); g.fillStyle = 'rgba(20,10,4,.5)'; g.fillRect(184, y + 12, 60, 2); } g.fillStyle = '#23282c'; g.fillRect(20, 48, 146, 178); const q = g.createLinearGradient(20, 48, 166, 226); q.addColorStop(0, '#6f93a2'); q.addColorStop(1, '#20313a'); g.fillStyle = q; g.fillRect(27, 55, 42, 166); g.fillRect(73, 55, 42, 166); g.fillRect(119, 55, 40, 166); g.fillStyle = 'rgba(190,226,232,.42)'; g.fillRect(0, 172, S, 62); g.fillStyle = '#eef2f3'; g.fillRect(0, 168, S, 5); for (let x = 4; x < S; x += 62) g.fillRect(x, 168, 4, 70); g.fillStyle = '#3c4044'; g.fillRect(0, 236, S, 20); g.fillStyle = '#fff6d8'; for (const x of [40, 90, 140, 214]) { g.beginPath(); g.arc(x, 12, 5, 0, 7); g.fill(); } }, g => { g.globalAlpha = .8; g.fillRect(27, 55, 132, 112); g.globalAlpha = 1; for (const x of [40, 90, 140, 214]) { g.beginPath(); g.arc(x, 12, 5, 0, 7); g.fill(); } }],
   // 16 side wall with a faded painted advertisement, invented
-  [(g, r) => { g.fillStyle = '#d9d2c2'; g.fillRect(0, 0, S, S); g.fillStyle = '#d9a92a'; g.fillRect(10, 44, 236, 150); g.fillStyle = '#a5281c'; g.fillRect(10, 44, 236, 38); g.fillStyle = '#f6eed6'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 32px Khand, "Noto Sans Devanagari", sans-serif'; g.fillText('मज़बूत घर की पहचान', 128, 65); g.fillStyle = '#1f3f7a'; g.font = '700 74px Khand, "Noto Sans Devanagari", sans-serif'; g.fillText('तराई सीमेंट', 128, 130); g.fillStyle = '#a5281c'; g.font = '700 24px Khand, "Noto Sans Devanagari", sans-serif'; g.fillText('हर दुकान पर उपलब्ध', 128, 177); for (let i = 0; i < 16; i++) blot(g, r, `rgba(217,210,194,${.12 + r() * .25})`, r() * S, 40 + r() * 160, 10 + r() * 34, 8 + r() * 20, r() * 3); stain(g, r, 9); }, () => { }],
+  [(g, r) => { g.fillStyle = '#d9d2c2'; g.fillRect(0, 0, S, S); g.fillStyle = '#d9a92a'; g.fillRect(10, 44, 236, 150); g.fillStyle = '#a5281c'; g.fillRect(10, 44, 236, 38); g.fillStyle = '#f6eed6'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 32px Khand, "Noto Sans Devanagari", sans-serif'; g.fillText('मज़बूत घर की पहचान', 128, 65); g.fillStyle = '#1f3f7a'; g.font = '700 58px Khand, "Noto Sans Devanagari", sans-serif'; g.fillText('तराई सीमेंट', 128, 130); g.fillStyle = '#a5281c'; g.font = '700 24px Khand, "Noto Sans Devanagari", sans-serif'; g.fillText('हर दुकान पर उपलब्ध', 128, 177); for (let i = 0; i < 16; i++) blot(g, r, `rgba(217,210,194,${.12 + r() * .25})`, r() * S, 40 + r() * 160, 10 + r() * 34, 8 + r() * 20, r() * 3); stain(g, r, 9); }, () => { }],
   // 17 bare brick, tiles in every direction; shows where plaster has fallen
   [(g, r) => bricks(g, r, 12), () => { }],
 ];
@@ -100,20 +100,13 @@ export function signAtlas(aniso) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; return t;
 }
 /** the boards with real business names: rows of [x, z, text, room kind], drawn on one sheet */
-export const NAME_COLS = 12;
-const KIND_PAL = { ward: [['#ffffff', '#b3201b'], ['#1d6fa5', '#ffffff']], chemist: [['#1e7a4a', '#ffffff'], ['#ffffff', '#1e7a4a']], bank: [['#17305e', '#ffffff'], ['#ffffff', '#17305e']], jewel: [['#5a1220', '#ffd98a'], ['#1c1a17', '#e9c46a']], hotel: [['#6b2060', '#ffd34d'], ['#1c2b3a', '#ffffff']], '': [['#fbf7ec', '#17305e'], ['#1d3f7a', '#ffffff'], ['#fff3c4', '#7a1410']] };
-export function nameAtlas(list, aniso, low) {
-  const W = low ? 168 : 336, H = low ? 38 : 76, rows = Math.max(1, Math.ceil(list.length / NAME_COLS)), k = W / 336;
-  const c = canvas(W * NAME_COLS, H * rows, g => {
-    g.textAlign = 'center'; g.textBaseline = 'middle'; const r = rng(11);
-    list.forEach(([, , t, kind], i) => {
-      const P = KIND_PAL[kind] || PAL, [bg, fg] = P[(i * 7 + (i / 10 | 0)) % P.length], L = t.split('|'); g.setTransform(k, 0, 0, k, i % NAME_COLS * W, (i / NAME_COLS | 0) * H); g.fillStyle = bg; g.fillRect(0, 0, 336, 76); g.strokeStyle = fg; g.lineWidth = 2.5; g.strokeRect(5, 5, 326, 66); g.fillStyle = fg;
-      L.forEach((q, j) => { let s = L.length > 1 ? (j ? 28 : 34) : 44; do g.font = `700 ${s}px Khand, "Noto Sans Devanagari", "Kohinoor Devanagari", sans-serif`; while (g.measureText(q).width > 308 && (s -= 2) > 12); g.fillText(q, 168, L.length > 1 ? (j ? 56 : 25) : 41); });
-      for (let n = 0; n < 8; n++) { g.fillStyle = `rgba(70,50,30,${r() * .1})`; g.fillRect(r() * 300, r() * 72, 3 + r() * 30, 1 + r() * 3); }
-    });
-  });
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; return t;
+export const NAME_COLS = 12, NAME_ROWS = 100, LOCAL_COLS = 8, LOCAL_ROWS = 124;
+export function nameAtlas(list, aniso, low, draw, cols = NAME_COLS, rows = NAME_ROWS, scale = 1) {
+  const k = scale * (low ? .5 : 1), W = 336 * k, H = 76 * k;
+  const c = canvas(W * cols, H * rows, g => list.forEach(([t, kind, seed, hindi, road], i) => { g.save(); g.setTransform(k, 0, 0, k, i % cols * W, (i / cols | 0) * H); g.beginPath(); g.rect(0, 0, 336, 76); g.clip(); draw(g, hindi || t, kind, seed, road && ROADS[road] ? ROADS[road] + ', लखीमपुर-खीरी' : 'लखीमपुर-खीरी'); g.restore(); }));
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; t.onUpdate = () => { c.width = c.height = 1; t.onUpdate = null; }; return t; // the picture lives on the graphics card from here on
 }
+const ROADS = { 'Mela Road': 'मेला रोड', 'Garhi Road': 'गढ़ी रोड', 'Nighasan Road': 'निघासन रोड', 'Main Road': 'मेन रोड', 'Khaprail Bazar': 'खपरैल बाजार', 'Hospital Road': 'हॉस्पिटल रोड', 'Sankata Devi Road': 'संकटा देवी रोड', 'Station Road': 'स्टेशन रोड', 'Bus Station Road': 'बस स्टेशन रोड', 'Mishrana Road': 'मिश्राना', 'Seth Ghat Road': 'सेठ घाट रोड', 'Gurudwara Road': 'गुरुद्वारा रोड', 'Tharbaranganj Road': 'थरबरनगंज', 'Kachehri Road': 'कचहरी रोड', 'Jail Road': 'जेल रोड', 'Kheri Road': 'खीरी रोड', 'Naurangabad Road': 'नौरंगाबाद रोड', 'Kapoorthala Road': 'कपूरथला रोड', 'Hidayat Nagar': 'हिदायत नगर', 'Behjam Road': 'बेहजम रोड', 'Gola Road': 'गोला रोड', 'LRP Road': 'एल.आर.पी. रोड', 'Sitapur Road': 'सीतापुर रोड', 'Punjabi Colony Road': 'पंजाबी कॉलोनी' };
 export function roadTexture(aniso) { // 8 m long, four strips: plain, with painted lines, interlocking paver bricks, cast slabs
   const c = canvas(1024, 512, (g, W, H) => {
     const r = rng(9); g.fillStyle = '#bdb8b0'; g.fillRect(0, 0, W, H); speck(g, W, H, r, 18000, .07);

@@ -51,3 +51,22 @@ Compared with news photographs of Shiv Colony (August 2026), Gangotri Nagar (Aug
 
 Still weak: houses away from any lane keep the old flat walls; upper floors above shops keep the painted front; gates of ordinary houses do not open;
 nobody comes out of a door; which house looks how is invented, not mapped house by house.
+
+## 3. Shop names (js/dukaan.js, tools/boards.txt, tools/build_boards.mjs)
+
+Aryan: "random shop names make the feel go away". Before, about 610 real names hung, and every other shop wore one of 48 invented texts.
+
+| Feature | Before | Now |
+|---|---|---|
+| Real names | about 610, from the open places map | 1,137: another 525 from three open business lists, each on the street its address gives |
+| All other shops (about 15,000) | 48 texts, some of them jokes | 992 different local boards (family or lucky name and trade, Hindi and English mixed); the same one never within 150 m |
+| Language | mostly English letters | a good third of the real names lettered in Hindi, as on the boards in photographs |
+| Look of a board | one colour, one frame | five kinds after news photographs: white sheet with a coloured name, address line and strip of goods; coloured sheet; block with a drawn sign; two-colour print; dark board with English letters |
+| Market streets | Galla Mandi, Sarafa Bazar, Mishrana, Tharbaranganj, Baksa Market had mostly walled houses | rows of shops |
+| Painted wall advertisement | mirror writing on some walls | reads the right way, on one wall only |
+
+Second check: a fourth list (indiainfo.net) and newspaper reports, not used for the first round, put the same shops on the same streets (Mithai Wala on Main Road,
+Rewari Sweets at Saujanya Chowk, Govind on Mela Road, Lala Kashinath on Kachehri Road, the jewellers of Galla Mandi Road). It added about 80 more shops.
+
+Still weak: the street is right, the place along the street is not known for the new names, so the order is a guess; 41 real names have no street and hang anywhere in the
+middle of town; some listed shops may have closed since; Hindi spellings are made from the English names; colours and small print are invented.

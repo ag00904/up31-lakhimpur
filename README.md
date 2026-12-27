@@ -9,6 +9,7 @@ An open-world browser game on the real street map of Lakhimpur Kheri, Uttar Prad
 - `data/streets.json` streets whose shops are put in order by hand from pins and addresses in open data and public listings (Mela Road, Main Road, Hospital Road). Where the building footprints have a gap, the shop gets a small invented building
 - `js/bench.js` the speed test in the pause menu
 - `js/rooms.js` the 15 kinds of rooms behind shop fronts and landmark doors, `js/inside.js` and `js/doing.js` what can be done there. All rooms are invented; none copies a real interior
+- `data/boards.json` more real shop names by street, made by `tools/build_boards.mjs` from `tools/boards.txt` and hung along the street by `js/dukaan.js`. Names and streets are facts read in open business lists (in.worldorgs.com, futkar.shop, healthfrog.in, indiainfo.net); no phone numbers or owners. The place along the street is a guess. All other boards are invented there too
 - `tools/build_map.py` rebuilds `data/` from Overture Maps extracts and the Open Buildings height raster
 - `tools/flyovers.py` then puts the three highway flyovers with their service roads, and the wide water at Seth Ghat, into `data/map.json`; run `tools/bake_core.mjs` after it
 - `tools/canal.py` then finds the city canal between its two bank roads and adds it to `data/map.json`; bake again after it
