@@ -772,3 +772,18 @@ Weak: children in e-rickshaws carry no bags; the straps are partly hidden in the
 The change is made while the player is more than 30 m away, or after about half a minute. In code: `b.sell(draw, width, depth)` around anything a street seller puts out.
 Checks: crash test 0; the program takes 1.0 to 3.6 ms a frame; about 30 more drawing calls in the evening, time as before.
 Weak: boards of closed shops stay lit; tin cabins (gumti) do not shut.
+
+## 53. Traffic policemen that drivers obey (js/sipahi.js, js/yatayat.js, js/sim.js, 28 December 2026)
+
+Looked at: reports on the dead signal at Sankata Devi crossing (19 August 2025) where traffic runs on hand signs, and on jams at the crossings (April to December 2026).
+
+| Feature | Before | Now | From |
+|---|---|---|---|
+| Policemen | two, waving at nobody | four: Mela crossing, the crossing by Guru Gobind Singh Chowk, Sankata Devi, Sadar | Sankata Devi from the report; the other places are guesses |
+| Drivers | drove past them | stop about six metres before the crossing when he holds up his palm, and go when he waves; one in eight does not care | hand signs from the report; the share is a guess |
+| His changes | on a clock | when somebody waits on the other side and his own side has run dry, or after eleven seconds | guess |
+| Waiting drivers | turned round after nine seconds | stay in the queue and hoot | general knowledge |
+| The player | nothing | a whistle and a shout when driving through against him, no police stars | guess |
+
+Checks: three minutes at each crossing at 17:30: as many vehicles moving as before (69 to 90 %), somewhat fewer getting through at Sankata Devi and Sadar.
+Weak: he does not step into the middle of the crossing; walkers do not heed him; on 8.5 to 20.5 is a guess.

@@ -29,6 +29,7 @@ const FX = {
   ding: v => tone('triangle', 880, 880, .25, .2 * v), good: v => { [523, 659, 784, 1047].forEach((f, i) => tone('triangle', f, f, .3, .2 * v, A.currentTime + i * .1)); }, star: v => tone('square', 220, 330, .3, .1 * v),
   busted: () => { [330, 277, 233, 196].forEach((f, i) => tone('sawtooth', f, f * .97, .5, .13, A.currentTime + i * .25)); }, wasted: () => { [294, 220, 175].forEach((f, i) => tone('triangle', f, f * .94, .9, .22, A.currentTime + i * .35)); },
 };
+FX.whistle = v => { for (const [t, d] of [[0, .16], [.22, .42]]) for (const f of [2450, 2620]) tone('square', f, f * 1.03, d, .028 * v, A.currentTime + t, out, .02); noise(2600, 6, .6, .05 * v); }; // a pea whistle
 FX.tick = v => { tone('sine', 880, 880, .09, .12 * v); tone('sine', 1320, 1320, .16, .12 * v, A.currentTime + .08); };
 export const sfx = (n, v = 1) => { if (A && on && FX[n]) try { FX[n](clamp(v, .05, 1)); } catch { } };
 /* radio: a small step sequencer. Station 0 is dhol and tumbi, station 1 is tanpura and plucked strings. */

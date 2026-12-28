@@ -5,6 +5,7 @@ import { G } from './sim.js';
 import { ahead } from './phatak.js';
 import { W, along, nearestRoad, solidAt } from './world.js';
 import { holesNear } from './gaddha.js';
+import { held } from './sipahi.js';
 import { school, pupil } from './chhutti.js';
 import { clamp, angDiff, hash, dist } from './util.js';
 const TOWN = { x: 250, z: -500, r: 1150 }, inTown = p => Math.hypot(p.x - TOWN.x, p.z - TOWN.z) < TOWN.r, built = p => inTown(p) || p.x > -20 && p.x < 260 && p.z < -1300 /* Nighasan Road: rows of shops to the edge of the map */ || p.x > 580 && p.x < 1400 && p.z > 200 && p.z < 2200 /* Kheri Road */, between = (h, a, b) => a < b ? h >= a && h < b : h >= a || h < b;
@@ -33,7 +34,7 @@ function choose(v, lo, hi, keep, top) {
   for (const o of G.vehicles) if (o !== v && Math.abs(o.x - v.x) < see + 6 && Math.abs(o.z - v.z) < see + 6) { const k = Math.cos(o.h - h), q = Math.abs(k), s = Math.sqrt(1 - Math.min(1, q * q)), vo = Math.abs(o.f) * k; add(o, q * o.T.len / 2 + s * o.T.wid / 2, q * o.T.wid / 2 + s * o.T.len / 2, vo, (T.bike || o.T.bike ? .2 : .3) + .014 * Math.abs(v.f + Math.max(0, -vo)) * 2); }
   for (const o of G.near || []) if (Math.abs(o.x - v.x) < 18 && Math.abs(o.z - v.z) < 18) add(o, .3, .3, 0, .3); if (!G.player.car) add(G.player, .35, .35, 0, .45); for (const o of G.cows) add(o, o.r || .9, o.r || .9, 0, .4); const H = holesNear(v.x + sx * 8, v.z + cx * 8, 9);
   let best = keep, bs = -1e9, slow = null; const n = Math.max(1, Math.ceil((hi - lo) / .45)); for (let i = 0; i <= n + 2; i++) {
-    const c = i === n + 1 ? keep : i === n + 2 ? clamp(v.goal ?? keep, lo, hi) : lo + (hi - lo) * i / n; if (rest < 9 && c < Math.min(.4, keep)) continue; let s = 0, use = top; for (const [a, b, hl, hw, vo, clr] of L) { const near = T.len / 2 + hl, wd = T.wid / 2 + hw + clr, in1 = Math.abs(b - c) < wd; if (Math.abs(a) < near + .3) { if ((c - me) * (b - me) > 0 && Math.abs(c - me) > Math.max(.12, Math.abs(b - me) - wd + clr * .6)) s -= 6; continue; }
+    const c = i === n + 1 ? keep : i === n + 2 ? clamp(v.goal ?? keep, lo, hi) : lo + (hi - lo) * i / n; if ((rest < 9 || v.told) && c < Math.min(.4, keep)) continue; let s = 0, use = top; for (const [a, b, hl, hw, vo, clr] of L) { const near = T.len / 2 + hl, wd = T.wid / 2 + hw + clr, in1 = Math.abs(b - c) < wd; if (Math.abs(a) < near + .3) { if ((c - me) * (b - me) > 0 && Math.abs(c - me) > Math.max(.12, Math.abs(b - me) - wd + clr * .6)) s -= 6; continue; }
       if (a < 0) { if (in1 && Math.abs(c - me) > .5 && vo > v.f + 1.2 && -a - near < (vo - v.f) * 1.6) s -= 1.6; continue; } if (!in1) continue; const g = a - near; if (vo < -.8) { const t = g / (v.f - vo + .1); if (t < 3.4) { s -= (3.4 - t) * 1.6; use = Math.min(use, Math.max(0, g - 1) * .5); } } else use = Math.min(use, Math.max(0, vo) + Math.max(0, g - 1.2) * .5); }
     if (H) for (const q of H) { const a = (q.x - v.x) * sx + (q.z - v.z) * cx; if (a < 1 || a > 16) continue; const b = Math.abs((q.x - p.x) * cx - (q.z - p.z) * sx - c); if (q.h === undefined && (T.bike ? b < q.r + .15 : Math.abs(b - T.wid * .4) < q.r + .1)) s -= q.d * (T.bike ? .5 : .32); }
     s += use / top * 2.4 - Math.abs(c - keep) * (T.bike ? .1 : .14) - Math.abs(c - v.lat) * .07 - (c < .3 && !v.wrong ? (.3 - c) * (T.bike ? .16 : .26) : 0); if (i === n + 1) slow = use; if (i === n + 2) s += .1; if (s > bs) { bs = s; best = c; } }
@@ -42,7 +43,7 @@ function choose(v, lo, hi, keep, top) {
 /** before a crossing: off the pedal, and wait a moment for whoever is already in it */
 export function crossing(v, dt, top) {
   const shut = v.e.deck ? Infinity : ahead(v, v.T.len / 2); if (shut < 45) { top = Math.min(top, Math.max(0, shut - .9) * .55); if (shut < 3) { v.still = 0; v.held = 0; } }
-  const e = v.e, n = v.dir > 0 ? e.v : e.u, d = v.dir > 0 ? e.len - v.s : v.s; if (d > 16 || W.adj[n].length < 3 || e.deck) { v.give = 0; return top; } top = Math.min(top, 4.2 + d * .4 + e.rank * .5); if (d > 11 || (v.give || 0) > 2.4) return top;
+  const e = v.e, n = v.dir > 0 ? e.v : e.u, d = v.dir > 0 ? e.len - v.s : v.s; if (d > 16 || W.adj[n].length < 3 || e.deck) { v.give = 0; v.told = 0; return top; } const stop = held(v, n, d); if (stop) { v.told = 1; v.still = 0; v.held = 0; return Math.min(top, Math.max(0, d - stop) * .75); } if (v.told) { v.told = 0; v.give = 0; } top = Math.min(top, 4.2 + d * .4 + e.rank * .5); if (d > 11 || (v.give || 0) > 2.4) return top;
   const N = W.nodes[n]; for (const o of G.vehicles) { if (o === v || Math.abs(o.x - N.x) > 9 || Math.abs(o.z - N.z) > 9 || Math.abs(o.f) < 1 || Math.abs(Math.cos(o.h - v.h)) > .75 || Math.abs((o.y || 0) - v.y) > 1.5) continue; const q = Math.hypot(o.x - N.x, o.z - N.z), out = (o.x - N.x) * Math.sin(o.h) + (o.z - N.z) * Math.cos(o.h) > 2; if (!out && q < d - 1 && (o.driver === 'player' || (o.e?.rank ?? 0) >= e.rank - 1)) { v.give = (v.give || 0) + dt; return Math.min(top, Math.max(0, (d - 4) * .8)); } } return top;
 }
 /** an empty rickshaw draws to the edge, stands a while and goes on */
