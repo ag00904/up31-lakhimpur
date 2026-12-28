@@ -162,6 +162,7 @@ repair: Guddu Auto Spare Parts
 mobile: K.D. Mobile Zone; Idea Store
 general: Patel Hardware Store; Verma Hardware|and Ply House; Pratap Enterprises; New Family Bazar
 food: Girish Chandra|Sweets & Milk; Maa Vaishno Sweets
+@ Gola Road, Lalpur | -77,-547 -205,-779 -351,-746 -761,-1088 -1181,-1432 -1714,-1856
 @ Gola Road | -524,1148 -650,979 -900,787 -1143,591 -1495,216
 general: Subba Lal and Sons; Kamal General Store; Sunil Kirana Store; Bajrang Agency; Patel Machinery Store
 food: Verma Sweets & Bakery; Pizza Town 31

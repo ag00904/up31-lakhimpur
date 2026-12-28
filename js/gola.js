@@ -1,0 +1,29 @@
+// Gola Road from Sankata Devi Chauraha over the railway to Lalpur, after a photograph of March 2026 taken on it near Krishna Talkies: the green board with distances on a brown pole, a dead signal on a yellow post, sheds of
+// old tin with tyres on the roof, large bare and thorny trees, worn grey tar with a pale line at the edge. Four lanes are ordered (3.65 km, 24 m wide), but not begun. Where each shed stands is a guess.
+import * as THREE from 'three';
+import { hash } from './util.js';
+import { rod } from './chowks.js';
+import { steps } from './sarafa.js';
+import { melaRoad, spotter, goods } from './melaroad.js';
+import { redPole, barrow } from './sitapur.js';
+/** distances to the next towns, over the road at its left edge */
+function dishaBoard(b, sign) { b.framed = true; b.of('metal', () => rod(b, [0, 0, 0], [0, 6.4, 0], .12, '#5a3a34', 9)); for (const y of [4.9, 6]) rod(b, [0, y, 0], [0, y, .12], .05, '#5a3a34', 5); b.box(5.1, 1.32, .06, 0, 4.8, .14, '#e9efe9', { bottom: true }); for (const [k, x] of [['disha1', -1.27], ['disha2', 1.27]]) sign(k, x, 4.86, .18, 2.46, 0, 1.2); b.box(5.04, 1.26, .03, 0, 4.83, .1, '#8d9498'); }
+/** a signal that has not worked for long: four dark lamps on a yellow post */
+function deadSignal(b) { b.framed = true; b.cyl(.09, .08, 2.9, 0, 0, 0, '#d9a01e', { seg: 9 }); b.box(.5, .15, .5, 0, 0, 0, '#a49a8a'); b.box(.42, 1.75, .14, 0, 2.9, 0, '#1b1c1e', { bottom: true }); for (let i = 0; i < 4; i++) { b.geo(new THREE.CylinderGeometry(.17, .17, .05, 14).rotateX(Math.PI / 2), '#3a3d40', { x: 0, y: 3.12 + i * .43, z: .09 }); b.geo(new THREE.CylinderGeometry(.2, .2, .2, 12, 1, true, Math.PI / 2, Math.PI).rotateX(Math.PI / 2), '#151617', { x: 0, y: 3.12 + i * .43, z: .17 }); } }
+/** a shed of poles and old tin, what the trade needs around it: tyres (a mechanic) or a counter */
+function khokha(b, k) {
+  b.framed = true; const T = ['#8f8a80', '#7d7468', '#9a9488', '#6f5a48'], n = 6; b.of('wood', () => { for (const x of [-1.6, 0, 1.6]) for (const [z, h] of [[.9, 2.35], [-1.1, 2]]) rod(b, [x, 0, z], [x + (hash(k + x) - .5) * .1, h, z], .045, '#7a5c3e', 6); });
+  b.of('metal', () => { for (let i = 0; i < n; i++) { const x = -1.8 + (i + .5) * 3.6 / n, c = T[(i * 3 + k) % 4], w = 3.6 / n / 2 + .02; b.quad([x - w, 2.04 + hash(i + k) * .04, -1.35], [x + w, 2.05, -1.35], [x + w, 2.45, 1.25], [x - w, 2.44 + hash(i * 3 + k) * .05, 1.25], c); b.quad([x - w, 2.43, 1.25], [x + w, 2.43, 1.25], [x + w, 2.03, -1.35], [x - w, 2.02, -1.35], '#5b554c'); b.box(3.6 / n, 1.95, .03, x, 0, -1.12, T[(i + k) % 4]); if (i % 2) b.box(.03, 1.9, .5, i > 2 ? 1.62 : -1.62, .05, -1 + i * .18, T[(i * 5 + k) % 4]); } });
+  if (k % 3) { for (let i = 0; i < 3; i++) b.geo(new THREE.TorusGeometry(.3, .1, 7, 16).rotateX(Math.PI / 2), '#1d1d1f', { x: -1 + i * .9, y: 2.42 + (i % 2) * .05, z: -.1 + hash(i + k) * .5 }); for (let i = 0; i < 4; i++) b.geo(new THREE.TorusGeometry(.29, .09, 7, 16), '#202022', { x: -1.2 + i * .62, y: 1.75, z: -1 }); b.at2(1.1, 0, -.3, .3, () => goods(b, 1, k)); b.box(1.1, .75, .5, -.9, 0, -.6, '#5a4a3a'); b.box(.4, .3, .3, -.9, .75, -.6, '#a83226'); }
+  else { b.of('wood', () => { b.box(2.6, .85, .5, 0, 0, .55, '#6d5138'); b.box(2.8, .05, .65, 0, .85, .55, '#8a6a48'); }); for (let i = 0; i < 6; i++) b.cyl(.09, .09, .24, -1 + i * .38, .9, .5, ['#c98a2e', '#e8e2d2', '#a83226', '#3f7a3a'][(i + k) % 4], { seg: 9 }); for (let i = 0; i < 7; i++) b.box(.16, .3, .02, -1.1 + i * .36, 1.75, 1, ['#d9a52a', '#c8372f', '#2f6b8a', '#e8e2d2'][(i + k) % 4]); }
+}
+export function golaRoad(kit) {
+  const { line, place, solidAt, nearestRoad, addSolid, avoid } = kit, R = melaRoad({ ...kit, trees: .62, poles: redPole }), out = { cars: R.cars, count: { ...R.count, sheds: 0, barrows: 0 }, keep: [], spots: R.spots };
+  const P = steps(line, 1), spot = spotter({ nearestRoad, solidAt, avoid }, P, e => e.lined === 1), clear = (p, w, d) => p && ![-1, -.5, 0, .5, 1].some(u => { const x = p.x + Math.cos(p.h) * u * w, z = p.z - Math.sin(p.h) * u * w, n = nearestRoad(x, z, 0, 14, 0); return solidAt(x, z, .3, d) || n && n.d < n.e.w / 2 + d * .8; }) && !out.cars.some(c => Math.hypot(c.x - p.x, c.z - p.z) < w + 2.3);
+  const one = (from, to, sds, os, w, d, f) => { for (let s = from; s < to; s++) for (const sd of sds) for (const o of os) { const p = spot(s, sd, o, d); if (clear(p, w, d)) { f(p, s, sd); return true; } } return false; };
+  // leaving the crossing: the board over the left edge, the signal opposite
+  one(26, 130, [1], [.7, 1, 1.5], .4, .2, (p, s) => { addSolid(p.x, p.z, .4, .4, 0, 6); out.spots.push({ ...p, t: 'disha' }); place({ x: p.x, z: p.z, h: P[s].h + Math.PI, r: 7 }, dishaBoard); }); one(16, 60, [-1, 1], [.6, .9, 1.3], .3, .15, (p, s) => { addSolid(p.x, p.z, .3, .3, 0, 4); out.spots.push({ ...p, t: 'signal' }); place({ x: p.x, z: p.z, h: P[s].h + Math.PI, r: 5 }, deadSignal); });
+  for (const sd of [1, -1]) for (let s = 40 + (sd > 0 ? 0 : 21); s < P.length - 20; s += hash(s * 1.7 + sd) < .55 ? 9 : 46) one(s, s + 7, [sd], [2.2, 2.8, 3.4], 1.9, 1.25, (p, k) => { if (hash(k * 3.1) > .8) { addSolid(p.x, p.z, 2.4, 1.3, p.h, 1.2); place({ x: p.x, z: p.z, h: p.h, r: 3 }, b => barrow(b, k)); out.keep.push({ x: p.x - Math.sin(p.h) * 1.05, z: p.z - Math.cos(p.h) * 1.05, h: p.h }); out.count.barrows++; return; }
+    out.count.sheds++; out.spots.push({ ...p, t: 'shed' }); const S = Math.sin(p.h), C = Math.cos(p.h); addSolid(p.x - S * 1.12, p.z - C * 1.12, 3.6, .15, p.h, 2.2); for (const u of [-1.6, 1.6]) addSolid(p.x + C * u - S * .2, p.z - S * u - C * .2, .12, 2, p.h, 2.2); const q = k % 3 ? [-.9, -.6, 1.1, .5] : [0, .55, 2.7, .6]; addSolid(p.x + C * q[0] + S * q[1], p.z - S * q[0] + C * q[1], q[2], q[3], p.h, .85); place({ x: p.x, z: p.z, h: p.h, r: 4 }, b => khokha(b, k)); out.keep.push(k % 3 ? { x: p.x + S * .9 + C * .4, z: p.z + C * .9 - S * .4, h: p.h, work: 1 } : { x: p.x - S * .2, z: p.z - C * .2, h: p.h }); });
+  return out;
+}

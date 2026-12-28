@@ -2,6 +2,7 @@
 // a car cannot use. Rickshaws crawl along the edge looking for passengers and stand at an angle at the crossings, lorries come into the town at night.
 // Who drives where, and where they stand, follows reports in Amar Ujala of 2026 (see COMPONENTS.md); the gaps between vehicles follow a study of traffic in six Indian cities.
 import { G } from './sim.js';
+import { ahead } from './phatak.js';
 import { W, along, nearestRoad, solidAt } from './world.js';
 import { holesNear } from './gaddha.js';
 import { clamp, angDiff, hash, dist } from './util.js';
@@ -39,6 +40,7 @@ function choose(v, lo, hi, keep, top) {
 }
 /** before a crossing: off the pedal, and wait a moment for whoever is already in it */
 export function crossing(v, dt, top) {
+  const shut = v.e.deck ? Infinity : ahead(v, v.T.len / 2); if (shut < 45) { top = Math.min(top, Math.max(0, shut - .9) * .55); if (shut < 3) { v.still = 0; v.held = 0; } }
   const e = v.e, n = v.dir > 0 ? e.v : e.u, d = v.dir > 0 ? e.len - v.s : v.s; if (d > 16 || W.adj[n].length < 3 || e.deck) { v.give = 0; return top; } top = Math.min(top, 4.2 + d * .4 + e.rank * .5); if (d > 11 || (v.give || 0) > 2.4) return top;
   const N = W.nodes[n]; for (const o of G.vehicles) { if (o === v || Math.abs(o.x - N.x) > 9 || Math.abs(o.z - N.z) > 9 || Math.abs(o.f) < 1 || Math.abs(Math.cos(o.h - v.h)) > .75 || Math.abs((o.y || 0) - v.y) > 1.5) continue; const q = Math.hypot(o.x - N.x, o.z - N.z), out = (o.x - N.x) * Math.sin(o.h) + (o.z - N.z) * Math.cos(o.h) > 2; if (!out && q < d - 1 && (o.driver === 'player' || (o.e?.rank ?? 0) >= e.rank - 1)) { v.give = (v.give || 0) + dt; return Math.min(top, Math.max(0, (d - 4) * .8)); } } return top;
 }

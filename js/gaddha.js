@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { hash, TAU } from './util.js';
 /* the streets of data/boards.json that the reports name. 0 newly tarred, 2 full of holes, 3 dug up: the bricks are out, sand is down, the concrete comes later */
-const NAMED = [[/^Kachehri Road/, 2], [/^Kapoorthala Road/, 2], [/^Naurangabad Road/, 2, 640], [/^Behjam Road/, 2], [/^Gola Road/, 2], [/^Gurudwara Road, Baksa/, 3], [/^LRP Road/, 0], [/^Jail Road/, 1]];
+const NAMED = [[/^Kachehri Road/, 2], [/^Kapoorthala Road/, 2], [/^Naurangabad Road/, 2, 640], [/^Behjam Road/, 2], [/^Gola Road, Lalpur/, 1], [/^Gola Road/, 2], [/^Gurudwara Road, Baksa/, 3], [/^LRP Road/, 0], [/^Jail Road/, 1]];
 /** give every edge its state: e.wear 0..3 */
 export function rate(W, segDist) {
   const L = []; for (const [re, lvl, far] of NAMED) { const st = W.boards.streets.find(s => re.test(s.name)); if (!st?.line) continue; let run = 0; for (let i = 1; i < st.line.length; i++) { const [a, b] = [st.line[i - 1], st.line[i]]; if (!far || run < far) L.push([a, b, lvl]); run += Math.hypot(b[0] - a[0], b[1] - a[1]); } }

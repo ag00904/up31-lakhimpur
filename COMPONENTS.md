@@ -459,3 +459,16 @@ balcony over a cycle showroom, children's cycles for sale, the polytechnic and t
 
 In which lane each thing stands is a guess. Choosing the places takes about a second at the start. Fare, tea and race jobs passed. Still missing: the lanes that are being dug up now (Shamsher Nagar, 217 m, and three lanes of Gotaiyabagh
 with new concrete planned; reports of November 2026, no pictures), cows and buffaloes on every rubbish plot, painted walls with advertisements.
+
+## 27. Gola Road and the railway gates (js/gola.js, js/phatak.js)
+
+| Feature | Before | Now | From |
+|---|---|---|---|
+| Name | the road from Sankata Devi Chauraha to Lalpur had none; only the bypass from LRP Chauraha to Chhauch was called Gola Road | "Gola Road, Lalpur" | reports of 27 February, 13 and 19 March 2026: Sankata Devi to Lalpur, with the railway crossing at Krishna Talkies on Gola Road |
+| Railway crossings | open; trains drove into waiting cars | at all eight crossings two booms come down about 17 seconds before the train, drivers wait, people on foot slip under until the train is close, a bell rings. A fast vehicle breaks the boom, a slow one is stopped | photograph of May 2025 (black and yellow boom with a red disc), report of November 2026 (people go under the closed gate). Cabin, times and gates at the small lanes are a guess |
+| Signs | none | green board: Gola 34, Mohammadi 56, Shahjahanpur 88, Pilibhit 134; a dead signal on a yellow post | photograph of March 2026 on Gola Road. Which crossing it shows is not said; that it is the one at Sankata Devi is a guess |
+| Edges | bare | sheds of old tin with tyres, tea counters, barrows, trees, red poles, parked cars | the same photograph shows such sheds; the places are a guess |
+| Width | 7 m | 8 m, edge lines | judged from the photograph |
+
+Fare and race jobs passed, the tea job one of two (the first time the test driver was too slow). Not begun, so not shown: four lanes, 3.65 km and 24 m wide, and the overbridge at the crossing (reports of March and September 2026).
+Still missing: the Krishna Talkies cinema (no photograph found), the petrol pump from the photograph, the barrier at Lalpur.

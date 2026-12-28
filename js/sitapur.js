@@ -10,7 +10,7 @@ import { melaRoad, spotter, goods } from './melaroad.js';
 import * as THREE from 'three';
 const TAU = Math.PI * 2, RUST = ['#8a4636', '#7b3d31', '#96503d'];
 /** an iron pole painted with red primer, cross-arms above, boards below */
-function redPole(b, sign, k) {
+export function redPole(b, sign, k) {
   const H = 8.8 + hash(k) * .7, C = RUST[k % 3], lean = (hash(k * 3) - .5) * .22; b.of('metal', () => { rod(b, [0, 0, 0], [lean, H, 0], .095, C, 8); rod(b, [lean * .93 - .55, H - .1, 0], [lean * .93, H - .7, 0], .04, C, 5); rod(b, [lean * .93 + .55, H - .1, 0], [lean * .93, H - .7, 0], .04, C, 5); b.box(1.1, .07, .07, lean * .86, H - 1.25, 0, C); });
   for (const [u, y] of [[-.55, -.1], [.55, -.1], [-.5, -1.2], [.5, -1.2]]) b.cyl(.04, .05, .15, lean * .9 + u, H + y, 0, '#e6e1d4', { seg: 6 }); for (let i = 0; i < 6; i++) b.cyl(.104, .104, .3, lean * i * .03, .1 + i * .3, 0, i % 2 ? '#e8e4da' : '#b8352c', { seg: 8 });
   const t = k % 4, both = f => { for (const s of [-1, 1]) b.at2(0, 0, 0, s * Math.PI / 2, () => f(s)); };
@@ -18,7 +18,7 @@ function redPole(b, sign, k) {
   else if (t === 2) b.box(.34, .46, .03, 0, 1.9, .11, '#e4e2d8'); // a bill glued to the pole
 }
 /** barrow on four cycle wheels, heaps of vegetables on sacking */
-function barrow(b, k) {
+export function barrow(b, k) {
   b.framed = true; b.of('wood', () => { b.box(2.3, .07, 1.25, 0, .86, 0, '#7d5434', { bottom: true }); for (const z of [-.6, .6]) b.box(2.4, .12, .06, 0, .76, z, '#6a4428'); for (const x of [-1.12, 1.12]) b.box(.06, .1, 1.25, x, .93, 0, '#8a6040'); }); for (const x of [-.72, .72]) { rod(b, [x, .33, -.66], [x, .33, .66], .02, '#5d5f60', 5); for (const z of [-.66, .66]) { b.geo(new THREE.TorusGeometry(.32, .022, 5, 18), '#1d1e20', { x, y: .34, z }); for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI; rod(b, [x + Math.cos(a) * .31, .34 + Math.sin(a) * .31, z], [x - Math.cos(a) * .31, .34 - Math.sin(a) * .31, z], .005, '#8d9498', 3); } rod(b, [x, .33, z * .92], [x, .84, z * .92], .02, '#5d5f60', 4); } }
   b.of('sacks', () => b.box(2.2, .02, 1.15, 0, .93, 0, '#a98f62')); const G = [['#d9b777', '#c9a565'], ['#4f8a2c', '#6ba33a'], ['#3f7a26', '#5b9434'], ['#c4391d', '#d9502c'], ['#e8e4d2', '#d6d8b8'], ['#6a2f63', '#54244f']]; for (let i = 0; i < 6; i++) heap(b, -.78 + (i % 3) * .78, .94, i < 3 ? -.28 : .3, .33, .2 + hash(i + k) * .08, G[(i + k) % 6], i + k, 9);
   for (let i = 0; i < 16; i++) { const a = -.9 + hash(i + k) * 1.8, z = .3 + hash(i * 3) * .28; rod(b, [a, 1.02, z], [a + .3, 1.06 + hash(i) * .06, z + .06], .022, i % 2 ? '#4a8a2e' : '#7aa84a', 5); } b.box(.24, .2, .2, .86, .95, -.35, '#b9c2c6'); b.cyl(.13, .13, .02, .86, 1.17, -.35, '#c9ced1', { seg: 10 });
