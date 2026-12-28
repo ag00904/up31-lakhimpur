@@ -22,6 +22,15 @@ const turn = i => {
 export function held(v, n, d) {
   for (let i = 0; i < AT.length; i++) { if (!man[i] || man[i].gone || man[i].st === 'down') continue; const R = roads(AT[i]); if (!R.both || !R.N.has(n)) continue; const r = R.L.get(v.e); if (!r) return 0; const T = turn(i), line = 6.2 + v.T.len / 2; if (d > line - 1.5) TURNS[i].last[r.turn] = G.t; if (r.turn === T.now) return 0; v.bold ??= Math.random() < .13; if (v.bold || d < line - 1.5) return 0; TURNS[i].q[r.turn] = G.t; return line; } return 0;
 }
+/** Must this walker wait at the edge of the crossing? They go when the vehicles of their own road go, so that nothing comes from the side. One in four does not care, and nobody waits longer than a quarter of a minute. */
+export function waits(p) {
+  const rest = p.dir > 0 ? p.e.len - p.s : p.s; if (rest > 9.5 || rest < 4.5) { if (p.stopAt === 0) p.stopAt = undefined; if (p.wait1) { p.wait1 = 0; if (p.move?.k === 'lookroad') p.move = p.base ? { k: p.base } : null; } return false; }
+  const n = p.dir > 0 ? p.e.v : p.e.u; for (let i = 0; i < AT.length; i++) {
+    if (!man[i] || man[i].gone || man[i].st === 'down') continue; const R = roads(AT[i]), r = R.both && R.N.has(n) && R.L.get(p.e); if (!r) continue; const T = { ...turn(i), t0: TURNS[i].t0 }; p.dare ??= Math.random(); p.stopAt ??= 6 + Math.random() * 2.8;
+    const rush = p.wait1 && G.t - p.wait1 > 15, late = r.turn === T.now && T.t > 9 && G.t - TURNS[i].q[1 - r.turn] < 1; if (p.dare < .25 || p.went === T.t0 || rest > p.stopAt || rest < p.stopAt - 1.2 || rush || r.turn === T.now && !late) { if (r.turn === T.now && rest <= p.stopAt) p.went = T.t0; if (p.wait1 && (rush || r.turn === T.now)) { p.wait1 = 0; p.stopAt = 0; if (p.move?.k === 'lookroad') p.move = p.base ? { k: p.base } : null; } return false; }
+    if (!p.wait1) { p.wait1 = G.t; if (!p.move) p.move = { k: 'lookroad', t: 0 }; } if (p.move?.k === 'lookroad') p.move.t = (p.move.t || 0) + 1 / 60; if (G.t - p.wait1 > 4) TURNS[i].q[r.turn] = G.t; return true;
+  } return false;
+}
 /** palm up to the road that has to stop, then he waves the other one on */
 function wave(p, dt) {
   const T = turn(p.at), stage = T.k * 2 + (T.t < 4.2 ? 0 : 1); if (stage !== p.stage) { p.stage = stage; const stop = stage % 2 === 0, want = stop ? 1 - T.k : T.k, L = [...roads(AT[p.at]).L.values()].filter(r => r.turn === want); const r = L.sort((a, b) => dist(b, p) - dist(a, p))[0]; p.want = r ? Math.atan2(r.x - p.x, r.z - p.z) : p.base; p.move = { k: stop ? 'palm' : 'hail', t: 0 }; if (stop) sfx('whistle', p, .5); }

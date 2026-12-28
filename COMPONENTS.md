@@ -825,3 +825,14 @@ Weak: rows of parked motorcycles along the shops still have blank plates; govern
 
 Checks: crash test 0; the fare mission passes; about 15 more drawing calls.
 Weak: the motorcycles before the red showroom still all face the road.
+
+## 57. People on foot at the crossings (js/sipahi.js, js/log.js, js/sim.js, 28 December 2026)
+
+| Feature | Before | Now | From |
+|---|---|---|---|
+| Walkers at the four policed crossings | walked through at any time | three in four wait six to nine metres before the middle, look along the road, and go when the vehicles of their road go; the policeman makes room for them after four seconds; nobody waits longer than fifteen | guess |
+| Chatting, tying a shoe, waving for a rickshaw | also in the middle of a crossing, which blocked it | never within nine metres of the middle | general knowledge |
+| Two vehicles that wait for each other | since §53 could stand for good (Sadar, up to nine vehicles) | one gives up after nine seconds | fault of our own |
+
+Checks: three minutes at Sadar and three at Sankata Devi: 18 to 25 and 11 vehicles got through, before the policemen it was 22 to 24 and 14; crash test 0.
+Weak: walkers at crossings without a policeman still pay no heed.
