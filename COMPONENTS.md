@@ -909,3 +909,18 @@ Weak: nobody opens a door yet; the roofs, where the report puts people in the su
 At most five roofs and one door at a time near the player (two roofs on weak computers).
 Checks: people seen going in and coming out with the feet on the steps; crash test 0; the fare mission passes.
 Weak: behind a door there is only darkness, and the player cannot go in; monkeys, named in a report as fighting on roofs, do not climb up there.
+
+## 63. What lies in the shops (js/chhaap.js, js/khuli.js, js/jaket.js, 28 December 2026)
+Fourteen kinds of open shops looked at from the pavement: the rooms were right, the goods were plain coloured blocks.
+
+| Feature | Before | Now | From |
+|---|---|---|---|
+| Packets, medicine, books, shoe boxes, cartons, paint tins | blocks in one colour | 64 printed designs with the name of the thing on it, in runs of the same product, on the side walls, the back wall, the counter and the hanging strips | all designs invented; no maker's names |
+| Clothes shops | shirts | in six of ten shops quilted jackets with zip, collar and price tag | photograph of 12 December 2026 |
+| Electric shops | two air coolers on the step, in winter | bowl heaters, rod heaters and geysers on cartons | photograph of 2 December 2026 |
+| Steel shops | boxes on the shelves | pots, open on top | photographs of the market, 2026 |
+| Company Bagh | nothing sold in winter | a row of stalls with three rows of jackets, woollens, folded clothes on tables, blue and black sheets on slanting bamboo; a jacket can be tried on | photograph and report of 12 December 2026 |
+
+Guesses: the side of the road on which the stalls stand, their length, who sells there; which shop sells what.
+Checks: crash test 0; the fare mission passes; drawing speed and logic the same as before.
+Weak: the shopkeeper stands in the dark at night though his shop is lit; the player cannot buy the jacket and wear it; fruit and vegetable stalls were not looked at.

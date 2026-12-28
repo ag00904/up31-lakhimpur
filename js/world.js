@@ -35,6 +35,7 @@ import { solidify } from './solid.js';
 import { GALI, galiDress, phatak, cornerHouse } from './raniganj.js';
 import { galiHomes, banyan } from './ghar.js';
 import { facade, pickHomes, stairRoom } from './makaan.js';
+import { material as chhaap } from './chhaap.js';
 import { goodsTexture, brickTexture, goodsOn, brickOn, patch } from './goods.js';
 import { FRONT, FRONT_COLS, FRONT_ROWS, frontAtlas } from './fronts.js';
 import * as GD from './gaddha.js';
@@ -522,8 +523,8 @@ function smalls(c, p, near) {
   }
 }
 const nearGap = (x, z, px, pz) => Math.hypot(Math.max(0, Math.abs(x - px) - CH / 2), Math.max(0, Math.abs(z - pz) - CH / 2)), nearLod = () => (W.low ? 95 : LOD) + 45;
-function buildNear(c) { const near = [0, 1, 2, 3, 4, 5, 6, 7].map(() => new Batch()); smalls(c, NONE, near); c.near = []; near.forEach((q, i) => { if (!q.pos.length) return; const f = new THREE.Mesh(q.build(), M.fx); f.castShadow = f.receiveShadow = true; f.userData = { x: c.x + (i & 1 ? 50 : -50), z: c.z + (i & 2 ? 50 : -50), day: i > 3 }; if (q.pani) f.add(paniMesh(q.pani)); c.near.push(f); c.group.add(f); }); const pl = [newFlat(), newFlat()]; for (const it of c.y) if (it[0] === 'moto' || it[0] === 'scoot') NO.quad(pl[takenIn(it) ? 1 : 0], it[0], it[1], it[2], it[3]); pl.forEach((q, i) => { if (!q.pos.length) return; const f = new THREE.Mesh(flat(q), NO.stillPlates()); f.userData = { x: c.x, z: c.z, day: i > 0, far: 60 }; c.near.push(f); c.group.add(f); }); }
-function dropNear(c) { for (const f of c.near || []) { c.group.remove(f); f.geometry.dispose(); f.children[0]?.geometry.dispose(); } c.near = null; }
+function buildNear(c) { const near = [0, 1, 2, 3, 4, 5, 6, 7].map(() => new Batch()); smalls(c, NONE, near); c.near = []; near.forEach((q, i) => { if (!q.pos.length) return; const f = new THREE.Mesh(q.build(), M.fx); f.castShadow = f.receiveShadow = true; f.userData = { x: c.x + (i & 1 ? 50 : -50), z: c.z + (i & 2 ? 50 : -50), day: i > 3 }; if (q.pani) f.add(paniMesh(q.pani)); if (q.chhaap) { const g = new THREE.Mesh(flat(q.chhaap), chhaap(M.goods.map.anisotropy)); g.receiveShadow = true; f.add(g); } c.near.push(f); c.group.add(f); }); const pl = [newFlat(), newFlat()]; for (const it of c.y) if (it[0] === 'moto' || it[0] === 'scoot') NO.quad(pl[takenIn(it) ? 1 : 0], it[0], it[1], it[2], it[3]); pl.forEach((q, i) => { if (!q.pos.length) return; const f = new THREE.Mesh(flat(q), NO.stillPlates()); f.userData = { x: c.x, z: c.z, day: i > 0, far: 60 }; c.near.push(f); c.group.add(f); }); }
+function dropNear(c) { for (const f of c.near || []) { c.group.remove(f); f.geometry.dispose(); for (const k of f.children) k.geometry.dispose(); } c.near = null; }
 /** shops with a real open front: the body of the house starts behind them */
 const stepBack = b => b.deep ? { ...b, x: b.x - Math.sin(b.th) * b.deep / 2, z: b.z - Math.cos(b.th) * b.deep / 2, d: b.d - b.deep } : b;
 function buildChunk(c) {
