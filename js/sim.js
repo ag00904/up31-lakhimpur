@@ -66,7 +66,7 @@ function wheels(v, dt) {
 /* What the player's own vehicle gets on top of the makers' figures: [grip, pull, brakes, seconds to full lock, turn of the tail on the handbrake in rad/s].
    True figures are slow to play. Cars in games of this kind hold about twice what a real tyre does, and the wheel answers a tap at once. The order between
    the vehicles stays the real one: an Alto darts, a Bolero takes its time and leans, a loaded truck wants warning. */
-const FEEL = { hatch: [1.65, 1.3, 1.4, .2, 2.9], wagonr: [1.6, 1.3, 1.4, .22, 2.7], sedan: [1.75, 1.35, 1.4, .2, 2.9], suv: [1.6, 1.25, 1.35, .3, 2.4], police: [1.7, 1.35, 1.4, .26, 2.6], auto: [1.75, 1.35, 1.3, .18, 2.6], erick: [1.6, 1.3, 1.3, .22, 2],
+const FEEL = { hatch: [1.65, 1.3, 1.4, .2, 2.9], wagonr: [1.6, 1.3, 1.4, .22, 2.7], van: [1.55, 1.25, 1.35, .28, 2.4], sedan: [1.75, 1.35, 1.4, .2, 2.9], suv: [1.6, 1.25, 1.35, .3, 2.4], police: [1.7, 1.35, 1.4, .26, 2.6], auto: [1.75, 1.35, 1.3, .18, 2.6], erick: [1.6, 1.3, 1.3, .22, 2],
   bike: [1.5, 1.4, 1.3, .15, 2.6], bullet: [1.45, 1.4, 1.3, .2, 2.3], scooter: [1.5, 1.45, 1.3, .14, 2.6], tractor: [1.3, 1.2, 1.3, .4, 1.5], truck: [1.45, 1.3, 1.35, .5, 1.3], bus: [1.45, 1.3, 1.35, .5, 1.3], bus2: [1.45, 1.3, 1.35, .5, 1.3] }, PLAIN = [1, 1, 1, 0, 0];
 const GEARS = [.13, .27, .44, .66, 1.01];
 /** gears of the player's vehicle: each change takes the pull away for a moment. Scooter and e-rickshaw have none */

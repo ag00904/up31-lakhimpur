@@ -700,4 +700,18 @@ Looked at: twelve photographs of six reports of the crossings (19 March: jam on 
 | People | on the footpath | also on the tar along both edges, alone, in twos, with children | photo |
 
 Checks: crash test 0; frame 3.0 to 3.4 ms (before 2.5 to 3.6); traffic moving 74 to 81 % (before 77 to 83).
-Weak: at festivals the real street is packed from wall to wall and cars cannot pass; the game keeps the middle free. The rows of tilted boards above the shops and the yellow school van of the photograph are missing. Police camera arms without cameras (photo of May 2026) are not built. Mishrana Road: no news photograph found.
+Weak: at festivals the real street is packed from wall to wall and cars cannot pass; the game keeps the middle free. The rows of tilted boards above the shops are missing. Mishrana Road: no news photograph found.
+
+## 48. Crossings without cameras, school vans, the hour when the schools let out (js/chhutti.js, js/gaadi.js, 28 December 2026)
+
+Read: reports of 7 April (e-rickshaws full of school children), 31 May (police cameras), 5 June (fifty new cameras planned), 12 June (the only signal is dead), 2 July (six school vehicles seized), 10 July (four crossings to be made pretty), 15 July (jams when the schools close, with times). Looked at: two photographs of the empty camera hooks, one of a yellow school van on Main Road.
+
+| Feature | Before | Now | From |
+|---|---|---|---|
+| Police camera poles | none | ten crossings: grey post with two long arms and black tin boxes, empty but for one at Sadar; concrete pole with cables and a coil, bamboo, lamp with solar panels | photos; the report names eleven crossings, the corner is a guess; that one camera is left at Sadar is invented |
+| School van | none | yellow Maruti Omni, white bars at the rear window, bags on the roof rack; can be driven | photo (its Hindi line is written here as SCHOOL VAN); the model is a guess |
+| E-rickshaws from 7 to 8.12 and 12.24 to 13.36 | adults | six in ten carry six children | report (made for six people, far more children were seen) |
+| Gates of six schools at these hours | as at any time | pupils in white shirts walk off along the road, parents wait | report; numbers and ways are guesses |
+
+Checks: crash test 0; frame 2.5 to 3.2 ms (before 2.2 to 2.6); traffic moving 82 to 85 % at that hour (before 75 to 86).
+Weak: pupils carry no bags, all schools wear the same white shirt, the fountains planned for four crossings are not there (the report does not say that they are finished).

@@ -23,6 +23,7 @@ import * as THREE from 'three';
 import { Batch, fxMaterial, uniforms, hash, rng, clamp, canvas, TAU } from './util.js';
 import { bridgePiece, flyoverPiece } from './streets.js';
 import { overhead } from './bheed.js';
+import { crossings } from './chhutti.js';
 import { kindOf } from './pul.js';
 import { MANDIR, bhuigate } from './mandirs.js';
 import { masjid, arcade, kachehri } from './masjid.js';
@@ -216,7 +217,7 @@ export async function loadWorld(scene, opt, progress) {
   SAAMAN.plan(W, { solidAt, addSolid, fronts, typeOf: shopType });
   W.outside = outside({ place: W.placeLater, nearestRoad, solidAt, addSolid });
 { const kit = { place: W.placeLater, nearestRoad, solidAt, addSolid, avoid: Object.values(W.sites).map(s => s.road).filter(Boolean) };
-    W.mela = melaRoad({ ...kit, trade: tradeAt, line: W.boards.streets.find(s => s.name === 'Mela Road').line }); W.stand = stationRoad({ ...kit, line: STATION }); W.wait = busRoad({ ...kit, line: BUS, noses: W.noses }); W.garhi = garhiRoad(kit); overhead(kit);
+    W.mela = melaRoad({ ...kit, trade: tradeAt, line: W.boards.streets.find(s => s.name === 'Mela Road').line }); W.stand = stationRoad({ ...kit, line: STATION }); W.wait = busRoad({ ...kit, line: BUS, noses: W.noses }); W.garhi = garhiRoad(kit); overhead(kit); crossings(kit);
     { const line = W.boards.streets.find(s => s.name === 'Nighasan Road').line; W.nighAt = { x: 5, z: -1317 }; W.nigh = nighasanRoad({ ...kit, line, names: W.nameAt }); W.nighEdge = melaRoad({ ...kit, trade: tradeAt, line, red: true }); }
     W.sitapur = sitapurRoad({ ...kit, trade: tradeAt, line: W.boards.streets.find(s => s.name === 'Sitapur Road').line }); (W.keepers ||= []).push(...W.sitapur.keep);
     W.naurang = naurangRoad({ ...kit, trade: tradeAt, line: W.boards.streets.find(s => s.name.startsWith('Naurangabad Road')).line });

@@ -75,4 +75,4 @@ export const LIFE = {
   mistri: () => crew('mistri', add => { add(-3.4, -2.6, Math.PI, { look: man({ kind: 0, shirt: '#3a4a5a' }), move: { k: 'trim', every: 5 } }); add(-1, -1.8, -1.2, { look: man(), move: { k: 'talk1', every: 8 } }); }),
 };
 /** cars on the gravel before the hedge, a scooter and a car at the repairer's */
-export const PARKED = [['suv', 'ggic', 1.2, 1.5, 1.57], ['hatch', 'ggic', 6.6, 1.5, 1.57], ['wagonr', 'ggic', 11.8, 1.6, 1.57], ['scooter', 'mistri', -1.9, -1.7, .4], ['bike', 'lakdi', 5.2, .5, 1.2]];
+export const PARKED = [['suv', 'ggic', 1.2, 1.5, 1.57], ['van', 'ggic', 6.6, 1.5, 1.57], ['wagonr', 'ggic', 11.8, 1.6, 1.57], ['scooter', 'mistri', -1.9, -1.7, .4], ['bike', 'lakdi', 5.2, .5, 1.2]];

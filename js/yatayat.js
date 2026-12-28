@@ -5,14 +5,15 @@ import { G } from './sim.js';
 import { ahead } from './phatak.js';
 import { W, along, nearestRoad, solidAt } from './world.js';
 import { holesNear } from './gaddha.js';
+import { school, pupil } from './chhutti.js';
 import { clamp, angDiff, hash, dist } from './util.js';
 const TOWN = { x: 250, z: -500, r: 1150 }, inTown = p => Math.hypot(p.x - TOWN.x, p.z - TOWN.z) < TOWN.r, built = p => inTown(p) || p.x > -20 && p.x < 260 && p.z < -1300 /* Nighasan Road: rows of shops to the edge of the map */ || p.x > 580 && p.x < 1400 && p.z > 200 && p.z < 2200 /* Kheri Road */, between = (h, a, b) => a < b ? h >= a && h < b : h >= a || h < b;
 /* ---------- who is on the road ---------- */
-const BASE = { bike: 22, bullet: 5, scooter: 12, erick: 24, auto: 2.5, hatch: 5, wagonr: 4, sedan: 3.5, suv: 4, tractor: 1.6, truck: 1.4, bus: 1, bus2: .8 };
+const BASE = { bike: 22, bullet: 5, scooter: 12, erick: 24, auto: 2.5, hatch: 5, wagonr: 4, van: 1, sedan: 3.5, suv: 4, tractor: 1.6, truck: 1.4, bus: 1, bus2: .8 };
 /** a kind of vehicle for this road at this hour. Heavy ones stay out of the town from half past eight in the morning to nine in the evening */
 export function kind(e, at) {
-  const h = G.clock, town = inTown(at), day = between(h, 8.5, 21), night = between(h, 21.5, 5.5), school = between(h, 7, 8.2) || between(h, 12.4, 13.6), m = { ...BASE }; if (town && day) { m.truck = 0; m.tractor = .25; } if (!town) { m.truck = 3; m.tractor = 4; m.erick = 8; } if (night) { m.truck *= town ? 3 : 2.4; m.erick = 2.5; m.auto = 2; m.scooter = 4; } if (school) { m.erick *= 1.4; m.scooter *= 1.5; m.bus2 = 2.6; }
-  if (e.rank <= 1) { for (const k of ['bus', 'bus2', 'truck']) m[k] = 0; m.tractor *= .5; m.sedan *= .5; m.suv *= .5; m.auto *= .5; } if (e.w < 4.7) for (const k of ['hatch', 'wagonr', 'sedan', 'suv', 'auto']) m[k] *= .12; if (e.w < 6) m.bus = m.bus2 = m.truck = m.tractor = 0; if (e.lined >= 2 && e.lined < 5) { m.bus *= .1; m.bus2 *= .3; m.tractor *= .4; } let s = 0; for (const k in m) s += m[k]; let r = Math.random() * s; for (const k in m) if ((r -= m[k]) <= 0) return k; return 'bike';
+  const h = G.clock, town = inTown(at), day = between(h, 8.5, 21), night = between(h, 21.5, 5.5), school = between(h, 7, 8.2) || between(h, 12.4, 13.6), m = { ...BASE }; if (town && day) { m.truck = 0; m.tractor = .25; } if (!town) { m.truck = 3; m.tractor = 4; m.erick = 8; } if (night) { m.truck *= town ? 3 : 2.4; m.erick = 2.5; m.auto = 2; m.scooter = 4; } if (school) { m.erick *= 1.4; m.scooter *= 1.5; m.bus2 = 2.6; m.van = 7; } else if (!day) m.van = .3;
+  if (e.rank <= 1) { for (const k of ['bus', 'bus2', 'truck']) m[k] = 0; m.tractor *= .5; m.sedan *= .5; m.suv *= .5; m.auto *= .5; } if (e.w < 4.7) for (const k of ['hatch', 'wagonr', 'van', 'sedan', 'suv', 'auto']) m[k] *= .12; if (e.w < 6) m.bus = m.bus2 = m.truck = m.tractor = 0; if (e.lined >= 2 && e.lined < 5) { m.bus *= .1; m.bus2 *= .3; m.tractor *= .4; } let s = 0; for (const k in m) s += m[k]; let r = Math.random() * s; for (const k in m) if ((r -= m[k]) <= 0) return k; return 'bike';
 }
 /** how full the roads are: thin at night, most from five to eight, a second peak when the schools let out */
 export const flow = (h, p) => (between(h, 22, 5) ? .3 : between(h, 5, 7.5) ? .65 : between(h, 12.4, 13.6) ? 1.6 : between(h, 17, 20) ? 1.65 : between(h, 20, 22) ? .8 : 1.3) * (built(p) ? 1 : .62);
@@ -66,6 +67,7 @@ export function wait(P, make, seen, warp) {
 export function standing(v, dt) { if (v.pax || Math.random() < dt * .006) { if ((v.goT = (v.goT ?? 1.2) - dt) <= 0) { v.lat = v.e.w / 2 - .6; v.stand = null; v.stopT = 0; v.goT = undefined; } } v.f = v.vx = v.vz = 0; return !!v.stand; }
 /** the others in a shared rickshaw. It leaves when it is full or nearly, so most that are under way have somebody on the middle bench */
 export function company(v, look) {
+  if (!v.co && school() && !v.stand && hash(v.id * 1.7 + 3) < .6) { v.co = Array.from({ length: 5 }, (_, i) => pupil(i)); v.pax = pupil(v.id); }
   if (!v.co) { const n = v.stand ? Math.random() * 1.7 | 0 : between(G.clock, 6, 21.5) ? Math.random() * 3.7 | 0 : Math.random() * 1.6 | 0; v.co = Array.from({ length: n }, look); } return v.co;
 }
 /** two turned boxes, a palm's width apart: does v at x, z with heading h stand inside o? */
