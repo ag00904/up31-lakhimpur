@@ -446,3 +446,16 @@ The test player won two of four races here (one of one on the version before); a
 
 Fare, tea and race jobs passed. The two photographs cover about a hundred metres; the rest of the road is a guess. Still missing: the yellow air hose and tyre stacks right at the edge, the cream house with rounded red and white
 balcony over a cycle showroom, children's cycles for sale, the polytechnic and the offices beyond the first 700 m.
+
+## 26. Lanes of the mohallas (js/gali.js)
+
+| Feature | Before | Now | From |
+|---|---|---|---|
+| Before the houses | a few motorcycles, flower pots | motorcycles, scooters and bicycles against the walls, leaning bamboo poles, bricks and sand of building work, cots, empty handcarts, washing on a line, stacks of dung cakes, all of which stop the player | photograph of Hidayat Nagar (21 December 2026) for poles, bricks and lane; the other things are common in the towns of UP and not from a photograph of Lakhimpur |
+| Empty plots | bare sand | grass, young trees, a wide thin carpet of rubbish | photographs of 6 May, 9 July and 21 December 2026 |
+| Dirty water | in one lane | runs over from the drains, more often in the mohallas named for it: Hidayat Nagar, Gotaiyabagh, Rajgarh, Idgah, Barkherwa, Naurangabad, Nai Basti | reports of 6 May, 9 July and 21 December 2026 |
+| Rubbish | three plots | more often in the mohallas named for it: Hidayat Nagar, Gotaiyabagh, Bahadur Nagar, Mishrana, Maharaj Nagar, Hathipur, Nirmal Nagar, Shastri Nagar, Kapoorthala, Nai Basti | the same reports |
+| Poles and wires | in a quarter of the lanes | in half of them, with wires across to the houses | photograph of July 2026 shows a tangle of wires over one lane; the share is a guess |
+
+In which lane each thing stands is a guess. Choosing the places takes about a second at the start. Fare, tea and race jobs passed. Still missing: the lanes that are being dug up now (Shamsher Nagar, 217 m, and three lanes of Gotaiyabagh
+with new concrete planned; reports of November 2026, no pictures), cows and buffaloes on every rubbish plot, painted walls with advertisements.
