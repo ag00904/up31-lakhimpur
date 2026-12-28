@@ -28,8 +28,8 @@ export class Batch {
   of(name, f) { const k = this.mat, n = this.pos.length; this.mat = MAT[name]; f(); this.mat = k; if ((name === 'sheet' || name === 'cloth') && this.pos.length > n) this.awning(n); return this; }
   /** a bulb hanging on its wire; the ground below it is lit in the evening */
   bulb(x, y, z) { this.sell(() => { this.box(.012, .22, .012, x, y + .12, z, '#17181a'); this.box(.085, .12, .085, x, y, z, '#f4f7ff', { glow: 1, bottom: true }); }); }
-  /** goods, umbrellas and bulbs that are only there while people sell; with a size (w, d) a covered cart stands there late at night. Whoever builds the meshes sets `split`. */
-  sell(f, w = 0, d = 0, h = 1.1) { if (this.selling) return f(); this.selling = true; if (this.split) this.split('day', f); else f(); this.selling = false; if (w && this.split) (this.carts ||= []).push([this.base.elements[12], this.base.elements[14]]), this.split('night', () => this.covered(w, d, h)); }
+  /** goods, umbrellas and bulbs that are only there while people sell; with a size (w, d) a covered cart stands there late at night, with a function in its place what that draws. Whoever builds the meshes sets `split`. */
+  sell(f, w = 0, d = 0, h = 1.1) { if (this.selling) return f(); this.selling = true; if (this.split) this.split('day', f); else f(); this.selling = false; if (typeof w === 'function') { if (this.split) this.split('night', w); } else if (w && this.split) (this.carts ||= []).push([this.base.elements[12], this.base.elements[14]]), this.split('night', () => this.covered(w, d, h)); }
   /** a cart under a plastic sheet, tied down for the night */
   covered(w, d, h) {
     const e = this.base.elements, H = k => { const v = Math.sin(e[12] * 12.9 + e[14] * 78.2 + k * 37.7) * 43758.5; return v - Math.floor(v); }, C = ['#2f66a0', '#3f6b4a', '#8d9190', '#2a5c94', '#a9a596', '#25282c'][H(0) * 6 | 0], n = Math.max(4, Math.round(w / .4)), hem = .34, T = v => v < .001 || v > .999 ? 0 : 1 - .16 * Math.abs(v * 2 - 1) ** 3, at = (i, n) => i < 1 ? 0 : i > n - 1 ? 1 : .035 + (i - 1) / (n - 2) * .93; // flat on top, falling steeply at the edges
@@ -118,7 +118,7 @@ const weather = () => `
         float n=ag.r*.72+a2.r*.28+smoothstep(1.6,.1,y)*.12*old, th=mix(1.03,.74,old), k=smoothstep(th,th+.02,n); vec4 bk=texture(uGrain,vec3(vGm*uGi[${MAT.brick - 2}].x,${MAT.brick - 2}.)); diffuseColor.rgb*=1.-.3*smoothstep(th-.03,th,n)*(1.-k); diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.5,.2,.12)*bk.r*2.,vec3(.36,.33,.28),bk.a*.7),k);
         float st=smoothstep(.45,.9,texture2D(uAge,vec2(vGm.x/11.,y/26.)).g*.8+a2.g*.25)*old; diffuseColor.rgb*=mix(vec3(1.),vec3(.45,.45,.42),st*.7);
         float dm=smoothstep(1.5,.1,y+ag.b*1.1-.35)*(.25+old*.75); diffuseColor.rgb*=mix(vec3(1.),vec3(.56,.6,.46),dm*.85); }`;
-export const uniforms = { uNight: { value: 0 }, uTime: { value: 0 } };
+export const uniforms = { uNight: { value: 0 }, uTime: { value: 0 }, uHour: { value: 0 } }; // uHour: hours since noon
 /** Vertex-coloured material where aFx.x takes the instance paint colour and aFx.y glows at night. */
 export function fxMaterial(Base = THREE.MeshLambertMaterial, params = {}, close = false) {
   const m = new Base({ vertexColors: true, ...params });

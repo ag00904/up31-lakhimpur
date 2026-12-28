@@ -787,3 +787,17 @@ Looked at: reports on the dead signal at Sankata Devi crossing (19 August 2025) 
 
 Checks: three minutes at each crossing at 17:30: as many vehicles moving as before (69 to 90 %), somewhat fewer getting through at Sankata Devi and Sadar.
 Weak: he does not step into the middle of the crossing; walkers do not heed him; on 8.5 to 20.5 is a guess.
+
+## 54. Closed shops at night (js/world.js, js/saaman.js, js/pul.js, js/detail.js, js/core.js, 28 December 2026)
+
+| Feature | Before | Now | From |
+|---|---|---|---|
+| Boards | all equally bright, all night | each has its own brightness; dark when the shutter of its shop is down; shops closed all day have no lamp; open medicine shops stay lit | general knowledge; the shares are guesses |
+| Tube lights over the boards, sacks, cartons, dummies, clothes on bars, boards on the pavement | out all night | taken in between about 22:30 and 6:00 | general knowledge |
+| Parked motorcycles | same row day and night | eight in ten gone at night, except at the station and the hospital; nothing invisible stays in the way | guess |
+| Tin cabins (gumti) | open all night | shutter down with bar and padlock, bulb out; open at the station and hospital | general knowledge |
+| Paper bills on pillars | glowed at night | dark | |
+
+`takenIn` says which things go; `takeIn(c)` changes a part of town at once, with its solids.
+Checks: 2358 of 3658 solids go and come back; crash test 0; drawing about a sixth less at night; the fare mission passes.
+Weak: the motorcycles of a part of town vanish at the same moment if the player stands there and waits; nobody is seen closing up or riding home.

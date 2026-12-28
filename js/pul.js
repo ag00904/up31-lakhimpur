@@ -40,9 +40,13 @@ function covered(b, k) {
   for (const x of [-.55, .5]) { let p; for (let c = 0; c <= M; c++) { const v = c / M, u = x / 2.4 + .5, q = [x, Y(u, v) + .02, (v - .5) * 1.72]; if (p) rod(b, p, q, .012, '#c9b98a', 4); p = q; } } for (const x of [-.9, .9]) for (const z of [-.5, .55]) b.geo(new THREE.TorusGeometry(.2, .035, 4, 10), '#1d1e20', { x, y: .22, z: z * 1.1 }); for (let i = 0; i < 5; i++) b.box(.23, .08, .11, -.9 + hash(i + k) * 1.8, .0, .95 + hash(i * 3) * .1, '#a5492f', { ry: hash(i * 7) * 3 });
 }
 /** a tin cabin on brick feet: shutter pushed up, packets on strings, jars on the sill, posters on the sides */
-function gumti(b, sign, k) {
+function gumti(b, sign, k, awake) {
   const C = [['#3f7f8a', '#2f646d'], ['#8a5a3a', '#6f472d'], ['#5a7a4a', '#46623a'], ['#7a8a96', '#5f6e79'], ['#a89a5a', '#8a7d48']][(k * 7) % 5]; for (const x of [-1, 1]) for (const z of [-.75, .5]) b.box(.24, .26, .24, x, 0, z, '#9a5038');
   b.of('metal', () => { b.box(2.4, .08, 1.7, 0, .26, -.12, '#5a4633', { bottom: true }); b.box(2.4, 2, .04, 0, .34, -.95, C[0]); for (const s of [-1, 1]) b.box(.04, 2, 1.68, s * 1.18, .34, -.12, C[0]); b.box(2.4, .72, .04, 0, .34, .72, C[1]); for (let i = 0; i < 9; i++) b.box(.025, .7, .02, -1.08 + i * .27, .35, .75, C[0]); for (const s of [-1, 1]) for (let i = 0; i < 6; i++) b.box(.02, 1.96, .025, s * 1.21, .35, -.85 + i * .29, C[1]); b.box(2.4, .3, .05, 0, 2.05, .72, C[1]); });
+  if (awake) return gumtiOpen(b, sign, k); b.sell(() => gumtiOpen(b, sign, k), () => b.of('metal', () => { // at night: the shutter down, a bar across it and a padlock
+    b.box(2.4, .99, .04, 0, 1.06, .72, C[1]); for (let i = 0; i < 9; i++) b.box(.025, .97, .02, -1.08 + i * .27, 1.07, .75, C[0]); b.box(2.5, .03, 1.95, 0, 2.35, -.08, '#8d9498', { bottom: true }); b.box(2.3, .05, .03, 0, 1.25, .77, '#4a4f52'); b.box(.09, .11, .05, .3, 1.16, .8, '#a98a3a'); }));
+}
+function gumtiOpen(b, sign, k) {
   b.of('sheet', () => { both(b, [[-1.3, 2.3, 1.3], [1.3, 2.3, 1.3], [1.35, 2.46, -1.1], [-1.35, 2.46, -1.1]], '#8d9498'); }); for (const s of [-1, 1]) rod(b, [s * 1.12, 1.08, .74], [s * 1.2, 2.3, 1.22], .015, '#5a4633', 4);
   sign.goods('kirana', 0, 1.08, -.9, 2.3, 1.05, 0); b.box(2.3, .02, .02, 0, 1.96, .55, '#4a4f52'); for (let i = 0; i < 13; i++) for (let j = 0; j < 3 + (i + k) % 3; j++) b.box(.12, .125, .025, -1.05 + i * .175, 1.82 - j * .135, .66 + (j % 2) * .012, ['#c4303a', '#e0b02a', '#2f7a3a', '#2f5fa8', '#d9661a', '#6b2f7a'][(i * 5 + (i % 4) + k) % 6]);
   b.of('wood', () => b.box(2.4, .04, .42, 0, 1.06, .82, '#7d5434', { bottom: true })); for (let i = 0; i < 7; i++) { b.cyl(.065, .065, .16, -.98 + i * .19, 1.1, .85, ['#d9c9a0', '#c4502a', '#e8d9a8', '#7a4a2a', '#d98a9a'][(i + k) % 5], { seg: 9 }); b.cyl(.05, .05, .03, -.98 + i * .19, 1.26, .85, ['#c4303a', '#2f6fb0'][i % 2], { seg: 9 }); } b.box(.3, .2, .22, .75, 1.1, .85, '#b99a6b');
@@ -63,7 +67,7 @@ function mobile(b, sign) {
 /** awake: at the station and the hospital they sell all night */
 export function stallAt(b, sign, k, awake) {
   if (!awake && !/covered|gumti/.test(kindOf(k))) return b.sell(() => stallAt(b, sign, k, true), 2.1, 1.2);
-  const f = b.framed; b.framed = true; const t = kindOf(k); if (t === 'cart') cart(b, sign, k); else if (t === 'juice') juice(b, sign, k); else if (t === 'covered') covered(b, k); else if (t === 'gumti') gumti(b, sign, k); else if (t === 'fruit') fruit(b, k); else mobile(b, sign); b.framed = f;
+  const f = b.framed; b.framed = true; const t = kindOf(k); if (t === 'cart') cart(b, sign, k); else if (t === 'juice') juice(b, sign, k); else if (t === 'covered') covered(b, k); else if (t === 'gumti') gumti(b, sign, k, awake); else if (t === 'fruit') fruit(b, k); else mobile(b, sign); b.framed = f;
 }
 /** paint on the pier cap (top at height t) and bills on the two columns, on both sides of the pier */
 export function painted(b, sign, t, seed) {

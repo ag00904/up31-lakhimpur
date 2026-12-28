@@ -88,4 +88,4 @@ export function loadCore(W, D) {
   D.fill.forEach(([x, z, w, d, th, fl, kind, c, g], n) => { const b = { x: x / 100, z: z / 100, w: w / 100, d: d / 10, th: th / 1000, fl, kind, fh: 3.3, use: 0, part: false, fill: true, i: 800000 + n, h: fl * 3.3 + .75 }; road(b, c, g); W.buildings.push(b); });
 }
 /** the stored things on the pavement, handed to `put` for the part of town they stand in */
-export function loadYards(D, addSolid, put) { for (const [k, x, z, t, c] of D.yard) { const n = KINDS[k], [w, d, h] = SIZE[n]; addSolid(x / 10, z / 10, w, d, t / 100, h); put(x / 10, z / 10, [n, x / 10, z / 10, t / 100, COL[c]]); } }
+export function loadYards(D, addSolid, put) { for (const [k, x, z, t, c] of D.yard) { const n = KINDS[k], [w, d, h] = SIZE[n]; const s = addSolid(x / 10, z / 10, w, d, t / 100, h); put(x / 10, z / 10, [n, x / 10, z / 10, t / 100, COL[c], s]); } }

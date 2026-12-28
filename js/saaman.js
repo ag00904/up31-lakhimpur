@@ -17,7 +17,7 @@ const SIZE = { cartons: [.62, .5, 1.1], drum: [.6, .6, .95], stools: [.8, .45, .
 export function plan(W, { solidAt, addSolid, fronts, typeOf }) {
   for (const b of W.buildings) { if (!busy(b)) continue; const k = fronts(b), w = b.w / k; b.stuff = []; for (let a = 0; a < k; a++) {
     const t = typeOf(b, a), L = ITEM[t]; if (!L) continue; for (const s of [-1, 1]) { if (H(b, a, 3 + s) > .46) continue; const kind = L[H(b, a, 8 + s) * L.length | 0]; if (kind === 'balls') { b.stuff.push([a, kind, s * (w / 2 - .5), .5, a * 2 + s]); continue; } const [lw, ld, lh] = SIZE[kind], x = (a + .5 - k / 2) * w + s * (w / 2 - .22 - lw / 2), z = .16 + ld / 2, c = Math.cos(b.th), q = Math.sin(b.th), D = b.d / 2 + z, X = b.x + x * c + D * q, Z = b.z - x * q + D * c;
-      if (b.gap < z + ld / 2 + .5 || solidAt(X + q * .32, Z + c * .32, 0, .3)) continue; b.stuff.push([a, kind, x - (a + .5 - k / 2) * w, z, a * 2 + s]); addSolid(X, Z, lw, ld, b.th, lh); } } }
+      if (b.gap < z + ld / 2 + .5 || solidAt(X + q * .32, Z + c * .32, 0, .3)) continue; b.stuff.push([a, kind, x - (a + .5 - k / 2) * w, z, a * 2 + s, addSolid(X, Z, lw, ld, b.th, lh)]); } } }
 }
 const DRAW = {
   cartons(p, x, z, R) { let y = 0; const n = 2 + (R(1) * 3 | 0); for (let i = 0; i < n; i++) { const h = .26 + R(i + 2) * .12, w = .42 + R(i + 9) * .16, c = CARTON[R(i + 4) * 5 | 0]; p.box(w, h, .4, x + (R(i + 6) - .5) * .08, y, z, c); p.quad([x - w * .36, y + h * .25, z + .205], [x + w * .1, y + h * .25, z + .205], [x + w * .1, y + h * .72, z + .205], [x - w * .36, y + h * .72, z + .205], ['#b3201b', '#1f3f8a', '#2f7d4f'][R(i + 12) * 3 | 0]); y += h; } },
@@ -30,11 +30,14 @@ const DRAW = {
   pipes(p, x, z, R) { for (let i = 0; i < 9; i++) p.cyl(.022, .022, 1.5 + R(i) * .5, x + (R(i + 20) - .5) * .3, 0, z - .1 + (R(i + 30) - .5) * .2, ['#e6e2d8', '#8d9498', '#d9c9a4', '#2f3236'][R(i + 40) * 4 | 0], { seg: 5, rx: -.05 }); },
   balls(p, x, z, R) { for (let i = 0; i < 9; i++) p.geo(new THREE.SphereGeometry(.1, 7, 5), ['#d8341f', '#e8b02a', '#2f9a5a', '#2563a8', '#d9417e', '#e07a1c'][R(i) * 6 | 0], { x: x + ((i % 3) - 1) * .15 + (R(i + 9) - .5) * .06, y: 1.62 + (i / 3 | 0) * .17, z: z + (R(i + 19) - .5) * .16 }); p.box(.01, .4, .01, x, 2.1, z, '#d8d4c8'); },
 };
-/** everything small at one shop, drawn close by. The batch stands at the middle of the front of shop a, z out to the street */
-export function draw(p, b, a, w, type, awning) {
+/** What a shop puts out by day and takes in at night. The batch stands at the middle of the front of shop a, z out to the street */
+export function wares(p, b, a, w, type, awning) {
   for (const [n, kind, x, z, s] of b.stuff || []) if (n === a) DRAW[kind](p, x, z, k => H(b, s, 30 + k));
   // cloth hung out on a bar: dupattas and suits
   if (type === 'clothes' && H(b, a, 1) < .8) { const z = awning ? 1.02 : .34, y = awning ? 2.16 : 2.5, side = H(b, a, 2) < .5 ? -1 : 1, n = 4 + (H(b, a, 4) * 4 | 0), g = Math.min(.36, w * .8 / n); p.of('cloth', () => { for (let i = 0; i < n; i++) { const x = side * (w / 2 - .3 - i * g), l = .6 + H(b, a, 60 + i) * .5, c = CLOTH[H(b, a, 70 + i) * CLOTH.length | 0], d = CLOTH[H(b, a, 80 + i) * CLOTH.length | 0], e = .05 + H(b, a, 90 + i) * .06, u = g * .42; p.quad([x - u * .8, y - l, z - e], [x, y - l - .04, z + e], [x, y, z], [x - u, y, z], c); p.quad([x, y - l - .04, z + e], [x + u * .8, y - l, z - e], [x + u, y, z], [x, y, z], c); p.quad([x - u * .8, y - l + .02, z - e + .006], [x, y - l - .02, z + e + .006], [x, y - l + .12, z + e + .004], [x - u * .8, y - l + .16, z - e + .006], d); } }); p.box(n * g + .1, .02, .02, side * (w / 2 - .3 - (n - 1) * g / 2), y - .005, z, '#8d9498', { bottom: true }); }
+}
+/** what stays on the wall day and night */
+export function draw(p, b, a, w) {
   // cables in a slack bundle above the boards, a meter box with its drop
   if (H(b, 0, 5) < .85) { const y = 3.78 + H(b, 0, 6) * .1, m = 5; for (let j = 0; j < 3; j++) { const f = t => y + j * .045 - Math.sin(t * Math.PI) * (.1 + H(b, a, 40 + j) * .16); for (let i = 0; i < m; i++) { const u = i / m, v = (i + 1) / m, X = t => (t - .5) * w, z = .2 + j * .012; p.quad([X(u), f(u) - .012, z], [X(v), f(v) - .012, z], [X(v), f(v) + .012, z], [X(u), f(u) + .012, z], '#17171a'); } } }
   if (H(b, a, 7) < .5) { const x = (H(b, a, 9) < .5 ? -1 : 1) * (w / 2 - .02); p.box(.24, .32, .14, x, 1.62, .1, H(b, a, 10) < .5 ? '#8d9498' : '#3c444a'); p.box(.14, .1, .01, x, 1.78, .175, '#dfe6e8'); p.box(.025, 1.9, .025, x, 1.94, .08, '#17171a'); }
