@@ -867,3 +867,17 @@ Reports in Amar Ujala of 24 November 2024, 22 April, 15 July, 9 and 29 August 20
 
 Checks: crash test 0; the fare mission passes; taking and driving a tempo works; three minutes at Sankata Devi let 22 to 24 vehicles through (11 before), Sadar 27 to 28.
 Weak: nobody can be seen behind the tempo's windscreen; how many of each kind drive about is a guess; the yellow school and the petrol pump behind the tempos in the photograph are not placed.
+
+## 60. Winter nights: the night shelter and the council's fires (js/basera.js, js/mausam.js, 28 December 2026)
+From Amar Ujala: 12 December 2023, 5 January 2025, 5, 10, 14 and 19 December 2026. No photograph of the shelter was found.
+
+| Feature | Before | Now | From |
+|---|---|---|---|
+| Night shelter under the overbridge, before the station | none | a room you walk into: 22 beds, four of them for women behind a curtain, quilts, two heaters, drums of hot and cold water, first-aid box, register, camera | reports; walls, colours, order of the beds and the exact spot are guesses; the yellow board copies the kind hung on the shelter of a neighbouring town |
+| Things to do there | none | sleep until morning free, sign the register, drink hot water, warm your hands | they ask for Aadhaar and charge nothing: reports |
+| Sleepers | nobody in the game slept | eleven under quilts at night, three by day | the number is a guess |
+| The council's fires | Sadar, Sankata Devi, bus station | also Dharamshala Chauraha, railway station, women's hospital, medical college, LRP Chauraha and the shelter | reports; on which side of each crossing is a guess |
+| Boards of schools, clinics and shops at the end of the list | the picture of all boards had 21 places too few | every board has its own place | own check |
+
+Checks: crash test 0; the fare mission passes; walked in through the door on foot, slept from ten at night to half past six, walked out.
+Weak: only one man fits at the fire by the medical college; you lie on top of the quilt rather than under it; nobody burns rubbish in front of the shops, as the photographs show.
