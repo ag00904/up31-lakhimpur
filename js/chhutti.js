@@ -33,7 +33,7 @@ export function crossings({ place, nearestRoad, solidAt, addSolid }) {
   for (const [k] of GATES) { const s = k === 'vidya' ? { road: { x: VIDYA[0][0], z: VIDYA[0][1] } } : W.sites[k]; if (!s) continue; const n = nearestRoad(s.road.x, s.road.z, 1, 30, 0); if (n) W.sites['chh' + k] = { x: n.x, z: n.z, h: n.h, r: 8, road: { x: n.x, z: n.z, h: n.h, w: n.e.w } }; }
   return put;
 }
-const SKIN = ['#a8714a', '#8d5a38', '#c08a60'], boy = () => ({ kind: 0, shirt: '#f1f1ee', pant: pick(['#26304a', '#6d6f72']), skin: pick(SKIN), size: rand(.76, .95), hat: 0, role: 'student' }), girl = () => ({ kind: 2, shirt: '#f1f1ee', pant: pick(['#8fb0d8', '#f1f1ee']), skin: pick(SKIN), size: rand(.76, .94), hat: 0, role: 'studentf' });
+const SKIN = ['#a8714a', '#8d5a38', '#c08a60'], boy = () => ({ kind: 0, shirt: '#f1f1ee', pant: pick(['#26304a', '#6d6f72']), skin: pick(SKIN), size: rand(.76, .95), hat: 0, role: 'student', bag: Math.random() * 4 | 0 }), girl = () => ({ kind: 2, shirt: '#f1f1ee', pant: pick(['#8fb0d8', '#f1f1ee']), skin: pick(SKIN), size: rand(.76, .94), hat: 0, role: 'studentf', bag: Math.random() * 4 | 0 });
 /** who sits in an e-rickshaw at that hour: children, as many as there are seats */
 export const pupil = i => i % 2 ? girl() : boy();
 export const LIFE = Object.fromEntries(GATES.map(([k, g]) => { const f = () => crew('chh' + k, add => { const w = W.sites['chh' + k].road.w / 2 - .45, who = () => g === 1 ? girl() : g ? pupil(Math.random() * 2 | 0) : Math.random() < .85 ? boy() : girl();

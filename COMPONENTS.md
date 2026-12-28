@@ -747,3 +747,15 @@ Read: reports of 10 October (87 fancy lamps counted by road, mast at Sankata Dev
 
 Checks: crash test 0; the program takes 0.8 to 3.4 ms a frame; drawing at night on the test computer about as fast as before section 49.
 Weak: no photograph of the fancy lamps found, they have the shape of the lamps of Main Road.
+
+## 51. School bags and tilted boards (js/acts.js, js/chhutti.js, js/world.js, 28 December 2026)
+
+Looked at: photographs of Main Road of March 2026 (tilted boards on the right side) and November 2026.
+
+| Feature | Before | Now | From |
+|---|---|---|---|
+| Pupils | empty backs | rucksacks in four colours, on the back at the height of the shoulders | general knowledge; colours are guesses |
+| Boards of the busy streets | flat on the wall | six in ten lean forward on struts; above some hangs an old frame without lettering | photo; which shops is a guess, boards over balconies stay upright |
+
+Checks: crash test 0; the program takes 0.7 to 2.9 ms a frame, drawing as before.
+Weak: children in e-rickshaws carry no bags; the straps are partly hidden in the shirt.
