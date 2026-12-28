@@ -686,3 +686,18 @@ Method: a test player played all twelve missions, one after the other, without t
 - E does nothing while the screen is dark at a door. When you come out of a shop and your vehicle stands at its door, E gets you on the vehicle and not back into the shop. The same after a fall from a motorcycle beside a door.
 - The standing still seen in earlier tests came from the test (time runs faster there than the fade), not from the game.
 - Weak: no newcomer has played them; the school run and the theft take 11 to 14 minutes in the test; what people say is invented.
+
+## 47. What hangs over Main Road and who fills it (js/bheed.js, 28 December 2026)
+
+Looked at: twelve photographs of six reports of the crossings (19 March: jam on Main Road; 31 May: police cameras gone from the crossings; 28 June: buses at the Rajapur flyover; 2, 3 and 15 July: jams at Gandhi Vidyalaya, GGIC and Guru Gobind Singh Chowk). The chowk, Bus Station Road and Rajapur already follow such photographs. Main Road did not: it was far too tidy.
+
+| Feature | Before | Now | From |
+|---|---|---|---|
+| Cables | one line on poles | dozens along both fronts and across the street, spare coils tied in, for the 300 m from Sadar to Arya Kanya Chauraha | photo of March 2026; the course of each is a guess |
+| Plastic sheets | awnings only | 33 blue, black and green sheets sag over the footpath, shirts and suits on the rope at the edge | photo; which house is a guess, none covers the board of a shop known by name |
+| Balloon seller | none | a man with a big bunch of foil balloons, one can buy one for a child | photo; place is a guess |
+| Clothes on the footpath | stalls with cloth | also a rack with ready-made shirts | photo; place is a guess |
+| People | on the footpath | also on the tar along both edges, alone, in twos, with children | photo |
+
+Checks: crash test 0; frame 3.0 to 3.4 ms (before 2.5 to 3.6); traffic moving 74 to 81 % (before 77 to 83).
+Weak: at festivals the real street is packed from wall to wall and cars cannot pass; the game keeps the middle free. The rows of tilted boards above the shops and the yellow school van of the photograph are missing. Police camera arms without cameras (photo of May 2026) are not built. Mishrana Road: no news photograph found.
