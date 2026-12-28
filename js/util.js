@@ -13,16 +13,18 @@ export function rng(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79
 
 const _c = new THREE.Color(), _m = new THREE.Matrix4(), _m2 = new THREE.Matrix4(), _n = new THREE.Matrix3(), _v = new THREE.Vector3();
 
+const RING = {}, HUE = new Map(), hue = c => { _c.set(c); const k = [_c.r, _c.g, _c.b]; if (typeof c === 'string') HUE.set(c, k); return k; };
 /** Collects coloured primitives into one flat-shaded mesh. Extra attribute aFx = (paint mask, glow at night). */
 export class Batch {
   THREE = THREE;
   constructor() { this.pos = []; this.nor = []; this.col = []; this.fx = []; this.mt = []; this.mat = 1; this.base = new THREE.Matrix4(); }
   tri(a, b, c, col, paint = 0, glow = 0) {
-    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
-    let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz) || 1;
-    _c.set(col); _n.getNormalMatrix(this.base); _v.set(nx / l, ny / l, nz / l).applyMatrix3(_n).normalize(); nx = _v.x; ny = _v.y; nz = _v.z;
-    for (const p of [a, b, c]) { _v.set(p[0], p[1], p[2]).applyMatrix4(this.base); this.pos.push(_v.x, _v.y, _v.z); this.nor.push(nx, ny, nz); this.col.push(_c.r, _c.g, _c.b); this.fx.push(paint, glow); }
-    this.mt.push(this.mat);
+    // the innermost loop of all building: no objects are made here, colours are read once and kept
+    const e = this.base.elements, e0 = e[0], e1 = e[1], e2 = e[2], e4 = e[4], e5 = e[5], e6 = e[6], e8 = e[8], e9 = e[9], e10 = e[10], X = e[12], Y = e[13], Z = e[14];
+    const ax = e0 * a[0] + e4 * a[1] + e8 * a[2] + X, ay = e1 * a[0] + e5 * a[1] + e9 * a[2] + Y, az = e2 * a[0] + e6 * a[1] + e10 * a[2] + Z, bx = e0 * b[0] + e4 * b[1] + e8 * b[2] + X, by = e1 * b[0] + e5 * b[1] + e9 * b[2] + Y, bz = e2 * b[0] + e6 * b[1] + e10 * b[2] + Z, cx = e0 * c[0] + e4 * c[1] + e8 * c[2] + X, cy = e1 * c[0] + e5 * c[1] + e9 * c[2] + Y, cz = e2 * c[0] + e6 * c[1] + e10 * c[2] + Z;
+    const ux = bx - ax, uy = by - ay, uz = bz - az, vx = cx - ax, vy = cy - ay, vz = cz - az; let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, l = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1; if (e0 * (e5 * e10 - e6 * e9) - e4 * (e1 * e10 - e2 * e9) + e8 * (e1 * e6 - e2 * e5) < 0) l = -l; nx /= l; ny /= l; nz /= l;
+    const k = typeof col === 'string' ? HUE.get(col) || hue(col) : hue(col), r = k[0], g = k[1], q = k[2];
+    this.pos.push(ax, ay, az, bx, by, bz, cx, cy, cz); this.nor.push(nx, ny, nz, nx, ny, nz, nx, ny, nz); this.col.push(r, g, q, r, g, q, r, g, q); this.fx.push(paint, glow, paint, glow, paint, glow); this.mt.push(this.mat);
   }
   /** everything drawn inside f is made of the named surface: see MAT in grain.js */
   of(name, f) { const k = this.mat, n = this.pos.length; this.mat = MAT[name]; f(); this.mat = k; if ((name === 'sheet' || name === 'cloth') && this.pos.length > n) this.awning(n); return this; }
@@ -76,7 +78,12 @@ export class Batch {
   }
   /** remembers where something shines, so that the night can put light on the ground around it */
   lamp(x, y, z, size, col) { const e = _m2.copy(this.base).elements, q = new THREE.Color(col); (this.lamps ||= []).push([e[0] * x + e[4] * y + e[8] * z + e[12], e[1] * x + e[5] * y + e[9] * z + e[13], e[2] * x + e[6] * y + e[10] * z + e[14], size, q.r, q.g, q.b, this.selling ? 1 : 0]); }
-  cyl(r0, r1, h, x, y, z, col, o = {}) { this.geo(new THREE.CylinderGeometry(r1, r0, h, o.seg || 7), col, { x, y: y + h / 2, z, ...o }); }
+  cyl(r0, r1, h, x, y, z, col, o) {
+    if (o) for (const k in o) if (k !== 'seg' && k !== 'paint') return this.geo(new THREE.CylinderGeometry(r1, r0, h, o.seg || 7), col, { x, y: y + h / 2, z, ...o });
+    if (typeof col === 'function') return this.geo(new THREE.CylinderGeometry(r1, r0, h, o?.seg || 7), col, { x, y: y + h / 2, z, ...o });
+    const n = o?.seg || 7, p = o?.paint || 0, R = RING[n] ||= Array.from({ length: n + 1 }, (_, i) => [Math.sin(i / n * TAU), Math.cos(i / n * TAU)]), Y = y + h, lo = [x, y, z], hi = [x, Y, z];
+    let a = [x, y, z + r0 * R[0][1]], b = [x, Y, z + r1 * R[0][1]]; for (let i = 1; i <= n; i++) { const [s, c] = R[i], d = [x + s * r0, y, z + c * r0], e = [x + s * r1, Y, z + c * r1]; if (r1 > 0) { this.tri(a, e, b, col, p, 0); this.tri(hi, b, e, col, p, 0); } if (r0 > 0) { this.tri(a, d, e, col, p, 0); this.tri(lo, d, a, col, p, 0); } a = d; b = e; }
+  }
   /** draw something in a frame moved and turned against the present one */
   at2(x, y, z, ry, f) { const keep = this.base; this.base = keep.clone().multiply(new THREE.Matrix4().makeRotationY(ry).setPosition(x, y, z)); f(); this.base = keep; }
   at(x, y, z, ry = 0, s = 1) { this.base = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), ry), new THREE.Vector3(s, s, s)); return this; }
@@ -91,19 +98,22 @@ export class Batch {
     for (let i = 0; i < t.fx.length; i++) this.fx.push(t.fx[i]); for (let i = 0; i < t.mt.length; i++) this.mt.push(t.mt[i]);
   }
   pack() { return { lamps: this.lamps, pos: new Float32Array(this.pos), nor: new Float32Array(this.nor), col: new Float32Array(this.col), fx: new Float32Array(this.fx), mt: Uint8Array.from(this.mt) }; }
-  build() {
+  build() { const it = this.steps(); let q; while (!(q = it.next()).done); return q.value; }
+  /** the same in small steps, for whoever has to share the time with a running game */
+  *steps() {
     const g = new THREE.BufferGeometry(), f = (n, a, k) => g.setAttribute(n, new THREE.BufferAttribute(new Float32Array(a), k));
-    f('position', this.pos, 3); f('color', this.col, 3);
+    f('position', this.pos, 3); yield; f('color', this.col, 3); yield;
     // normals and the two effect values fit in bytes, padded to four for the graphics card
-    const n = this.pos.length / 3, nor = new Int8Array(n * 4), fx = new Uint8Array(n * 4); for (let i = 0; i < n; i++) { for (let k = 0; k < 3; k++) nor[i * 4 + k] = Math.round(this.nor[i * 3 + k] * 127); fx[i * 4] = this.fx[i * 2] * 255; fx[i * 4 + 1] = Math.min(1, this.fx[i * 2 + 1]) * 255; }
-    surfaces(this, fx);
+    const n = this.pos.length / 3, nor = new Int8Array(n * 4), fx = new Uint8Array(n * 4); for (let i = 0; i < n; i++) { if (!(i & 16383) && i) yield; for (let k = 0; k < 3; k++) nor[i * 4 + k] = Math.round(this.nor[i * 3 + k] * 127); fx[i * 4] = this.fx[i * 2] * 255; fx[i * 4 + 1] = Math.min(1, this.fx[i * 2 + 1]) * 255; }
+    yield* surfaces(this, fx);
     g.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true)); g.setAttribute('aFx', new THREE.BufferAttribute(fx, 4, true)); return g;
   }
 }
 
 /** fills in what every triangle is made of (byte 2) and whether its grain runs up or across (byte 3) */
-function surfaces(b, fx) {
+function* surfaces(b, fx) {
   const P = b.pos, N = b.nor; for (let t = 0, i = 0; t < b.mt.length; t++, i += 9) {
+    if (!(t & 4095) && t) yield;
     let m = b.mt[t]; const k = t * 3; if (!m || b.fx[k * 2 + 1] > .5) continue;
     const nx = N[i], ny = N[i + 1], nz = N[i + 2]; let tx = nz, tz = -nx; const l = Math.hypot(tx, tz); if (l < .1) { tx = 1; tz = 0; } else { tx /= l; tz /= l; } const bx = ny * tz, by = nz * tx - nx * tz, bz = -ny * tx;
     let a0 = 1e9, a1 = -1e9, h0 = 1e9, h1 = -1e9; for (let q = i; q < i + 9; q += 3) { const u = P[q] * tx + P[q + 2] * tz, v = P[q] * bx + P[q + 1] * by + P[q + 2] * bz; if (u < a0) a0 = u; if (u > a1) a1 = u; if (v < h0) h0 = v; if (v > h1) h1 = v; }

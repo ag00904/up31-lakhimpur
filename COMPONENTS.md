@@ -944,3 +944,9 @@ Weak: no shawls or blankets round the shoulders, which old men wear here; the we
 Shopkeepers stood as dark figures in bright shops, because only the few lamps nearest to the player were real lights. Now everybody is lit by what is near: street lamps, bulbs at the stalls, open shops, winter fires. It is looked up three times a second for each person.
 Checks: seen on Main Road, at the jacket stalls and in front of open shops at eight in the evening; crash test 0; the fare mission passes; logic and drawing time the same.
 Weak: the light has no direction, so a back turned to the lamp is as bright as the front; vehicles and animals are not lit this way.
+
+## 66. Lag
+
+Streets are built in slices of a few milliseconds a frame (generators in `js/world.js`, `W.job`), not in one go. A jump across town still builds everything before the picture returns. Drawings of the landmarks are let go once the walls are known, and the arrays of a street once the graphics card has them, so nothing may read `geometry.attributes.*.array` of a street mesh later. Small stalls are hidden beyond 150 to 350 m. The picture starts at 1.6 pixels a point at most and gets less sharp sooner when frames are slow.
+
+Same ride on the test machine (4223 frames, software drawing): stops over 30 ms 41 before, 14 after; longest 1244 ms before, 496 ms after; pieces drawn 718 before, 471 after; memory 2.5 GB before, 0.9 GB after, before a clean-up. Not measured on a real laptop.
