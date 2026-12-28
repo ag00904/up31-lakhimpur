@@ -10,13 +10,13 @@ export const morning = d => { const h = hash(d * 7.31 + 2.2); return d <= 1 ? .9
 /** { fog 0..1, haze 0..1, cloud 0..1 } */
 export function air() {
   const c = G.clock, d = G.dayN || 0, late = c > 14, m = morning(late ? d + 1 : d), fog = m * (late ? ramp(22.5, 26, c) * .8 : (c < 4 ? .75 + .25 * ramp(1, 4, c) : 1 - ramp(7.4, 10.2, c)));
-  return { fog, haze: .25 + .5 * m * (1 - ramp(10, 16, late ? 16 : c)), cloud: .2 + .55 * hash(d * 3.7 + 9), grey: d <= 1 ? .35 : hash(d * 5.3 + 4) };
+  const r = G.rain || 0, w = G.wet || 0; return { fog: Math.max(fog * (1 - .5 * r), .46 * r), haze: Math.max(.25 + .5 * m * (1 - ramp(10, 16, late ? 16 : c)), .8 * r), rain: Math.max(r, w * .55), cloud: Math.max(.2 + .55 * hash(d * 3.7 + 9), r, w * .85), grey: d <= 1 ? .35 : hash(d * 5.3 + 4) };
 }
 let last = 0; export function tickDay() { if (G.clock < last - 12) G.dayN = (G.dayN || 0) + 1; last = G.clock; }
 
 /* ---------- fires ---------- */
 const HOT = new Map(); let spots = null, t0 = 0, smoke = 0;
-const cold = () => G.clock > 18.5 || G.clock < 9.2;
+const cold = () => !(G.rain > .1) && (G.clock > 18.5 || G.clock < 9.2);
 /** beside a road, near the houses, a long way from one another. Where they stand is invented */
 function find() { spots = []; // the town council's own fires: Sadar Chauraha, Sankata Devi Chauraha and in front of the bus station (Amar Ujala, 5 January 2025)
   for (const [X, Z] of [[250, -313], [-81, -545], W.sites.bus ? [W.sites.bus.x, W.sites.bus.z] : [250, -313]]) { let ok = 0; for (let r = 5; r < 40 && !ok; r += 1.5) for (let a = 0; a < 6.28; a += .35) { const x = X + Math.sin(a) * r, z = Z + Math.cos(a) * r, n = nearestRoad(x, z, 0, 14, 0), g = n && n.d - n.e.w / 2; if (n && g > 1.3 && g < 5 && !solidAt(x, z, 1.4, .8) && !Object.values(W.sites).some(q => q !== W.sites.bus && Math.hypot(q.x - x, q.z - z) < 9) && !spots.some(q => Math.hypot(q.x - x, q.z - z) < 20)) { spots.push({ x, z, n: X * 3 + Z, bad: false }); ok = 1; break; } } }

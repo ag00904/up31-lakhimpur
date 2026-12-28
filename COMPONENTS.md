@@ -601,3 +601,12 @@ Guesses: which shop has what (by its trade), all texts. No real shop name is use
 About 2,700 things on the ground, all solid; they keep clear of motorcycles, stalls and doors.
 Weak: every standee is one of two drawings, boards of one trade carry the same word, the dust strip between tar and pavement is still wider than on the photographs.
 Checks: no crash, no jam, fare and chai pass, race lost once and won once by the test driver; frame 2.7, 2.4 and 1.6 ms (before 2.6, 2.3 and 1.6).
+
+## 39. Rain, wet roads and streets under water (js/barsaat.js, js/geela.js, 28 December 2026)
+Looked at: two news photographs of Sankata Devi Chauraha under water (July 2026) and reports of June to August 2026 that name the places which flood every time.
+Before: every day was dry and the tar was always dull.
+From the photographs and reports: brown water from shutter to shutter that mirrors the houses, people wading, and thirteen places (station gate, women's hospital, Gandhi Park, Main Road, the corner at the college wall, Hospital Road, bus station, Rajapur, Hidayat Nagar, Nai Basti and others).
+New in the game: a shower on the second afternoon and on fewer than half of the later days, wet tar that shines and mirrors shop lights, puddles, falling drops and rings, umbrellas, people without one walk faster, less grip, drag and splashes in deep water, sound of rain. "No rain" on the start page turns it off.
+Guesses: hours and strength of the rain, outline and depth of every pool. These floods belong to the monsoon, while the rest of the game shows winter.
+Weak: nobody shelters under the awnings, shops do not close, water has one depth, no thunder; the sound has not been heard by a person; slow computers get wet roads without the mirror.
+Checks: no crash, no jam (86, 87, 77 and 77 % moving), fare, chai and race pass, fare in the rain passes, frame in dry weather 3.0, 2.4 and 1.6 ms (before 2.9, 2.2 and 1.6). In rain a second, smaller picture is drawn every other frame; its cost on a real graphics card is not measured.

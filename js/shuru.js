@@ -5,7 +5,7 @@ import { J as MS_J, nextStop } from './missions.js';
 import * as AU from './audio.js';
 import { clamp, dist } from './util.js';
 const $ = id => document.getElementById(id), KEY = 'up31-set', touch = matchMedia('(pointer: coarse)').matches;
-export const SET = { look: 1, invert: false, fx: 1, radio: 1, big: false, still: false, pace: 1, fov: 62, tap: false, keys: {}, seen: {} };
+export const SET = { look: 1, invert: false, fx: 1, radio: 1, big: false, still: false, dry: false, pace: 1, fov: 62, tap: false, keys: {}, seen: {} };
 try { const q = JSON.parse(localStorage.getItem(KEY)); if (q) for (const k in SET) if (typeof q[k] === typeof SET[k]) SET[k] = q[k]; } catch { }
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(SET)); } catch { } };
 /* ---------- keys ---------- */
@@ -28,7 +28,7 @@ function fill() {
 let back = null; export function open() { back = document.activeElement; waiting = null; fill(); $('sheet').hidden = false; $('bSheet').focus({ preventScroll: true }); }
 function close() { waiting = null; $('sheet').hidden = true; back?.focus?.({ preventScroll: true }); }
 function apply() { document.body.classList.toggle('bigtext', SET.big); AU.setVolume(SET.fx, SET.radio); G.pace = SET.pace; G.still = SET.still; for (const [id, k, f] of FIELDS) { const e = $(id); if (e.type === 'checkbox') e.checked = SET[k]; else { e.value = SET[k]; $(id + 'V').textContent = f(SET[k]); } } }
-const pc = v => Math.round(v * 100) + '%', FIELDS = [['sLook', 'look', pc], ['sFx', 'fx', pc], ['sRadio', 'radio', pc], ['sPace', 'pace', pc], ['sFov', 'fov', v => v + '°'], ['sInv', 'invert'], ['sTap', 'tap'], ['sBig', 'big'], ['sStill', 'still']];
+const pc = v => Math.round(v * 100) + '%', FIELDS = [['sLook', 'look', pc], ['sFx', 'fx', pc], ['sRadio', 'radio', pc], ['sPace', 'pace', pc], ['sFov', 'fov', v => v + '°'], ['sInv', 'invert'], ['sTap', 'tap'], ['sBig', 'big'], ['sStill', 'still'], ['sDry', 'dry']];
 export function init() {
   for (const [id, k] of FIELDS) $(id).oninput = e => { SET[k] = e.target.type === 'checkbox' ? e.target.checked : +e.target.value; keep(); apply(); }; $('bSheet').onclick = close; $('bKeys').onclick = $('bKeys2').onclick = open; $('bPlain').onclick = () => { SET.keys = {}; waiting = null; keep(); fill(); }; $('bLearn').onclick = () => { SET.seen = {}; step = null; keep(); close(); $('bLearn').textContent = 'The lessons will come again'; }; $('lSkip').onclick = skip; apply(); fill();
 }

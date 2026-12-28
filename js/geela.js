@@ -1,0 +1,42 @@
+// The look of wet ground: a second, mirrored view of the street is drawn to a picture, and roads, pavements and standing water take it up by the angle you
+// look along them. Only the shader parts live here, so that every material can use them; the weather itself is in barsaat.js.
+import * as THREE from 'three';
+export const LEVEL = .1; // height of the mirror: the roads lie at .06 to .13 m
+export const wet = { uWet: { value: 0 }, uRain: { value: 0 }, uMir: { value: 0 }, uRef: { value: null }, uRefM: { value: new THREE.Matrix4() }, uClk: { value: 0 } };
+const HEAD = 'varying vec3 vWt; uniform float uWet, uRain, uMir, uClk; uniform sampler2D uRef; uniform mat4 uRefM;\n';
+const BODY = `
+float wH(vec2 p){ return fract(sin(dot(p,vec2(41.3,289.1)))*4375.85); }
+vec2 wRing(vec2 p){ vec2 c=floor(p), f=fract(p)-.5, o=vec2(0.); float h=wH(c), t=fract(uClk*1.6+h*7.); vec2 q=f-(vec2(wH(c+3.1),wH(c+7.7))-.5)*.5; float d=length(q); return normalize(q+1e-4)*sin((d-t*.45)*42.)*smoothstep(.09,.0,abs(d-t*.45))*(1.-t); } // drops that fall into it
+vec2 wWave(vec2 p){ return vec2(sin(p.x*2.3+p.y*1.1+uClk*1.1)+.6*sin(p.x*-1.3+p.y*3.7-uClk*1.7),sin(p.y*2.9-p.x*.8+uClk*1.3)+.6*sin(p.x*3.1+p.y*1.9+uClk*.9)); }
+vec3 wMir(vec2 bend, float blur, vec3 none){ if(uMir<.5) return none; vec4 q=uRefM*vec4(vWt.x,${LEVEL},vWt.z,1.); vec2 u=q.xy/q.w+bend; vec3 c=texture2D(uRef,u).rgb; if(blur>0.){ c+=texture2D(uRef,u+vec2(.002,.012)*blur).rgb+texture2D(uRef,u+vec2(-.002,.026)*blur).rgb+texture2D(uRef,u+vec2(.001,.045)*blur).rgb; c*=.25; } return c; }
+`;
+const FOGC = `vec3(.55,.58,.6);
+#ifdef USE_FOG
+ none=fogColor;
+#endif
+`;
+/** make a material shine when it is wet. up: the shader expression that says how flat the surface lies (1 = ground) */
+export function wetten(m, up = '1.', deep = 1) {
+  const old = m.onBeforeCompile, key = m.customProgramCacheKey?.bind(m); m.onBeforeCompile = (s, r) => { old?.call(m, s, r); Object.assign(s.uniforms, wet); vertex(s);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + HEAD + BODY).replace('#include <opaque_fragment>', `if(uWet>.004){ float wu=${up}; if(wu>.01){ vec2 g=vWt.xz; float n=sin(g.x*.31+sin(g.y*.23)*1.7)*sin(g.y*.27-sin(g.x*.19)*1.3)+.45*sin(g.x*1.27+g.y*.7)*sin(g.y*1.41-g.x*.33); float pud=smoothstep(1.1-uWet*.72,1.34-uWet*.72,n+.2)*step(vWt.y,.4);
+      vec3 V=normalize(cameraPosition-vWt); float fr=pow(1.-clamp(V.y,0.,1.),3.2); vec3 none=${FOGC} outgoingLight*=1.-wu*uWet*(.3+.18*pud)*${deep.toFixed(2)};
+      vec2 b=uRain>.03&&V.y>.05?wRing(g*2.3)*.012*uRain*pud:vec2(0.); vec3 rf=vWt.y<.4?wMir(b,1.-pud,none):none; outgoingLight=mix(outgoingLight,rf,wu*uWet*mix(.07+.34*fr,.14+.7*fr,pud)); } }
+      #include <opaque_fragment>`); }; m.customProgramCacheKey = () => (key ? key() : '') + 'wet' + up + deep; return m;
+}
+const vertex = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWt;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWt=(modelMatrix*vec4(transformed,1.)).xyz;'); };
+/** brown water that stands in the street; aR runs from 0 in the middle to 1 at the rim, uLev says how far it reaches */
+export function floodMaterial(uLev) {
+  const m = new THREE.MeshLambertMaterial({ color: '#7d6a4c', transparent: true, depthWrite: false }); m.onBeforeCompile = s => { Object.assign(s.uniforms, wet, { uLev }); vertex(s); s.vertexShader = s.vertexShader.replace('varying vec3 vWt;', 'varying vec3 vWt; attribute float aR; varying float vR;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvR=aR;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + HEAD + 'varying float vR; uniform float uLev;' + BODY).replace('#include <opaque_fragment>', `vec2 g=vWt.xz; vec3 V=normalize(cameraPosition-vWt); float fr=pow(1.-clamp(V.y,0.,1.),2.4); vec3 none=${FOGC} vec2 b=wWave(g)*.0032+wWave(g*2.7)*.0014; if(uRain>.03) b+=wRing(g*2.)*.014*uRain+wRing(g*3.1+4.)*.01*uRain; float n=.1*sin(g.x*1.7+g.y*.6)*sin(g.y*1.9-g.x*.5); float dp=smoothstep(0.,.32,uLev-vR+n); outgoingLight=mix(outgoingLight,wMir(b,0.,none),.12+.56*fr); diffuseColor.a=dp*(.74+.22*fr);
+      #include <opaque_fragment>`); }; return m;
+}
+/* ---------- the mirrored view ---------- */
+const S = { rt: null, cam: null }, plane = new THREE.Plane(), v4 = new THREE.Vector4(), q4 = new THREE.Vector4(), v3 = new THREE.Vector3(), t3 = new THREE.Vector3(), rot = new THREE.Matrix4();
+/** draws the street upside down as seen by cam; hide(true) puts away what is not needed in it */
+export function mirror(R, scene, cam, hide) {
+  const px = R.getDrawingBufferSize(new THREE.Vector2()), w = Math.min(960, px.x >> 1), h = Math.round(w * px.y / px.x); if (!S.rt) { S.rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType }); S.cam = new THREE.PerspectiveCamera(); S.cam.userData.mirror = true; wet.uRef.value = S.rt.texture; } else if (S.rt.width !== w || S.rt.height !== h) S.rt.setSize(w, h);
+  const c = S.cam; cam.updateMatrixWorld(); v3.setFromMatrixPosition(cam.matrixWorld); if (v3.y < LEVEL + .05) return; rot.extractRotation(cam.matrixWorld); t3.set(0, 0, -1).applyMatrix4(rot).add(v3); c.position.set(v3.x, 2 * LEVEL - v3.y, v3.z); c.up.set(0, 1, 0).applyMatrix4(rot); c.up.y *= -1; c.up.negate(); c.lookAt(t3.x, 2 * LEVEL - t3.y, t3.z); c.far = cam.far; c.updateMatrixWorld(); c.projectionMatrix.copy(cam.projectionMatrix);
+  wet.uRefM.value.set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1).multiply(c.projectionMatrix).multiply(c.matrixWorldInverse);
+  plane.setFromNormalAndCoplanarPoint(t3.set(0, 1, 0), v3.set(0, LEVEL + .06, 0)).applyMatrix4(c.matrixWorldInverse); v4.set(plane.normal.x, plane.normal.y, plane.normal.z, plane.constant); const p = c.projectionMatrix.elements; q4.set((Math.sign(v4.x) + p[8]) / p[0], (Math.sign(v4.y) + p[9]) / p[5], -1, (1 + p[10]) / p[14]); v4.multiplyScalar(2 / v4.dot(q4)); p[2] = v4.x; p[6] = v4.y; p[10] = v4.z + 1; p[14] = v4.w; c.projectionMatrixInverse.copy(c.projectionMatrix).invert(); // nothing below the water
+  const m = wet.uMir.value, au = R.shadowMap.autoUpdate, nu = R.shadowMap.needsUpdate; wet.uMir.value = 0; R.shadowMap.autoUpdate = R.shadowMap.needsUpdate = false; hide(true); const tex = wet.uRef.value; wet.uRef.value = null; R.setRenderTarget(S.rt); R.clear(); R.render(scene, c); R.setRenderTarget(null); wet.uRef.value = tex; hide(false); R.shadowMap.autoUpdate = au; R.shadowMap.needsUpdate = nu; wet.uMir.value = m || 1;
+}
