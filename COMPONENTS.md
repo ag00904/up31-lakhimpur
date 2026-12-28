@@ -836,3 +836,17 @@ Weak: the motorcycles before the red showroom still all face the road.
 
 Checks: three minutes at Sadar and three at Sankata Devi: 18 to 25 and 11 vehicles got through, before the policemen it was 22 to 24 and 14; crash test 0.
 Weak: walkers at crossings without a policeman still pay no heed.
+
+## 58. The first ten minutes of a new player (js/main.js, js/ui.js, js/shuru.js, index.html, 28 December 2026)
+
+Played from the title to the minutes after the first job, on a screen the size of a MacBook.
+
+| Feature | Before | Now |
+|---|---|---|
+| "Skip lessons" | a button that a laptop cannot reach, because the mouse is held for looking around | key X, shown on the button |
+| Passers-by between the camera and the player | covered the player | not drawn while they stand in the line of sight |
+| After the first jobs | the task box went away, only a pink line on the small map was left | "Next job: Shanti Chachi. Follow the pink line, 210 m", until four jobs are done |
+| Getting into the e-rickshaw in a job | "Press T to take fares", which does nothing during a job | only the name of the vehicle |
+
+Checks: crash test 0; the fare mission passes from start to end.
+Weak: the player here was a script and its pictures; no newcomer has tried it. How long a person needs for each lesson is not known.
