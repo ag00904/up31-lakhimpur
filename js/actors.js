@@ -2,6 +2,7 @@ import { Plates } from './number.js';
 import { trainArt } from './rail.js';
 import * as THREE from 'three';
 import { Batch, fxMaterial, uniforms, TAU, hash } from './util.js';
+import { tempo, eeco, busNiji } from './tempo.js';
 import { Shine, gaadiMaterial, WHEELS, car, auto, erick, erick2, splendor, bullet, activa, tractor, truck, bus, bus2 } from './gaadi.js';
 /* ================= people: one instanced mesh per body type, limbs bent in the vertex shader ================= */
 const SKIN = 0, SHIRT = 1, PANT = 2, FIX = 3;
@@ -86,6 +87,9 @@ export const TYPES = {
   truck: { name: 'Tata cane truck', len: 7.5, wid: 2.4, max: 20, acc: 1.7, brake: 6.2, grip: 5.3, turn: .56, base: 4.3, mass: 6, hp: 400, soft: 1.2, wk: 'big', seat: [-.6, 1.05, 2.75], wheels: [[.98, 2.72, .5, .28], [.92, -1.5, .5, .5], [.92, -2.62, .5, .5]], paints: ['#c4391d', '#c98a1c', '#1f55a0', '#d9d2c0'], geo: gd(truck) },
   bus: { name: 'UP Roadways bus', len: 8.6, wid: 2.4, max: 22, acc: 1.9, brake: 6.4, grip: 5.3, turn: .56, base: 4.7, mass: 6, hp: 400, soft: 1.3, wk: 'big', seat: [-.7, 1, 3.4], wheels: [[1, 2.65, .5, .28], [.94, -2.3, .5, .5]], paints: ['#e06a24', '#e06a24', '#dd6320'], geo: gd(bus) },
   bus2: { name: 'UP Roadways bus', len: 8.6, wid: 2.4, max: 22, acc: 1.9, brake: 6.4, grip: 5.3, turn: .56, base: 4.7, mass: 6, hp: 400, soft: 1.3, wk: 'big', seat: [-.7, 1, 3.4], wheels: [[1, 2.65, .5, .28], [.94, -2.3, .5, .5]], paints: ['#a81f2a', '#a81f2a', '#9d1c28'], geo: gd(bus2) },
+  bus3: { name: 'Private bus', len: 8.2, wid: 2.27, max: 23, acc: 2, brake: 6.4, grip: 5.3, turn: .56, base: 4.4, mass: 5.4, hp: 380, soft: 1.3, wk: 'big', seat: [-.65, .9, 3.1], wheels: [[.95, 2.5, .46, .26], [.9, -2.2, .46, .46]], paints: ['#f1f1ec', '#f1f1ec', '#e6e7e3'], geo: gd(busNiji) },
+  tempo: { name: 'Big tempo', len: 3.3, wid: 1.52, max: 14, acc: 2.4, brake: 6.4, grip: 5.6, turn: .72, base: 2.25, mass: .8, hp: 160, soft: 1.6, wk: 'car', taxi: 1, seat: [0, -.16, .28], pax: [.34, -.18, -1.24], seats: [[-.34, -.18, -1.24], [.32, -.18, -.4, Math.PI], [-.3, -.18, -.4, Math.PI], [0, -.18, -1.24], [0, -.18, -.4, Math.PI]], open: 1, wheels: [[0, 1.25, .27, .12], [.62, -1, .27, .14]], paints: ['#e5a51c', '#dd9d18', '#e8ac24'], geo: gd(tempo) },
+  eeco: { name: 'Maruti Eeco', len: 3.68, wid: 1.48, max: 34, acc: 4.6, brake: 8.6, grip: 7.8, turn: .6, base: 2.35, mass: .95, hp: 110, soft: 1.5, wk: 'car', seat: [-.34, .34, .5], wheels: [[.63, 1.17, .28, .16], [.63, -1.18, .28, .16]], paints: ['#f1f1ec', '#f1f1ec', '#dfe0dd'], geo: gd(eeco) },
 };
 export class Vehicles {
   constructor(scene, cap = 14) {

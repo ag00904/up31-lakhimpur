@@ -850,3 +850,20 @@ Played from the title to the minutes after the first job, on a screen the size o
 
 Checks: crash test 0; the fare mission passes from start to end.
 Weak: the player here was a script and its pictures; no newcomer has tried it. How long a person needs for each lesson is not known.
+
+## 59. Stands of tempos, vans and private buses (js/tempo.js, js/yatayat.js, js/bus.js, 28 December 2026)
+
+Reports in Amar Ujala of 24 November 2024, 22 April, 15 July, 9 and 29 August 2026: no official stand exists in the town; vehicles wait on the road at named places. Three vehicles in the photographs were missing here.
+
+| Feature | Before | Now | From |
+|---|---|---|---|
+| Big yellow diesel tempo | none | yellow with black foot, pressed ribs, barred window, frame of black tubes, two benches; can be driven and takes fares | two photographs |
+| White van as a shared taxi | none | Maruti Eeco with an orange line, left door open | photograph |
+| Private bus | only Roadways buses | plain white, dark glass, orange line, triangle on the back | two photographs |
+| Gola Road beyond the railway | empty | six waiting: tempos, a rickshaw, a van | report; the exact spots are a guess |
+| Sankata Devi | e-rickshaws and an auto | also tempos and a van, for Pharadhan and Gola | reports |
+| Guru Gobind Singh Chowk, Rajapur, the crossing nearest the old church | no four-wheelers for hire | vans and cars | reports; at the church the stand is some 90 m from the gate, because there is no room nearer |
+| Vikas Bhawan, foot of the LRP flyover | no buses | two private buses each, with conductor and passengers; from Vikas Bhawan to Laharpur | reports; LRP's destinations are a guess |
+
+Checks: crash test 0; the fare mission passes; taking and driving a tempo works; three minutes at Sankata Devi let 22 to 24 vehicles through (11 before), Sadar 27 to 28.
+Weak: nobody can be seen behind the tempo's windscreen; how many of each kind drive about is a guess; the yellow school and the petrol pump behind the tempos in the photograph are not placed.
