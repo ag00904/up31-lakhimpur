@@ -408,3 +408,14 @@ Tea delivery: the test player failed 2 of 11 deliveries. Both times it had falle
 | Waiting | roadways buses in front of the banks | also e-rickshaws and autos under the deck | buses: report of June 2026 and photograph; rickshaws under the deck: a guess |
 
 The bank buildings, coloured houses and buses were already built after this photograph (js/sarkar.js). Traffic was watched for two minutes: nothing got stuck. Still missing: the white private buses with curtains, repair work at the roadside, the lamps of the flyover being out of order (report of December 2026).
+
+## 23. Seth Ghat Road (Mela Maidan Chauraha to Imli Chauraha)
+
+| Feature | Before | Now | From |
+|---|---|---|---|
+| Surface | black new tar, 7 m | unchanged | report of October 2026: about 830 m tarred at night. The papers call the far crossing also Anand Cinema Chauraha |
+| Culvert | none | near Mela Maidan: brick parapets with a stepped end, concrete deck with cracked joints, a deep open drain on both sides one can fall into and climb out of, the bank eaten away with litter, pavers, white tank | report of March 2026 (open deep drain beside a culvert from Mela Road towards Seth Ghat, again in August) and one of its photographs. All its photographs carry one caption, so that this one shows this culvert is likely, not certain. Where on the road it lies is a guess |
+| Edges | nearly empty | trees, parked cars and rickshaws, round and square shop boards on thin poles | the same photograph for the kinds, the places are a guess |
+| Houses | many side walls to the street | more shop fronts to the street | the photograph shows shops on both sides; which house has one is a guess |
+
+Traffic was watched for a minute at the culvert: nothing fell in or got stuck. Still missing: the cinema that gives the crossing its other name (no picture found), covers over other drains, falling accidents of others.
