@@ -77,14 +77,6 @@ export function schoolgate(b, sign) {
 }
 schoolgate.solids = [[-3, 0, 1, 1, 5], [3, 0, 1, 1, 5], [0, -.2, 5, .2, 2.7], [-9.2, -.4, 5.4, 4, 2], [-14, 1.4, .4, .4, 8], [-12.4, 1.6, .4, .4, 8]]; schoolgate.clear = [[-5, -.5, 21, 6]];
 
-/* ---------- the corner at Arya Kanya Chauraha: hoardings, transformer behind a yellow fence, the old tree ---------- */
-export function aryacorner(b, sign) {
-  b.box(6.4, .9, .24, -.4, 0, 1.4, '#9a4f38'); b.box(6.5, .1, .34, -.4, .9, 1.4, '#b9ad99'); for (const x of [-3.4, -.5, 2.4]) b.cyl(.05, .05, 4.6, x, 0, 1.5, '#8b6a42', { seg: 5 }); b.box(2.7, 1.9, .07, -1.95, 2.3, 1.6, '#f2c81f', { bottom: true }); sign('ramkatha', -1.95, 2.35, 1.65, 2.6, 0, 1.75); b.box(2.5, 1.7, .07, .95, 2.2, 1.6, '#3a332c', { bottom: true }); sign('bangles', .95, 2.7, 1.65, 2.3, 0, .8);
-  for (let i = 0; i <= 12; i++) b.box(.05, 1.7, .05, 2.8 , 0, 1.4 - i * .3, '#d9a227'); for (const y of [.1, .9, 1.65]) b.box(.05, .05, 3.6, 2.8, y, -.4, '#d9a227'); for (const u of [-1.4, 1.4]) b.cyl(.13, .1, 8.6, u, 0, -.9, '#5a5148', { seg: 6 }); for (const y of [2.9, 6.6, 8]) b.box(3.4, .15, .15, 0, y, -.9, '#5a5148'); b.box(1.5, 1.35, 1, 0, 3.05, -.9, '#747d82'); for (let i = 0; i < 4; i++) b.box(.1, 1.1, 1.3, -.45 + i * .3, 3.15, -.9, '#5f686c'); for (let i = 0; i < 12; i++) { const a = hash(i * 2.3) * TAU; rod(b, [1.2, 7.4, -.9], [1.2 + Math.cos(a) * .6, 7.4 + Math.sin(a) * .7, -.9 + hash(i) * .6 - .3], .025, '#17181a', 3); }
-  leafyTree(b, -3.4, 0, -1.4, 8.6, 4.3, 0, 31, .9);
-}
-aryacorner.solids = [[-.4, 1.4, 6.4, .3, 1], [-.1, -.9, 3.6, 1, 8], [2.8, -.4, .1, 3.6, 1.7], [-3.4, -1.4, .8, .8, 4]]; aryacorner.clear = [[-.4, 0, 7.4, 5]];
-
 /* ---------- the leaning black post with four arrow boards at LRP crossing ---------- */
 export function lrpsign(b, sign) { rod(b, [0, 0, 0], [.35, 4.6, 0], .06, '#1d1f22', 6); b.cyl(.3, .3, .3, 0, 0, 0, '#b0a898', { seg: 8 }); for (let i = 0; i < 4; i++) { const y = 3.9 - i * .52, s = i % 2 ? -1 : 1, x = y * .076 + s * .75; b.box(1.45, .4, .05, x, y, 0, '#1f6f43', { bottom: true }); b.tri([x + s * .72, y + .48, 0], [x + s * 1.05, y + .2, 0], [x + s * .72, y - .08, 0], '#1f6f43'); for (const a of [0, Math.PI]) sign('way' + i, x, y + .03, a ? -.04 : .04, 1.35, a, .34); } }
 lrpsign.solids = [[0, 0, .5, .5, 4]]; lrpsign.clear = [[0, 0, 2, 2]];

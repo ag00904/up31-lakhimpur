@@ -3,6 +3,7 @@
 // beside the court as a guess. Arya Kanya Chauraha (December): the fresh slab of the drain, fenced with bamboo and a folding barrier. Rajapur Chauraha (June): the row of
 // bank buildings and shops on the service road with the roadways buses waiting in front. Local metres, +z towards the street.
 import * as THREE from 'three';
+import { nala, kone } from './khudai.js';
 import { G } from './sim.js';
 import { act } from './acts.js';
 import { rod } from './chowks.js';
@@ -48,17 +49,6 @@ export function kalektrate(b, sign) {
 kalektrate.solids = [[(X0 + 1.45) / 2, FZ - .2, 1.45 - X0, .45, 4.3], [(4.55 + X1) / 2, FZ - .2, X1 - 4.55, .45, 4.3], [X1 - .2, -16, .4, 10.9, 4.3], [X0 + .2, -16, .4, 10.9, 4.3], [2.5, HZ + .15, 34, .3, 4.3], [.7, FZ - 1.7, .22, 2.6, 4.3], [5.3, FZ - 1.7, .22, 2.6, 4.3], [(X0 + 2.1) / 2, FZ - 3, 2.1 - X0, .22, 4.3], [(3.9 + X1) / 2, FZ - 3, X1 - 3.9, .22, 4.3], [-7, -17.4, .2, 7.8, 4.3], [13, -17.4, .2, 7.8, 4.3], [3, HZ + 2.42, 5.4, .8, .8], [.3, HZ + 3.92, .8, 3, .8], [5.7, HZ + 3.92, .8, 3, .8], [-17.6, -7.4, 4.8, 9.6, 6.8], [-9.45, 0, 20.7, .3, 1.6], [12.45, 0, 14.7, .3, 1.6], [.9, 0, .6, .6, 3.6], [5.1, 0, .6, .6, 3.6], [-9.5, -4.6, 1.9, 1.9, .35], [-1.6, -4.2, 1.9, 1.9, .35], [9.6, -4.4, 1.9, 1.9, .35], [16.4, -4.8, 1.9, 1.9, .35], [-9.5, -4.6, .7, .7, 4], [-1.6, -4.2, .7, .7, 4], [9.6, -4.4, .7, .7, 4], [16.4, -4.8, .7, .7, 4], [-5, -2.6, 1.2, .65, .8], [12.6, -2.6, 1.2, .65, .8], [18.4, -8.6, 1.1, .6, 1]];
 kalektrate.clear = [[0, -10.8, 41, 22.4]]; kalektrate.r = 24;
 
-/* ---------- the fresh slab of the drain at Arya Kanya Chauraha ---------- */
-export function nala(b) {
-  const EA = '#a5845a'; b.of('soil', () => { b.box(11, .05, 3.4, 0, 0, 0, '#a08058'); for (let i = 0; i < 7; i++) { const x = -4.6 + i * 1.5 + hash(i) * .5, z = -.7 + hash(i * 3) * .5, r = .6 + hash(i * 5) * .5, h = .22 + hash(i * 7) * .3; for (let k = 0; k < 9; k++) { const a = k / 9 * TAU, e = (k + 1) / 9 * TAU, R = q => r * (.8 + hash(i * 9 + Math.round(q * 9 / TAU) % 9) * .4); b.tri([x + Math.cos(e) * R(e), .04, z + Math.sin(e) * R(e)], [x + Math.cos(a) * R(a), .04, z + Math.sin(a) * R(a)], [x, h, z], k % 2 ? EA : '#96764e'); } } });
-  b.of('cement', () => { b.box(9.4, .12, 1.3, 0, .02, .55, '#b9b3a6'); for (let i = 0; i < 26; i++) b.box(.14 + hash(i) * .3, .08 + hash(i * 3) * .1, .12 + hash(i * 5) * .2, (hash(i * 7) - .5) * 10, .05, -1.2 + hash(i * 11) * 1.4, ['#9d978a', '#b3ab9c', '#a5573f'][i % 3], { ry: hash(i) * 3, rz: (hash(i * 13) - .5) * .5 }); }); b.box(9.4, .02, .3, 0, .045, 1.35, '#1d1712');
-  // bamboo rails on forked posts, a yellow ladder laid across, the folding red and white barrier
-  const B = '#b5945a'; for (const x of [-5, -2.2, .6]) { rod(b, [x, 0, 1.6], [x + .06, 1.15, 1.6], .035, B, 5); } rod(b, [-5.2, .95, 1.6], [-1, .8, 1.65], .03, B, 5); rod(b, [-2.4, .8, 1.6], [1, 1.02, 1.6], .03, '#a5844c', 5); for (const x of [-5, 5]) rod(b, [x, 0, -1.5], [x, 1.2, -1.5], .035, B, 5); rod(b, [-5.2, .9, -1.5], [5.2, 1, -1.5], .032, B, 5); rod(b, [-5, .85, 1.6], [-5, .95, -1.5], .03, B, 5);
-  for (const q of [0, .42]) rod(b, [-1.6, .1 + q * .5, 1.1 + q], [3.4, .62 + q * .5, 1.25 + q], .03, '#d9b02a', 5); for (let i = 0; i < 9; i++) rod(b, [-1.4 + i * .58, .13 + i * .06, 1.1], [-1.4 + i * .58, .34 + i * .06, 1.52], .02, '#d9b02a', 4);
-  for (let i = 0; i < 3; i++) { const x = 2.4 + i * 1.35; for (let k = 0; k < 5; k++) b.box(.1, .26, .1, x, .1 + k * .26, 1.75, k % 2 ? '#f1efe8' : '#c4302a'); b.box(.5, .06, .3, x, .04, 1.75, '#2b2d30'); if (i < 2) for (let k = 0; k < 3; k++) { const u = x + .06 + k * .42; rod(b, [u, .25, 1.75], [u + .42, 1.3, 1.75], .018, '#b3402f', 4); rod(b, [u, 1.3, 1.75], [u + .42, .25, 1.75], .018, '#d9a02a', 4); } }
-}
-nala.solids = [[0, 0, 10.4, 3.2, 1]]; nala.clear = [[0, 0, 11, 3.6]]; nala.r = 9;
-
 /* ---------- bank buildings and shops on the service road at Rajapur ---------- */
 const ROW = [['glass', 9.6, 14.6], ['gold', 7.8, 15.4], ['lime', 6.4, 10.4], ['brick', 7.6, 10.8], ['blue', 6.2, 11.4], ['tin', 6, 3.4], ['white', 6.4, 7.6]];
 export function rajbank(b, sign) {
@@ -77,7 +67,7 @@ rajbank.solids = [[-3.1, -4.9, 43.8, 9, 11], [22, -4.9, 6.2, 9, 7.6], [18.6, -3.
 rajbank.clear = [[0, -2, 52, 15.6]]; rajbank.r = 30;
 
 export const PLOTS = [['kalektrate', kalektrate, 1136, -402, .9], ['rajbank', rajbank, 1375, 2242, 5.2]];
-export const FIXED = [['nala', nala, 463.4, -536.9, 2.39, 9]];
+export const FIXED = [['nala', nala, 463.4, -536.9, 2.39, 9], ['kone', kone, 455, -537, .95, 4]];
 export const PARKED = [['bus2', 'rajbank', -16, 3.3, Math.PI / 2], ['bus', 'rajbank', -3.4, 3.4, Math.PI / 2], ['bus2', 'rajbank', 20.4, 3.4, Math.PI / 2], ['erick', 'rajbank', 6.4, 3.6, Math.PI / 2], ['bike', 'kalektrate', 7.4, -1.8, .3], ['scooter', 'kalektrate', 8.4, -1.9, .4], ['bike', 'nala', -3.4, 2.6, 1.7]];
 export const LIFE = {
   kalektrate: () => crew('kalektrate', add => { const Q = [[-3.6, -7.4], [-2.6, -7.1], [-1.7, -7.7], [-3, -6.2], [-1, -6.6]]; Q.forEach(([x, z], i) => add(x, z, .4 + i * .3, { look: lady(), move: i % 2 ? { k: 'talk1', every: 8, o: i } : undefined })); add(4.9, -9.4, Math.PI, { look: man() }); add(.7, .6, .1, { look: man({ role: 'police' }) }); add(-5, -3.3, 0, { look: man({ kind: 0, hat: 0 }), move: { k: 'read', every: 6 } }); add(12.6, -3.3, 0, { look: man(), move: { k: 'read', every: 7, o: 3 } }); add(12.3, -1.1, Math.PI, { look: lady() }); for (const x of [1.2, 4.8]) add(x, HZ + 1.75, 0, { look: man({ shirt: '#e9e4d8' }), y: .05, move: { k: 'talk1', every: 9, o: x } }); add(-3.4, -15.4, 2.6, { y: .05, look: man() }); add(9.4, -15.2, -2.6, { y: .05, look: lady() }); add(3, -6, 0, { ...walker('kalektrate', 3, .8, 3, -9.4), look: man({ kind: 0 }) }); }),

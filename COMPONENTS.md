@@ -618,3 +618,11 @@ From the photographs: brown earth with ruts, puddles, stones and grass at the wa
 Guesses: which lanes are unpaved (whole neighbourhoods more than 950 m from the middle, about 100 km of lanes, chosen by a pattern), and where in Shastri Nagar the two corners lie. Saidhari itself could not be placed on the map.
 Weak: ruts are only painted, not sunk; the few iron poles all look the same; cable ends sometimes stop short of a wall.
 Checks: both corners can be reached, no house in them, no crash, no jam (89, 74, 81 and 73 % moving), fare, chai and race pass, frame 2.4 ms on Main Road, 0.8 and 1.2 ms in the colonies (before 2.7, 1.0 and 1.0).
+
+## 41. Arya Kanya Chauraha with its road works (js/khudai.js, 28 December 2026)
+Looked at: a news photograph of 23 December 2026 and the report with it: 35 metres of drain, twelve feet deep, half of the crossing closed, the concrete road to Mela Road still to come.
+Before: a clean slab with a red and white barrier, two neat hoardings, a small tree, an empty corner, round sand spots.
+From the photograph: broken earth with clods and litter over the drain, bamboo rails on one tall post, a knocked over yellow trestle, a folding barrier of rusty iron, two hoardings on bamboo over a brick wall with black boards, a yellow cage, an old tree with low arms, a pole wrapped in cables, a cosmetics shop with a pink awning, a liquor shop with blue boards, sand over the whole crossing.
+Guesses: where exactly the two shops stand, the sides and the back of everything. Left out: faces, gods and telephone numbers on the hoardings.
+Weak: the open half of the drain and the pipeline trench cannot be seen, nobody works there, the earth is nearly flat, traffic is not narrowed to one half.
+Checks: no crash, no jam (91 % moving at the crossing), fare, chai and race pass, frame 2.1 ms at the crossing (before 2.1).
