@@ -626,3 +626,12 @@ From the photograph: broken earth with clods and litter over the drain, bamboo r
 Guesses: where exactly the two shops stand, the sides and the back of everything. Left out: faces, gods and telephone numbers on the hoardings.
 Weak: the open half of the drain and the pipeline trench cannot be seen, nobody works there, the earth is nearly flat, traffic is not narrowed to one half.
 Checks: no crash, no jam (91 % moving at the crossing), fare, chai and race pass, frame 2.1 ms at the crossing (before 2.1).
+
+## 42. Broken tar: the road in front of the station and the roads named in reports (js/gaddha.js, 28 December 2026)
+Looked at: three news photographs of 4 October 2026 (captioned as the road in front of the railway station) and the report with them, which names the worst stretches.
+Before: the lane with grey pavers already followed one of the photographs; on the main road beside it and elsewhere a pothole was a flat picture.
+From the photographs: a piece of tar as long as a car gone at the edge, the white line with it, a broken edge a hand high, grey earth with pale flat stones; tar worn through in layers with islands of older, paler, cracked road.
+New: every larger hole has a solid edge and loose stones; Kachehri, Gola, Behjam, Kapoorthala and Naurangabad Road have the worn layers. Wheels feel the new holes.
+Guesses: where along the road each hole lies, and on which side of the main road the big one is.
+Weak: the bed lies level with the road instead of below it, no water stands in the holes after rain, the small holes are still flat pictures; the hoardings and hedge of the photograph are not built.
+Checks: no crash, no jam (93, 86, 84 and 83 % moving), frame 2.9 ms at the station and 1.9 ms on Kachehri Road (before 2.8 and 2.1). Fare passes. The test driver lost chai and race once each and passed both on the next try; a direct comparison of the chai run took the same time as before (472 and 446 s).
