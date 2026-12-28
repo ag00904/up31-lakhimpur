@@ -114,3 +114,5 @@ Hospital Road since 27 December 2026: shade trees near the gate, dusty tar, rows
 Kachehri Road since 27 December 2026: motorcycles, goods and advertising boards on the paving, after reports of June to October 2026. No photograph of this road yet; it is on the list for a photo search.
 
 Rain since 28 December 2026 (js/barsaat.js). From two news photographs and reports of June to August 2026: brown water at Sankata Devi Chauraha and at twelve other places that flood. When it rains, and the outline of each pool, are invented. No photograph of Mishrana Road or Kapoorthala Road was found in the news; both stay on the list for a photo search.
+
+New colonies since 28 December 2026 (js/kachcha.js). From news photographs of Baburam Sarraf Nagar and Shastri Nagar: earth lanes, cables on bamboo, bare brick houses, a waste plot and a white corner house in Shastri Nagar. Which lanes are unpaved is a guess. Still to find: where Saidhari and its Baburam Sarraf Nagar lie on the map.

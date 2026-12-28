@@ -10,11 +10,11 @@ import { rod } from './chowks.js';
 import { at, crew, walker, man, lady } from './jagah.js';
 import { ditch } from './galiyan.js';
 import { leafyTree } from './trees.js';
-import { RAG } from './basti.js';
+import { RAG, useScrap } from './basti.js';
 import { hash, pick, TAU } from './util.js';
 const say = t => G.hooks.toast(t), LEAF = ['#4f7d2c', '#5f8a34', '#3f6a26', '#7da544'], MUD = ['#2e2b24', '#3b362b', '#4a4234', '#26241f'], CEM = ['#958f81', '#8a8476', '#9f998a', '#7f796c'];
 // what the waste of a mohalla is made of, by number: many white and black bags, wrappers, little else
-const BAG = ['#e9ebea', '#d6dcde', '#cfe0ea', '#1f1f23', '#2b2b30', '#e9ebea', '#c9ccc8', '#17181b', '#b9d3dc'], WRAP = ['#c8372f', '#e8b530', '#3f78b0', '#d95a8a', '#8fae5a', '#e07a2a', '#7a3a8a', '#d8342f', '#f0d24a', '#4aa36a'];
+const BAG = ['#d9dad4', '#c4c6c0', '#b9c8ce', '#2a2a2d', '#38383b', '#a39b88', '#b5b4aa', '#8d8472', '#a9bcc2', '#6f6859', '#cfcabb'], WRAP = ['#c8372f', '#e8b530', '#3f78b0', '#d95a8a', '#8fae5a', '#e07a2a', '#7a3a8a', '#d8342f', '#f0d24a', '#4aa36a'];
 
 /** one piece of rubbish lying at height y: a crumpled bag of a few folds or a flat wrapper */
 const scrap = (b, x, y, z, i) => {
@@ -34,7 +34,7 @@ const weeds = (b, x0, x1, z0, z1, y, n, seed) => { for (let i = 0; i < n; i++) {
 const litter = (b, x0, x1, z0, z1, y, n, seed) => { for (let i = 0; i < n; i++) { const x = x0 + hash(i * 1.9 + seed) * (x1 - x0), z = z0 + hash(i * 2.7 + seed) * (z1 - z0), r = .03 + hash(i) * .05; b.quad([x - r, y, z], [x, y + .016, z - r * .6], [x + r, y + .005, z], [x, y + .01, z + r * .6], ['#9c6b3a', '#7d4f2a', '#b98a4e', '#5f7a34', '#8a8a3a'][i % 5]); } };
 /** the pavers have slid into the drain in steps; e is the edge of the drain, the bite reaches r metres towards the road */
 export const bite = (b, x, w, e, r, seed = 0) => { const n = Math.round(w / .22); b.of('soil', () => { for (let i = 0; i < n; i++) { const t = (i + .5) / n, d = r * Math.min(1, Math.sin(t * Math.PI) * 1.5) * (.72 + hash(i + seed) * .3); b.box(.225, .018, d, x + (t - .5) * w, .075, e + d / 2, i % 3 ? '#3d3529' : '#4a4032'); } }); b.of('paver', () => { for (let i = 0; i < n * 1.6; i++) b.box(.2, .07, .16, x + (hash(i * 3 + seed) - .5) * w * .8, .08 + hash(i) * .03, e + .08 + hash(i * 5 + seed) * r * .55, ['#a8958a', '#9d8b80'][i % 2], { ry: hash(i) * 3, rz: (hash(i * 7) - .5) * .5 }); }); b.of('soil', () => { for (let i = 0; i < 8; i++) { const a = x + (i / 8 - .5) * w * .9, c = a + w * .9 / 8, d = q => -.24 - hash(q * 9) * .1; b.quad([a, d(a), e - .5], [c, d(c), e - .5], [c, .085, e + .14], [a, .085, e + .14], i % 2 ? '#3a3227' : '#332c22'); } }); for (let i = 0; i < 7; i++) scrap(b, x + (hash(i * 1.9 + seed) - .5) * w * .8, .09, e + hash(i * 2.3) * r * .6, i + 900 + seed); litter(b, x - w / 2, x + w / 2, e - .1, e + r * .8, .1, 40, seed); };
-export { raft, scrap, weeds, litter };
+export { raft, scrap, weeds, litter }; useScrap(scrap);
 
 /* ---------- Kachehri Road, along the wall of the courts ---------- */
 const KW = -4.3, GAP = [[-11.2, 3], [-1.6, 1.5], [1.1, 1.1], [9.4, 2.6]], SL = [.1, .2, .14, .12];

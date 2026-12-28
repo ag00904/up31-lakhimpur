@@ -47,7 +47,7 @@ function strip(o, k, x, y, z, h, wide, long, side, tone = 1, flip = 1) { decal(o
 /** everything that lies on one road. kind: 0 tar, 1 interlocking bricks, 2 cast slabs, 3 bare sand */
 export function wearOn(o, e, y, kind, { along, holes, busy }) {
   let n = 0; const rnd = () => hash(e.id * 13.7 + ++n * 3.31), w = e.w / 2, lvl = e.wear, tar = kind === 0, put = (s, off, f) => { const m = along(e, s), x = m.x + Math.cos(m.h) * off, z = m.z - Math.sin(m.h) * off; if (!busy(x, z)) f(x, z, m.h); }, hole = (x, z, r, d) => holes && holes.push([x, z, r, d]);
-  if (e.deck) return;
+  if (e.deck) return; if (kind === 4) { for (let s = 6 + rnd() * 14; s < e.len - 5; s += 11 + rnd() * 26) put(s, (rnd() - .5) * w * 1.5, (x, z) => decal(o, TILE.gravel, x, y + .02, z, rnd() * TAU, .9 + rnd() * .9, .9 + rnd() * .9)); return; } // bare earth: see kachcha.js
   // sand on both edges, so that the road has no clean line
   if (e.len > 6) for (const sd of [-1, 1]) for (let s = 2 + rnd() * 2; s < e.len - 2; s += 5.2 + rnd() * 1.6) { const wd = (e.rank >= 2 ? 1.5 : .9) + rnd() * (e.rank >= 2 ? 1.5 : .8) + (kind === 3 ? 1.2 : 0); if (rnd() < .12) continue; put(s, sd * (w + .28 - wd / 2 + .1), (x, z, h) => strip(o, TILE.sand, x, y + .004 + (n % 5) * .0006, z, h, wd, 7.4, sd, .92 + rnd() * .12, rnd() < .5 ? 1 : -1)); if (kind === 1 && rnd() < .25 * lvl) put(s, sd * (w - .2), (x, z, h) => strip(o, TILE.weeds, x, y + .009, z, h, .8, 3 + rnd() * 3, sd)); if (rnd() < (kind === 3 ? .5 : .16)) put(s, sd * (w - .5 - rnd() * .6), (x, z, h) => decal(o, TILE.gravel, x, y + .009, z, rnd() * TAU, .7 + rnd() * .6, .7 + rnd() * .6)); }
   if (e.len < 9) return; const gap = kind === 3 ? 6 : lvl >= 2 ? 7.5 : lvl >= 1 ? 19 : lvl > 0 ? 46 : 110;

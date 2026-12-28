@@ -610,3 +610,11 @@ New in the game: a shower on the second afternoon and on fewer than half of the 
 Guesses: hours and strength of the rain, outline and depth of every pool. These floods belong to the monsoon, while the rest of the game shows winter.
 Weak: nobody shelters under the awnings, shops do not close, water has one depth, no thunder; the sound has not been heard by a person; slow computers get wet roads without the mirror.
 Checks: no crash, no jam (86, 87, 77 and 77 % moving), fare, chai and race pass, fare in the rain passes, frame in dry weather 3.0, 2.4 and 1.6 ms (before 2.9, 2.2 and 1.6). In rain a second, smaller picture is drawn every other frame; its cost on a real graphics card is not measured.
+
+## 40. New colonies at the edge of the city (js/kachcha.js, 28 December 2026)
+Looked at: two news photographs of Baburam Sarraf Nagar in Saidhari (July and December 2026), three of Shastri Nagar (August 2026), and reports of August and December 2026: eight to ten thousand new houses, most lanes unpaved, no drains, electric lines on bamboo in ten to fifteen mohallas.
+Before: every lane at the edge was neatly paved, with drains and concrete poles.
+From the photographs: brown earth with ruts, puddles, stones and grass at the walls; crooked bamboo poles with bundles of black cable; rust-brown iron poles with raised arms; bushes on empty plots; brick and grey cement houses never plastered; small coloured tiles and a ribbed arch round some gates. Two corners of Shastri Nagar: the waste plot under some twenty cables, and the low white house with one brick side.
+Guesses: which lanes are unpaved (whole neighbourhoods more than 950 m from the middle, about 100 km of lanes, chosen by a pattern), and where in Shastri Nagar the two corners lie. Saidhari itself could not be placed on the map.
+Weak: ruts are only painted, not sunk; the few iron poles all look the same; cable ends sometimes stop short of a wall.
+Checks: both corners can be reached, no house in them, no crash, no jam (89, 74, 81 and 73 % moving), fare, chai and race pass, frame 2.4 ms on Main Road, 0.8 and 1.2 ms in the colonies (before 2.7, 1.0 and 1.0).

@@ -66,7 +66,7 @@ const flutes = (b, x, z, w, h, c, y = .1) => { b.of('metal', () => { for (let i 
 export function sarraf(b, sign) {
   b.of('soil', () => b.box(22, .03, 3.4, 0, .01, -1.6, '#77664c')); for (let i = 0; i < 260; i++) { const x = -10.8 + hash(i * 1.3) * 12.4, z = hash(i * 2.3) < .6 ? -2.95 + hash(i * 3) * .5 : -.1 - hash(i * 5) * 2.6, h = .08 + hash(i * 7) * .22; for (let k = 0; k < 3; k++) b.tri([x - .03, .03, z], [x + .03, .03, z], [x + (hash(i + k * 5) - .5) * .3, h, z + (hash(i * 3 + k) - .5) * .25], LEAF[(i + k) % 4]); }
   // plastic and paper all along the wall, nearly flat
-  for (let k = 0; k < 4; k++) rubbish(b, -9 + k * 2.9, -1.5 - hash(k) * .3, 2, 1.15, 170, .22, k * 7 + 3, .035);
+  for (let k = 0; k < 4; k++) rubbish(b, -9 + k * 2.9, -1.5 - hash(k) * .3, 2, 1.15, 46, .22, k * 7 + 3, .035); for (let k = 0; k < 6; k++) sign.goods.lay(k % 3 ? 'kachra' : 'kachra2', -9.6 + k * 1.85, -1.5 - hash(k * 3) * .3, 2.6, 2.3, (u, v) => .06 + .17 * Math.max(0, 1 - Math.hypot(((u + 10.5) % 2.9 - 1.45) / 2, (v + 1.6) / 1.15)) + k % 3 * .006, hash(k * 7) * 6.28, 5);
   // the wall of dark brick, one course missing, straw stuck on top
   b.of('brick', () => { b.box(12.6, 2.05, .24, -4.7, 0, -3.3, '#8a4a36'); for (let i = 0; i < 30; i++) if (hash(i * 3.3) < .7) b.box(.4, .075, .24, -10.8 + i * .42, 2.05, -3.3, '#7d4030'); b.box(.24, 2.05, 4.6, -10.9, 0, -5.5, '#8a4a36'); }); for (let i = 0; i < 46; i++) { const x = -6 + (hash(i) - .5) * .5; rod(b, [x, 2.1, -3.2], [x + (hash(i * 3) - .5) * .5, 1.55 + hash(i * 5) * .4, -3.12], .006, '#b99a5c', 3); }
   // the shop: washed-out blue, a blue shutter, a teal band, a pink edge above
