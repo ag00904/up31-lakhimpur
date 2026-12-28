@@ -582,3 +582,13 @@ Guesses: on which side of the ramp the lane runs, its length, the opening in the
 To do there: help the sweepers, eat fruit, sit with the people waiting.
 Also corrected: seven passengers who should be away in the train stood inside one another in the middle of the station hall. Now they get out when it halts.
 Checks: all places reachable, fare and chai pass, no crash, no jam, frame 2.6 and 2.5 ms as before.
+
+## 37. Open drains and waste plots (js/khulenale.js, js/galiyan.js, 28 December 2026)
+Looked at: four news photographs of 21 and 27 December 2026 (DC Road, Kachehri Road, Hospital Road, Hidayat Nagar); reports count 30 to 40 open drains on these roads and in Nai Basti.
+Before: the drain on DC Road was clean and trim, Kachehri Road had only sand, rubbish was a few scraps.
+From the photographs: the drain along a wall full of posters with slabs of all heights and a hole that shows the bent bars; the steel footbridge with yellow rail and the board of a photo studio; the painted sunset on the wall of DC Road, pavers that slid into the water, rusty posts, a very old trunk; in Hidayat Nagar the plot covered with coloured waste, the sheet-metal cart, cows.
+Guesses: the exact places along the roads (the paper names only road or mohalla); that the wall on Kachehri Road is that of the courts; the footbridge, which was probably photographed on Hospital Road, stands at the end of Kachehri Road because Hospital Road has no free stretch in the game; the house of the studio.
+Left out: names and faces on the posters.
+To do there: clear leaves, look into the hole, read the posters, have passport photos taken, sort plastic, ask the neighbours.
+Weak: water does not mirror, moss is drawn in patches, all posters are the same sheet, open drains of Hospital Road itself are missing.
+Checks: all places reachable, fare and chai pass, no crash, no jam, frame 2.7, 1.7 and 1.8 ms (before 3.0, 1.3 and 1.7).

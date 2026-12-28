@@ -2,6 +2,7 @@ import { SARAFA, MAIN, HOSP, KACH, STATION, BUS, BUSES, slot, KHERI, RAJAPUR } f
 // The packed middle of town. The free footprints leave holes along the shopping streets that the real ones do not have,
 // so the gaps are closed with invented shops, wall to wall, and the pavement gets its rows of parked motorcycles.
 import { hash, clamp } from './util.js';
+import { ditchAt } from './nahar.js';
 
 const CELL = 25, K = (i, j) => i * 4096 + j;
 /** share of the ground that is built on, smoothed over 75 m */
@@ -68,7 +69,7 @@ export function yards(W, { nearestRoad, solidAt, addSolid }) {
   W.avenue.push(...shade); W.coreStats.shade = shade.length;
   // nobody leaves a motorcycle on the inner corner of a crossing or a sharp bend, where every turning car would touch it
   const corners = W.nodes.filter((q, i) => { const A = W.adj[i].filter(e => e.rank >= 1 && e.w > 4.5); if (A.length !== 2) return A.length > 2; const [p, r] = A.map(e => { const far = e.u === i ? e.pts[1] : e.pts[e.pts.length - 2]; return Math.atan2(far.x - q.x, far.z - q.z); }); return Math.cos(p - r) > -.8; });
-  const cut = ([k, x, z]) => { if ((k !== 'moto' && k !== 'scoot') || !corners.some(q => Math.hypot(q.x - x, q.z - z) < 11)) return true; const r = nearestRoad(x, z, 1, 20, 0); return !r || r.d > r.e.w / 2 + 1.7; };
+  const cut = ([k, x, z]) => { if ((k === 'moto' || k === 'scoot') && ditchAt(x, z, 1.7)) return false; if ((k !== 'moto' && k !== 'scoot') || !corners.some(q => Math.hypot(q.x - x, q.z - z) < 11)) return true; const r = nearestRoad(x, z, 1, 20, 0); return !r || r.d > r.e.w / 2 + 1.7; };
   W.parked = W.parked.filter(cut); for (const b of W.buildings) if (b.yard) b.yard = b.yard.filter(cut);
   W.coreStats.yard = n;
 }
