@@ -472,3 +472,16 @@ with new concrete planned; reports of November 2026, no pictures), cows and buff
 
 Fare and race jobs passed, the tea job one of two (the first time the test driver was too slow). Not begun, so not shown: four lanes, 3.65 km and 24 m wide, and the overbridge at the crossing (reports of March and September 2026).
 Still missing: the Krishna Talkies cinema (no photograph found), the petrol pump from the photograph, the barrier at Lalpur.
+
+## 28. Gurudwara Road and Baksa Market (js/guru.js)
+
+| Feature | Before | Now | From |
+|---|---|---|---|
+| Course | names and shops followed a detour through side lanes | the line follows the road itself, 530 m to the end of the works | open map; report of 28 November 2026 gives 570 m |
+| Before the yellow house at Arya Kanya | bare footpath | garden strips with a low yellow wall, shrubs, a tree, brick stack, and the red board "Dayanand Marg, Arya Samaj" on rusty posts | photograph of 23 December 2026. That the yellow house is the college is a guess |
+| Before the shops | flat | 42 raised cement steps with gratings | the same photograph; how many is a guess |
+| Edge of the road | one heap of paving blocks | 14 more heaps, 35 upright bamboos, motorcycles under covers, shut barrows | photographs of November, December and July; places are a guess |
+| Trench | thick black pipes and concrete rings | a thin gas pipe and its coil | reports say gas pipe; colour and size are a guess |
+| Baksa Market | ordinary houses | low council shops with a white parapet, yellow walls, shutter, blue sheet, shut barrow, covered motorcycle; tin trunks for sale | photograph of July 2026. The trunks are a guess from the name (baksa means trunk) and from the board of a steel works in the photograph; the exact place too |
+
+Fare, tea and race jobs passed. When the town pours the concrete, the surface has to change (SURF in js/basti.js).

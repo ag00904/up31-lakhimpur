@@ -95,7 +95,7 @@ books: Gupta Book Depot; Sachdeva Book Store; ShriRam Stationery|& Gift Shop
 @ Seth Ghat Road, Arjunpurwa | 703,-827 575,-929 413,-995 244,-1096 137,-1207 9,-1316
 general: Kalyan Coal Depot; Mini Patanjali Store
 barber: Bhoomi Beauty Parlour
-@ *Gurudwara Road, Baksa Market | 481,-528 203,-743 143,-809 68,-932 66,-1087
+@ *Gurudwara Road, Baksa Market | 481,-528 377,-624 340,-674 303,-668 264,-694 210,-706 152,-749 142,-793 113,-857 25,-992
 clothes: Ansar Cloth House|Baksa Market
 general: Verma Steel Traders; Khan Timber
 @ *Tharbaranganj Road | 403,-223 430,-333 445,-420 481,-476
