@@ -42,25 +42,37 @@ export const outline = () => [...N.pts.map(p => [p.x + p.nx * p.t, p.z + p.nz * 
 /** posts, culvert walls and trees: [x, z, w, d, turn, top, underside] */
 export function guardsOf(taken) {
   const out = []; N.posts = []; N.trees = [];
-  N.pts.forEach((p, i) => { if (i < 41 || i > N.pts.length - 41) return; for (const sd of [-1, 1]) { const g = i * 2 + (sd > 0), o = p.f - .38, x = p.x + p.nx * sd * o, z = p.z + p.nz * sd * o; if (onBridge(x, z, 2) || taken(x, z)) continue; if ((i + (sd > 0 ? 1 : 0)) % 3 === 0 && hash(g) < .84) { N.posts.push([x, z, i, (hash(g * 3) - .5) * .12]); out.push([x, z, .3, .3, 0, .8]); } else if (hash(g * 7.7) < (p.f > 3.9 ? .16 : .05)) { N.trees.push([x - p.nx * sd * .5, z - p.nz * sd * .5, i, .75 + hash(g * 5) * .7]); out.push([x - p.nx * sd * .5, z - p.nz * sd * .5, .45, .45, 0, 4]); } } });
+  N.pts.forEach((p, i) => { if (i < 41 || i > N.pts.length - 41) return; for (const sd of [-1, 1]) { const g = i * 2 + (sd > 0), o = p.f - .38, x = p.x + p.nx * sd * o, z = p.z + p.nz * sd * o; if (onBridge(x, z, 2) || taken(x, z)) continue; if ((i + (sd > 0 ? 1 : 0)) % 3 === 0 && hash(g) < .84) { N.posts.push([x, z, i, (hash(g * 3) - .5) * .12]); out.push([x, z, .3, .3, 0, .8]); } else if (hash(g * 7.7) < (p.f > 3.9 ? .3 : .16)) { N.trees.push([x - p.nx * sd * .5, z - p.nz * sd * .5, i, .75 + hash(g * 5) * .7]); out.push([x - p.nx * sd * .5, z - p.nz * sd * .5, .45, .45, 0, 4]); } } });
   for (const b of N.bridges) { const th = Math.atan2(b.ux, b.uz); b.walls = b.rail ? [] : sideWalls(b); for (const [s, m, l] of b.walls) out.push([b.x + b.ux * m + b.uz * s * (b.w - .16), b.z + b.uz * m - b.ux * s * (b.w - .16), .32, l, th, .62]); out.push([b.x, b.z, b.w * 2, b.L * 2, th, -.45]); }
   return out;
 }
 
-const MUD = ['#7d6b4c', '#8a7654', '#6f6044'], GR = ['#5f7a34', '#6f8a3c', '#527030', '#7c8c44', '#48642c', '#8a8c50'], CEM = ['#a59c82', '#978d74', '#aca287', '#8b826b'];
-const MADAR = ['#8fae6a', '#7d9f58', '#a3bd7e', '#6d8f4a'], DRY = ['#7a7f48', '#6f7a3e', '#85834f', '#78804a', '#8a8050'], RAG = ['#e8e6e0', '#d9d4c4', '#2b2b30', '#cfe0ea', '#c8372f', '#e8b530', '#3f78b0', '#d95a8a', '#7a5a3a'];
+const MUD = ['#7d6b4c', '#8a7654', '#6f6044'], GR = ['#5f8a34', '#6f9a3c', '#527a30', '#7c9444', '#486c2c', '#8a9450'], CEM = ['#b8ad92', '#a89d82', '#c0b69c', '#9a907a'];
+const MADAR = ['#8fae6a', '#7d9f58', '#a3bd7e', '#6d8f4a'], RAG = ['#e8e6e0', '#d9d4c4', '#2b2b30', '#cfe0ea', '#c8372f', '#e8b530', '#3f78b0', '#d95a8a', '#7a5a3a'];
+const LUSH = ['#66793f', '#727f47', '#5c6f3a', '#7d8450', '#6a7743', '#8a8757', '#576a38'], BANK = ['#9a8a68', '#8a7654', '#a89876'];
+const mid = (a, b, k) => k <= 0 ? a : k >= 1 ? b : ({ x: a.x + (b.x - a.x) * k, z: a.z + (b.z - a.z) * k, nx: a.nx + (b.nx - a.nx) * k, nz: a.nz + (b.nz - a.nz) * k, t: a.t + (b.t - a.t) * k, f: a.f + (b.f - a.f) * k, r: a.r + (b.r - a.r) * k });
+/** smooth chance along the bank, 0 to 1 */
+const noise = (m, s, len) => { const u = m / len, i = Math.floor(u), k = u - i, e = k * k * (3 - 2 * k), H = q => hash(q * 3.17 + s * 11.3 + len); return H(i) + (H(i + 1) - H(i)) * e; };
 /** the pieces of the canal that lie in one square of the city */
 export function canalPieces(x0, z0, x1, z1) { const o = []; for (let i = 0; i < N.pts.length - 1; i++) { const a = N.pts[i], b = N.pts[i + 1], x = (a.x + b.x) / 2, z = (a.z + b.z) / 2; if (x >= x0 && x < x1 && z >= z0 && z < z1) o.push(i); } return o; }
 const at = (p, o, y) => [p.x + p.nx * o, y, p.z + p.nz * o];
 /** channel, verges, culverts, posts */
 export function drawCanal(p, I, leafyTree) {
   p.at(0, 0, 0); const has = new Set(I);
-  for (const i of I) { const a = N.pts[i], b = N.pts[i + 1], h = hash(i * 1.7), bare = hash(Math.floor(i / 5) * 3.1) < .28; for (const s of [-1, 1]) {
-      const Q = (o0, y0, o1, y1, m, c) => { const A = at(a, s * o0(a), y0), B = at(b, s * o0(b), y0), C = at(b, s * o1(b), y1), D = at(a, s * o1(a), y1); p.of(m, () => s > 0 ? p.quad(A, B, C, D, c) : p.quad(B, A, D, C, c)); };
-      // from the road down to the water: grass, a worn lip of earth, the lining, a dark wet line
-      const v = hash(i * 5.3 + s), w = hash(Math.floor(i / 2) * 2.9 + s); Q(q => q.f + .1, .03, q => q.t + (q.f - q.t) * .62, .055, w < .3 ? 'soil' : 'grass', w < .3 ? MUD[(v * 3) | 0] : DRY[v * 5 | 0]); Q(q => q.t + (q.f - q.t) * .62, .055, q => q.t + .34, .05, v < .25 ? 'soil' : 'grass', v < .25 ? MUD[1] : DRY[w * 5 | 0]); Q(q => q.t + .34, .05, q => q.t - .02, -.03, 'soil', MUD[(i + (s > 0)) % 3]);
-      Q(q => q.t - .02, -.03, q => q.t - q.r * .3, -DEEP * .3, bare ? 'soil' : 'cement', bare ? MUD[i % 3] : CEM[(i * 3 + (s > 0)) % 4]); Q(q => q.t - q.r * .3, -DEEP * .3, q => q.t - q.r * .5, -DEEP * .5, 'cement', CEM[(i * 5 + (s > 0) * 2) % 4]); Q(q => q.t - q.r * .5, -DEEP * .5, q => q.t - q.r, -DEEP, 'cement', '#4f4b3c');
-    } }
+  // Pieces of about two metres. After the news photograph of March 2026: green right up to the road, a lip that has crumbled away, pale lining that shows
+  // only here and there between slips of earth and tufts of grass, a wet dark foot.
+  for (const i of I) { const A0 = N.pts[i], B0 = N.pts[i + 1], n = Math.max(1, Math.round(Math.hypot(B0.x - A0.x, B0.z - A0.z) / 2)); for (let k = 0; k < n; k++) { const P0 = mid(A0, B0, k / n), P1 = mid(A0, B0, (k + 1) / n), g = i * 5 + k; for (const s of [-1, 1]) {
+      const J = (e, r) => (k + e === n ? hash((i + 1) * 5 * 1.31 + s * 7.7 + r * 3.9) : hash((g + e) * 1.31 + s * 7.7 + r * 3.9)) - .5;
+      const Q = (r0, r1, m, c) => { const A = at(P0, s * r0[0](P0, J(0, r0[2])), r0[1](J(0, r0[2]))), B = at(P1, s * r0[0](P1, J(1, r0[2])), r0[1](J(1, r0[2]))), C = at(P1, s * r1[0](P1, J(1, r1[2])), r1[1](J(1, r1[2]))), D = at(P0, s * r1[0](P0, J(0, r1[2])), r1[1](J(0, r1[2]))); p.of(m, () => s > 0 ? p.quad(A, B, C, D, c) : p.quad(B, A, D, C, c)); };
+      const lined = noise(i * 10 + k * 2, s, 26) > .42, thin = noise(i * 10 + k * 2, s + 5, 9), v = hash(g * 5.3 + s), w = hash(g * 2.9 + s), worn = thin < .24;
+      const R = [[q => q.f + .1, () => .03, 0], [(q, u) => q.t + (q.f - q.t) * (.62 + u * .3), u => .07 + u * .05, 1], [(q, u) => q.t + .3 + u * .3, u => .05 + u * .06, 2], [q => q.t - .02, () => -.03, 3], [(q, u) => q.t - q.r * (.26 + u * .2), u => -DEEP * (.26 + u * .3), 4], [(q, u) => q.t - q.r * (.5 + u * .14), u => -DEEP * (.5 + u * .06), 5], [q => q.t - q.r, () => -DEEP, 6]];
+      const green = () => LUSH[(noise(i * 10 + k * 2, s + 9, 7) * 6.9 | 0) % LUSH.length];
+      Q(R[0], R[1], worn ? 'soil' : 'grass', worn ? MUD[(v * 3) | 0] : green()); Q(R[1], R[2], v < .1 ? 'soil' : 'grass', v < .1 ? MUD[1] : green()); Q(R[2], R[3], w < .5 ? 'soil' : 'grass', w < .5 ? MUD[g % 3] : green());
+      const base = lined ? CEM[(i * 3 + (s > 0)) % 4] : BANK[(i + (s > 0)) % 3], m = lined ? 'cement' : 'soil'; Q(R[3], R[4], m, base); Q(R[4], R[5], m, base); Q(R[5], R[6], 'cement', '#4f4b3c');
+      // grass that hangs over the lip in tongues of uneven length, in slips of earth down to the water
+      const deep = (lined ? .16 : .42) + thin * (lined ? .4 : .5), T = 5, S = (u, y) => { const a = at(mid(P0, P1, u), 0, 0), q = mid(P0, P1, u), o = s * (q.t - q.r * y + .02); return [a[0] + q.nx * o, -DEEP * y + .035, a[2] + q.nz * o]; }, D = u => Math.min(.56, deep * (.25 + 1.1 * hash((g * T + u) * 2.71 + s * 5.1)));
+      p.of('grass', () => { for (let u = 0; u < T; u++) { const c = LUSH[(hash(g * T + u + s) * 97 | 0) % LUSH.length], A = S(u / T, -.03), B = S((u + 1) / T, -.03), C = S((u + 1) / T, D(u + 1)), E = S(u / T, D(u)), M = S((u + .5) / T, (D(u) + D(u + 1)) / 2 * (.5 + hash(g + u * 1.9 + s) * 1.1)); if (s > 0) { p.tri(A, B, M, c); p.tri(B, C, M, c); p.tri(A, M, E, c); } else { p.tri(B, A, M, c); p.tri(C, B, M, c); p.tri(M, A, E, c); } } });
+    } } }
   for (const [x, z, i, t] of N.posts || []) if (has.has(i)) { p.at(x, 0, z, i); p.of('cement', () => { p.box(.21, .62, .21, 0, 0, 0, '#d8d4c6', { tx: .92, tz: .92, sz: t }); p.box(.2, .15, .2, 0, .62, t, '#7f7b70'); }); }
   for (const [x, z, i, k] of N.trees || []) if (has.has(i)) { p.at(0, 0, 0); leafyTree(p, x, 0, z, 3.1 * k, 2.6 * k, i % 3 ? 0 : 1, i * 1.7, .8 + hash(i) * .3); }
   for (const b of N.bridges) if (has.has(b.i)) { p.at(b.x, 0, b.z, Math.atan2(b.ux, b.uz)); const L = b.L * 2, w = b.w; p.of('cement', () => { p.box(w * 2, .42, L, 0, -.46, 0, '#8f897b', { bottom: true }); });
@@ -90,7 +102,7 @@ export function ditchWater() {
 }
 function still(pos, nor, idx, foul = 0) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setIndex(idx);
-  let wm = wms[foul]; if (!wm) { wm = wms[foul] = new THREE.MeshPhongMaterial({ color: foul ? '#14160f' : '#2a2f20', shininess: 60, specular: 0x55564e, side: THREE.DoubleSide }); wm.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvP=position;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vP;').replace('#include <opaque_fragment>', `vec3 e=normalize(cameraPosition-vP); float k=pow(1.-clamp(e.y,0.,1.),2.2); float r=sin(vP.x*1.9+vP.z*.7)*sin(vP.z*2.3-vP.x*.4); vec3 sky=vec3(.6,.66,.7); float q=sin(vP.x*.21+vP.z*.13)*sin(vP.z*.27-vP.x*.09)+.45*sin(vP.x*.83-vP.z*.61); q=smoothstep(-.35,.5,q); // houses and trees standing in the water
-\n#ifdef USE_FOG\nsky=fogColor;\n#endif\noutgoingLight=mix(outgoingLight,mix(vec3(.17,.19,.13),sky*(.8+.06*r),.25+.75*q),k*${foul ? .42 : .85});\n#include <opaque_fragment>`); }; }
+  let wm = wms[foul]; if (!wm) { wm = wms[foul] = new THREE.MeshPhongMaterial({ color: foul ? '#14160f' : '#3a3e2e', shininess: 60, specular: 0x55564e, side: THREE.DoubleSide }); wm.customProgramCacheKey = () => 'still' + foul; wm.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvP=position;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vP;').replace('#include <opaque_fragment>', `vec3 e=normalize(cameraPosition-vP); float k=pow(1.-clamp(e.y,0.,1.),${foul ? '2.2' : '1.3'}); float r=sin(vP.x*1.9+vP.z*.7)*sin(vP.z*2.3-vP.x*.4); vec3 sky=vec3(.6,.66,.7); float q=sin(vP.x*.21+vP.z*.13)*sin(vP.z*.27-vP.x*.09)+.45*sin(vP.x*.83-vP.z*.61); q=smoothstep(-.7,.6,q); // houses and trees standing in the water
+\n#ifdef USE_FOG\nsky=fogColor*${foul ? '1.' : '.5'}*vec3(.95,1.,.9);\n#endif\noutgoingLight=mix(outgoingLight,mix(${foul ? 'vec3(.17,.19,.13)' : 'vec3(.085,.1,.06)'},sky*(.8+.06*r),.25+.75*q),k*${foul ? .42 : .85});\n#include <opaque_fragment>`); }; }
   const m = new THREE.Mesh(g, wm); m.receiveShadow = true; return m;
 }

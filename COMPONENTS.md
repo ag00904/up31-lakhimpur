@@ -510,3 +510,17 @@ Missing: Dukhharan Nath Mandir at the end of the road (no photograph found), whi
 | Room | parked motorcycles blocked the places | nothing parks in a stop, people before the bus step aside, stops keep 21 m apart | |
 
 Fare, tea and race jobs passed, no vehicles stuck, no crashes, frame time as before. Still weak: the queue is small (up to about seven people), nobody carries luggage onto the roof, passengers are not seen inside, and after 95 seconds a bus held up in traffic gives up its stop and drives on.
+
+## 31. Behjam Road and the canal (js/behjam.js, js/nahar.js)
+
+| Feature | Before | Now | From |
+|---|---|---|---|
+| Width of Behjam Road | 7 m | the same | report of 25 December 2026: the road from Magalganj to Lakhimpur is about 7 m, to become 10 m. That this is Behjam Road is an inference; the report does not name it |
+| Canal banks, all 5.7 km | straight lining from edge to edge | green up to the road, crumbled lip, grass hanging down in tongues, pale lining only in stretches, slips of earth | photograph of the canal road near Don Bosco, March 2026. Which stretch looks how is a guess |
+| Water | almost black | grey-green, lighter towards the distance | the same photograph. It does not mirror houses and trees |
+| Trees on the bank | few | about twice as many | the same photograph shows them closer together; each place is a guess |
+| Barrows on the canal bank at Behjam Road | none | eight: vegetables, guavas and oranges, golgappe, tea and pakoras, warm clothes, clay pots, peanuts, one shut; a board of the town | report of August 2026 names the place as a vending zone. What is sold, how many and on which bank are guesses |
+| People | stepped into the canal when they dodged a vehicle | stay on the bank | test of one minute: 8 before, 1 after |
+
+Fare and tea jobs passed, the race one of two: once a rival was faster. No crash, no stuck traffic, frame time as before.
+Not shown because not known to be done: 200 lights along the canal road (approved in March 2026). Missing: photographs of Behjam Road itself, its overbridge (a report of February 2026 names one) as a separate thing from the flyover at Chhauchh.

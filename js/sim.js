@@ -1,6 +1,6 @@
 import { holeAt } from './gaddha.js';
 import * as THREE from 'three';
-import { ditchAt } from './nahar.js';
+import { ditchAt, canalFloor } from './nahar.js';
 import { W, pushOut, nearestRoad, along, route, inWater, lineClear, solidAt, floorAt } from './world.js';
 import { TRUCKS } from './mandi.js';
 import * as BODY from './body.js';
@@ -166,7 +166,9 @@ function gather(v) { let n = 0; const say = G.t > (G.crowdT || 0); for (const q 
 /** a kick for the camera in the direction of the blow */
 function jolt(x, z, y = 0) { const J = G.jolt ||= { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0 }, l = Math.hypot(x, z), k = l ? Math.min(l, 14) / l * .32 : 0; J.vx += x * k; J.vz += z * k; J.vy += y || -Math.min(l, 14) * .06; }
 const scare = (at, r = 14) => { LOG.seen(at); for (const p of G.peds) if (!p.role && p.st !== 'down' && dist(p, at) < r) { p.st = 'flee'; p.t = rand(3, 6); p.h = Math.atan2(p.x - at.x, p.z - at.z) + rand(-.5, .5); } };
-function pedStep(p, dt) { walkStep(p, dt); if (p.st !== 'down') p.y = floorAt(p.x, p.z, p.y); }
+/** nobody steps into the canal: back to where they stood and a little towards the road; whoever is in it climbs out */
+function dry(p, ox, oz, dt) { if (canalFloor(p.x, p.z) > -.12) return; if (canalFloor(ox, oz) > -.12) { p.x = ox; p.z = oz; } const n = nearestRoad(p.x, p.z, 0, 14, 0); if (!n || n.d < .1) return; const a = along(n.e, n.s), m = Math.min(1.6 * dt, n.d) / n.d; p.x += (a.x - p.x) * m; p.z += (a.z - p.z) * m; if (p.st === 'flee') p.h += 2 * dt; }
+function pedStep(p, dt) { const ox = p.x, oz = p.z; walkStep(p, dt); if (p.st !== 'down' && !p.script && !p.keep && p.y > -5) dry(p, ox, oz, dt); if (p.st !== 'down') p.y = floorAt(p.x, p.z, p.y); }
 function walkStep(p, dt) {
   p.t -= dt; let sp = 0; p.mode = 0; p.punch = 0; const P = G.player;
   if (p.st === 'down') { if (p.role === 'goon' && p.hp <= 0) { p.out = 9; if (p.rag?.still && (p.rag.age += dt) > 12 && !inView(p)) { p.gone = true; return; } } if (tumble(p, dt)) { p.move = p.crowd ? p.mv0 || null : null; p.st = p.crowd ? p.was || 'idle' : p.role ? 'act' : p.limp > 6 ? 'limp' : 'flee'; p.t = p.st === 'limp' ? 12 : 4; } return; }
