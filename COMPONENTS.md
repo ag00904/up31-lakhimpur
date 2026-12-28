@@ -731,3 +731,19 @@ Read: nine reports of March to November 2026 about the street lights. Looked at:
 
 Checks: crash test 0; a frame of the program 1.3 to 2.9 ms (before 1.4 to 3.4); drawing on the test computer within 5 % by day, up to 10 % slower at 20.00 and 25 % at 23.30 on Main Road; tea mission passes.
 Weak: carts and their bulbs stay on the road all night; boards stay lit after closing; the hi-mast lamps, 87 fancy lamps on Tehsil Road and towards Rajapur, and which lamps are dead, are not placed one by one; the drawing speed on a MacBook is not measured.
+
+## 50. Fancy lamps, the tall mast, dead lamps on the flyovers (js/world.js, js/bazar.js, js/streets.js, 28 December 2026)
+
+Read: reports of 10 October (87 fancy lamps counted by road, mast at Sankata Devi out), 25 July, 27 November and 17 December 2026 (dead lamps on the three flyovers, about 110 lamps each).
+
+| Feature | Before | Now | From |
+|---|---|---|---|
+| Road of the tehsil, Hiralal Dharamshala to Sadar | 4 posts | 30 posts in two rows | the report gives 30 on "Tehsil Road"; that it is this road is a guess |
+| Saujanya Chowk to the canal | none | 23 posts on one side | the report gives 30 as far as the Rajapur canal; shops leave no room for the rest |
+| Guru Govind Singh Chowk to Saujanya Chowk | 15 double lamps | as before | the report gives 27 |
+| Tall mast at Sankata Devi Chauraha | none | six floodlights at 14 m | report; the corner and the look are guesses, and that it burns again |
+| Flyovers | LRP all dark, the others all lit | 36 % dark at Rajapur, 27 % at LRP, 23 % at Chhauch | report of 17 December; which ones is a guess |
+| Many lamps together | the road turned white | each gives less where many shine on one spot | |
+
+Checks: crash test 0; the program takes 0.8 to 3.4 ms a frame; drawing at night on the test computer about as fast as before section 49.
+Weak: no photograph of the fancy lamps found, they have the shape of the lamps of Main Road.

@@ -79,6 +79,12 @@ export function lampPost(b, x, z, th) {
   b.at2(x, 0, z, th, () => { const K = '#1b1d1f', Y = '#c9a03a'; b.box(.42, .3, .42, 0, 0, 0, '#8f8a7c'); b.cyl(.13, .08, .7, 0, .3, 0, K, { seg: 8 }); b.cyl(.065, .045, 5, 0, 1, 0, K, { seg: 8 }); for (const y of [1, 4.3, 4.62]) b.cyl(.1, .1, .1, 0, y, 0, y > 4 ? Y : K, { seg: 8 });
     for (const s of [-1, 1]) { let p = [0, 5.15, 0]; for (let i = 1; i <= 7; i++) { const a = Math.PI * (1 - i / 7), q = [s * (.42 + Math.cos(a) * .42), 5.35 + Math.sin(a) * .5, 0]; rod(b, p, q, .02, K, 4); p = q; } rod(b, [0, 4.75, 0], [s * .34, 5.2, 0], .013, Y, 4); b.cyl(.035, .035, .16, s * .84, 5.22, 0, Y, { seg: 6 }); b.cyl(.17, .06, .14, s * .84, 5.08, 0, K, { seg: 10 }); b.cyl(.33, .19, .16, s * .84, 4.92, 0, K, { seg: 10 }); b.cyl(.13, .17, .09, s * .84, 4.84, 0, '#fff0c8', { seg: 8, glow: 1 }); } b.cyl(.05, .005, .3, 0, 6, 0, Y, { seg: 6 }); });
 }
+/** the tall mast over a crossing: a ring of floodlights at fourteen metres */
+export function himast(b) {
+  b.of('cement', () => b.cyl(.8, .74, .5, 0, 0, 0, '#b5ad9e', { seg: 12 })); b.of('metal', () => { b.cyl(.19, .1, 13.6, 0, .5, 0, '#8f979b', { seg: 9 }); b.cyl(.46, .46, .08, 0, 13.9, 0, '#7a8286', { seg: 12 }); }); b.box(.34, .6, .2, 0, 1, .2, '#7d8588');
+  for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; rod(b, [0, 13.8, 0], [Math.cos(a) * .85, 13.95, Math.sin(a) * .85], .03, '#7a8286', 4); b.box(.42, .12, .3, Math.cos(a) * .95, 13.82, Math.sin(a) * .95, '#f1f4ff', { bottom: true, glow: 1, ry: -a }); }
+}
+himast.solids = [[0, 0, 1.4, 1.4, 14]]; himast.clear = []; himast.r = 4;
 /** the two roads as points of the open map */
 export const LAMPED = [[[251, -312], [343, -393], [439, -485], [481, -528]], [[-77, -547], [-63, -534], [-10, -495], [2, -487], [61, -446], [104, -416], [130, -397], [134, -395], [166, -372], [171, -369], [200, -348], [228, -329], [251, -312]]];
 export const PLOTS = [['aryak', aryak, 447, -551, .7], ['sandook', sandook, 224, -697, 1.3], ...AT_GGIC, ...AT_BEHJAM, ...AT_LRP, ...AT_JAILROAD, ...AT_DRAINS, ...AT_NEW, ...AT_GHAT, ...AT_BHEED];
