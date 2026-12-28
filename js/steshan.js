@@ -45,7 +45,7 @@ export function steshan(b, sign) {
   b.of('cement', () => { b.box(3.6, .42, .5, 8.8, .04, .95, '#a89f8c'); b.box(3.7, .06, .6, 8.8, .44, .95, '#bdb49c'); });
   // a sandal in the middle of the lane, water that came from the containers, sweepings
   b.box(.1, .025, .26, 20.6, .05, 3.2, '#7a2a30', { ry: .9 }); b.box(.12, .02, .03, 20.62, .075, 3.16, '#2a2426', { ry: .9 }); for (const [x, z, w, d] of [[-9, 2.9, 3.2, .8], [-6.4, 3.4, 1.4, .5]]) b.box(w, .004, d, x, .052, z, '#5a584f', { ry: .1 }); b.of('soil', () => { for (let i = 0; i < 9; i++) b.box(.4 + hash(i) * .5, .05 + hash(i * 3) * .06, .3 + hash(i * 5) * .3, 6 + hash(i * 7) * 1.4, .03, 4.6 + hash(i * 9) * .6, '#7d7059', { ry: i }); });
-  for (const [x, k] of STALL) b.at2(x, .04, 1.5, 0, () => stallAt(b, sign, k));
+  for (const [x, k] of STALL) b.at2(x, .04, 1.5, 0, () => stallAt(b, sign, k, true));
 }
 steshan.solids = [...WALL.map(([a, e]) => [(a + e) / 2, -.12, e - a, .3, 1.8]), ...BINS.map(x => [x, 1, 2.35, 1.3, 1.5]), [8.8, .95, 3.6, .5, .48], ...STALL.map(([x]) => [x, 1.4, 2.6, 1.7, 2.4]), ...[-23, 2, 24.5].map(x => [x, .5, .4, .4, 8]), ...[-26, -17.5].flatMap(x => [-2.7, 0, 2.7].map(s => [x + s, -1.6, .2, .2, 7])), [22.2, D + .95, 28.4, .16, 1.4]];
 steshan.floors = [[(X0 + X1) / 2, 2.8, X1 - X0, D, .05, .05]]; steshan.clear = [[(X0 + X1) / 2, 2.6, X1 - X0 + 1, 7.4]]; steshan.reach = 110;

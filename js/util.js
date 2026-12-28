@@ -27,7 +27,18 @@ export class Batch {
   /** everything drawn inside f is made of the named surface: see MAT in grain.js */
   of(name, f) { const k = this.mat, n = this.pos.length; this.mat = MAT[name]; f(); this.mat = k; if ((name === 'sheet' || name === 'cloth') && this.pos.length > n) this.awning(n); return this; }
   /** a bulb hanging on its wire; the ground below it is lit in the evening */
-  bulb(x, y, z) { this.box(.012, .22, .012, x, y + .12, z, '#17181a'); this.box(.085, .12, .085, x, y, z, '#f4f7ff', { glow: 1, bottom: true }); }
+  bulb(x, y, z) { this.sell(() => { this.box(.012, .22, .012, x, y + .12, z, '#17181a'); this.box(.085, .12, .085, x, y, z, '#f4f7ff', { glow: 1, bottom: true }); }); }
+  /** goods, umbrellas and bulbs that are only there while people sell; with a size (w, d) a covered cart stands there late at night. Whoever builds the meshes sets `split`. */
+  sell(f, w = 0, d = 0, h = 1.1) { if (this.selling) return f(); this.selling = true; if (this.split) this.split('day', f); else f(); this.selling = false; if (w && this.split) (this.carts ||= []).push([this.base.elements[12], this.base.elements[14]]), this.split('night', () => this.covered(w, d, h)); }
+  /** a cart under a plastic sheet, tied down for the night */
+  covered(w, d, h) {
+    const e = this.base.elements, H = k => { const v = Math.sin(e[12] * 12.9 + e[14] * 78.2 + k * 37.7) * 43758.5; return v - Math.floor(v); }, C = ['#2f66a0', '#3f6b4a', '#8d9190', '#2a5c94', '#a9a596', '#25282c'][H(0) * 6 | 0], n = Math.max(4, Math.round(w / .4)), hem = .34, T = v => v < .001 || v > .999 ? 0 : 1 - .16 * Math.abs(v * 2 - 1) ** 3, at = (i, n) => i < 1 ? 0 : i > n - 1 ? 1 : .035 + (i - 1) / (n - 2) * .93; // flat on top, falling steeply at the edges
+    for (const x of [-w * .38, w * .38]) for (const z of [-d * .36, d * .36]) this.box(.07, .7, .07, x, 0, z, '#5a4027');
+    for (const x of [-w * .3, w * .3]) for (const z of [-d * .42, d * .42]) this.cyl(.29, .29, .05, x, .27, z, '#232527', { seg: 14, rx: Math.PI / 2 });
+    const P = (i, j) => { const u = at(i, n), v = at(j, 6), t = T(u) * T(v); return [(u - .5) * w * (1.1 - .05 * t), hem + (h - hem) * t * (.86 + H(i * 3 + j) * .16) + (t ? 0 : H(i + j * 5) * .14), (v - .5) * d * (1.12 - .08 * t)]; };
+    this.of('sheet', () => { for (let i = 0; i < n; i++) for (let j = 0; j < 6; j++) this.quad(P(i, j + 1), P(i + 1, j + 1), P(i + 1, j), P(i, j), C); });
+    for (const u of [.25, .75]) for (let j = 0; j < 6; j++) { const a = P(Math.round(u * n), j), c = P(Math.round(u * n), j + 1); this.quad([a[0] - .012, a[1] + .015, a[2]], [a[0] + .012, a[1] + .015, a[2]], [c[0] + .012, c[1] + .015, c[2]], [c[0] - .012, c[1] + .015, c[2]], '#d8cfb8'); this.quad([c[0] - .012, c[1] + .015, c[2]], [c[0] + .012, c[1] + .015, c[2]], [a[0] + .012, a[1] + .015, a[2]], [a[0] - .012, a[1] + .015, a[2]], '#d8cfb8'); }
+  }
   /** whoever sells under a sheet or an awning hangs up a bulb: one every four metres, except where one hangs already */
   awning(n) {
     const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9], P = this.pos; for (let i = n; i < P.length; i++) { const k = i % 3; if (P[i] < lo[k]) lo[k] = P[i]; if (P[i] > hi[k]) hi[k] = P[i]; }
@@ -61,10 +72,10 @@ export class Batch {
     if (glow >= .9 && y > 1.5 && (G?.height || G?.radius * 2 * sx) < .5) this.lamp(0, 0, 0, .3, f(0));
     this.base = keep; this.mat = was;
     // a seller's umbrella has a bulb under it in the evening
-    if (g.type === 'ConeGeometry' && G.radius * sx > .9 && G.height * sy < G.radius * sx && y > 1.4 && y < 4) { const Y = y - G.height * sy / 2 - .16; this.box(.09, .13, .09, x + .16, Y, z, '#f4f7ff', { glow: 1, bottom: true }); }
+    if (g.type === 'ConeGeometry' && G.radius * sx > .9 && G.height * sy < G.radius * sx && y > 1.4 && y < 4) { const Y = y - G.height * sy / 2 - .16; this.sell(() => this.box(.09, .13, .09, x + .16, Y, z, '#f4f7ff', { glow: 1, bottom: true })); }
   }
   /** remembers where something shines, so that the night can put light on the ground around it */
-  lamp(x, y, z, size, col) { const e = _m2.copy(this.base).elements, q = new THREE.Color(col); (this.lamps ||= []).push([e[0] * x + e[4] * y + e[8] * z + e[12], e[1] * x + e[5] * y + e[9] * z + e[13], e[2] * x + e[6] * y + e[10] * z + e[14], size, q.r, q.g, q.b]); }
+  lamp(x, y, z, size, col) { const e = _m2.copy(this.base).elements, q = new THREE.Color(col); (this.lamps ||= []).push([e[0] * x + e[4] * y + e[8] * z + e[12], e[1] * x + e[5] * y + e[9] * z + e[13], e[2] * x + e[6] * y + e[10] * z + e[14], size, q.r, q.g, q.b, this.selling ? 1 : 0]); }
   cyl(r0, r1, h, x, y, z, col, o = {}) { this.geo(new THREE.CylinderGeometry(r1, r0, h, o.seg || 7), col, { x, y: y + h / 2, z, ...o }); }
   /** draw something in a frame moved and turned against the present one */
   at2(x, y, z, ry, f) { const keep = this.base; this.base = keep.clone().multiply(new THREE.Matrix4().makeRotationY(ry).setPosition(x, y, z)); f(); this.base = keep; }

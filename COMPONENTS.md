@@ -759,3 +759,16 @@ Looked at: photographs of Main Road of March 2026 (tilted boards on the right si
 
 Checks: crash test 0; the program takes 0.7 to 2.9 ms a frame, drawing as before.
 Weak: children in e-rickshaws carry no bags; the straps are partly hidden in the shirt.
+
+## 52. Carts and stalls late at night (js/util.js, js/world.js, 28 December 2026)
+
+| Feature | Before | Now | From |
+|---|---|---|---|
+| 116 carts and stalls of the bazaars and roads | goods, umbrella and bulb out all night | from about half past ten to six they stand under a plastic sheet tied down with rope, bulbs out | general knowledge; hours and colours are guesses |
+| Bulbs under sheets and awnings | burn all night | out at the same time | |
+| Buying from them | at any hour | only while they are open | |
+| Station, hospital | open | still open all night | guess |
+
+The change is made while the player is more than 30 m away, or after about half a minute. In code: `b.sell(draw, width, depth)` around anything a street seller puts out.
+Checks: crash test 0; the program takes 1.0 to 3.6 ms a frame; about 30 more drawing calls in the evening, time as before.
+Weak: boards of closed shops stay lit; tin cabins (gumti) do not shut.

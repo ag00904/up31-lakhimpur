@@ -60,7 +60,9 @@ function mobile(b, sign) {
   b.of('metal', () => { for (const x of [-1.1, 1.1]) for (const z of [-.6, .35]) rod(b, [x, 0, z], [x, 2.1, z], .022, '#5a5f63', 5); for (const y of [.75, 2.08]) for (const z of [-.6, .35]) rod(b, [-1.1, y, z], [1.1, y, z], .018, '#5a5f63', 5); }); b.of('cloth', () => { b.box(2.3, .04, .95, 0, .76, -.1, '#1f3f6a'); b.box(2.3, .66, .02, 0, .12, .38, '#1f3f6a'); }); sign.goods('packets', 0, 1, -.55, 2.1, 1, 0); sign.goods('bags', -1.08, 1, -.12, .85, .95, Math.PI / 2);
   for (let i = 0; i < 40; i++) b.box(.085, .012, .16, -1 + (i % 10) * .22, .8, -.4 + (i / 10 | 0) * .2, ['#1d1e20', '#c4303a', '#2f6fb0', '#e9e4d8', '#7a2f7a', '#2f8a5a'][(hash(i) * 6) | 0]); b.of('sheet', () => both(b, [[-1.3, 2.12, .95], [1.3, 2.12, .95], [1.3, 2.36, -.85], [-1.3, 2.36, -.85]], '#2f6fb0')); b.box(1.2, .03, .05, 0, 2.05, .3, '#fff4d8', { glow: 1, bottom: true });
 }
-export function stallAt(b, sign, k) {
+/** awake: at the station and the hospital they sell all night */
+export function stallAt(b, sign, k, awake) {
+  if (!awake && !/covered|gumti/.test(kindOf(k))) return b.sell(() => stallAt(b, sign, k, true), 2.1, 1.2);
   const f = b.framed; b.framed = true; const t = kindOf(k); if (t === 'cart') cart(b, sign, k); else if (t === 'juice') juice(b, sign, k); else if (t === 'covered') covered(b, k); else if (t === 'gumti') gumti(b, sign, k); else if (t === 'fruit') fruit(b, k); else mobile(b, sign); b.framed = f;
 }
 /** paint on the pier cap (top at height t) and bills on the two columns, on both sides of the pier */

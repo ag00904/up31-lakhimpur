@@ -33,7 +33,7 @@ import * as ML from './mela.js';
 import * as PK from './park.js';
 import { LABELS } from './ui.js';
 import { act, stop, busy } from './acts.js';
-import { solidAt, floorAt } from './world.js';
+import { solidAt, floorAt, packed } from './world.js';
 const P = () => G.player, say = t => G.hooks.toast(t), S = () => W.sites, sfx = n => G.hooks.sfx(n);
 /** local metres of a site to map metres */
 export const L = (k, x, z) => { const s = S()[k], c = Math.cos(s.h), q = Math.sin(s.h); return { x: s.x + x * c + z * q, z: s.z - x * q + z * c, h: s.h }; };
@@ -45,7 +45,7 @@ export const allSpots = () => spots;
 export const extra = { spots: null, job: null };
 /** sacks: 1 is the mandi's own small job, 2 belongs to a mission */
 export const loaded = () => !!load, setLoad = v => { load = v; P().carry = v ? 1 : 0; P().move = v ? { k: 'carry' } : null; };
-const SKIP = { label: 'Stop', run: () => stop() }; export const near = () => { if (G.over || P().car) return null; if (busy()) return ML.riding() ? { ...SKIP, label: 'Get off' } : SKIP; if (game) return game; const bs = BA.near(JG.rideFor); if (bs) return bs; const cr = JG.playing(); if (cr) return cr; const j = extra.job?.(); if (j) return j; const w = extra.spots?.(); if (w !== undefined) return w; let b = null, bd = 1e9; for (const s of spots) { const d = dist(s, P()); if (d < s.r && d < bd && Math.abs((P().y || 0) - s.y) < 1.6 && (!s.when || s.when())) { b = s; bd = d; } } if (b && bd > 1.3) { const c = nearestCar(.8); if (c && !c.driver) return null; } return b; };
+const SKIP = { label: 'Stop', run: () => stop() }; export const near = () => { if (G.over || P().car) return null; if (busy()) return ML.riding() ? { ...SKIP, label: 'Get off' } : SKIP; if (game) return game; const bs = BA.near(JG.rideFor); if (bs) return bs; const cr = JG.playing(); if (cr) return cr; const j = extra.job?.(); if (j) return j; const w = extra.spots?.(); if (w !== undefined) return w; let b = null, bd = 1e9; for (const s of spots) { const d = dist(s, P()); if (d < s.r + 1 && packed(s.x, s.z)) continue; /* nobody sells from a covered cart */ if (d < s.r && d < bd && Math.abs((P().y || 0) - s.y) < 1.6 && (!s.when || s.when())) { b = s; bd = d; } } if (b && bd > 1.3) { const c = nearestCar(.8); if (c && !c.driver) return null; } return b; };
 export const label = s => typeof s.label === 'function' ? s.label() : s.label;
 export function run(s) { s.run(); }
 export const pay = n => { G.money += n; sfx('cash'); };

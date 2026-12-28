@@ -100,7 +100,8 @@ imli.solids = [[0, 0, 4.6, 4.6, 1], [0, 0, 6.4, 2.4, 1], [0, 0, 2.4, 6.4, 1], [0
 imli.clear = [[0, 0, 23, 23]];
 
 /** a roadside stall: 0 fruit cart under an umbrella, 1 bangles, 2 sweets and snacks in baskets, 3 blue sheet on bamboo with cloth, 4 red hangings */
-export function stall(b, sign, k) {
+export function stall(b, sign, k) { b.sell(() => openStall(b, sign, k), k > 2 ? 2.9 : 1.95, 1.1, k > 2 ? .95 : 1.2); }
+function openStall(b, sign, k) {
   const wood = '#8a6238', cart = c => { b.box(1.9, .09, 1.05, 0, .78, 0, wood, { bottom: true }); b.box(1.94, .16, .05, 0, .74, .54, c); for (const x of [-.75, .75]) { b.geo(new THREE.CylinderGeometry(.3, .3, .06, 12).rotateX(Math.PI / 2), '#26262a', { x, y: .3, z: .5 }); b.geo(new THREE.CylinderGeometry(.3, .3, .06, 12).rotateX(Math.PI / 2), '#26262a', { x, y: .3, z: -.5 }); b.box(.06, .5, .9, x, .3, 0, wood); } };
   const parasol = (c, c2, r = 1.25, y = 2.35) => { b.cyl(.03, .03, y, 0, 0, -.42, '#9aa0a3', { seg: 5 }); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU, e = (i + 1) / 8 * TAU, p = q => [Math.sin(q) * r, y - .32, -.2 + Math.cos(q) * r]; b.tri(p(a), p(e), [0, y + .12, -.2], i % 2 ? c : c2); b.tri(p(e), p(a), [0, y + .12, -.2], i % 2 ? c : c2); } };
   b.bulb(.2, k > 3 ? 2.1 : 1.95, k > 2 ? .3 : .1);

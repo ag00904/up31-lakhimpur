@@ -47,7 +47,7 @@ const STALLS = [
 ];
 const SP = 4.1, X = i => (i - (STALLS.length - 1) / 2) * SP + (hash(i * 3.3) - .5) * .5, ZZ = i => (hash(i * 5.1) - .5) * .35, TURN = i => (hash(i * 7.7) - .5) * .16;
 export function vend(b, sign) {
-  STALLS.forEach((f, i) => b.at2(X(i), 0, ZZ(i), TURN(i), () => f(b, sign)));
+  STALLS.forEach((f, i) => b.at2(X(i), 0, ZZ(i), TURN(i), () => i === 5 ? f(b, sign) : b.sell(() => f(b, sign), 1.95, 1.12)));
   for (let i = 0; i < 46; i++) { const x = (hash(i) - .5) * SP * 8, z = -1.4 + hash(i * 3) * 3; b.box(.06 + hash(i * 5) * .1, .012, .05 + hash(i * 7) * .08, x, .04, z, ['#d9d4c4', '#6d8f4a', '#c9a27a', '#e8e6e0', '#7d9f58'][i % 5], { ry: i }); }
   b.framed = true; const bx = -SP * 4 - .6; for (const s of [-1, 1]) rod(b, [bx + s * .85, 0, .5], [bx + s * .85, 2.75, .5], .035, '#6b6f70', 6); b.box(1.9, .95, .05, bx, 1.8, .5, '#4a4f52', { bottom: true }); sign('vendzone', bx, 1.82, .54, 1.82, 0, .9);
 }
