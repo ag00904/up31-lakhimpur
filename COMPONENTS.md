@@ -937,4 +937,10 @@ Fires, quilts and jacket stalls stood in the town while everybody walked about i
 
 The jacket is drawn on the body itself: seams across chest and sleeves, a zip, a little thicker than the shirt. The hooded and the track suit figures, policemen, children and people with a role keep their clothes.
 Checks: bought, paid and kept; crash test 0; the fare mission passes; drawing speed the same.
+Old men also wear woollen pullovers over the kurta. A draped shawl was tried and dropped: on these figures it looks like a pullover.
 Weak: no shawls or blankets round the shoulders, which old men wear here; the weather does not change what people wear.
+
+## 65. People in the light at night (js/roshni.js, js/people.js, 28 December 2026)
+Shopkeepers stood as dark figures in bright shops, because only the few lamps nearest to the player were real lights. Now everybody is lit by what is near: street lamps, bulbs at the stalls, open shops, winter fires. It is looked up three times a second for each person.
+Checks: seen on Main Road, at the jacket stalls and in front of open shops at eight in the evening; crash test 0; the fare mission passes; logic and drawing time the same.
+Weak: the light has no direction, so a back turned to the lamp is as bright as the front; vehicles and animals are not lit this way.

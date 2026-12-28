@@ -589,7 +589,7 @@ function buildChunk(c) {
   c.group = G; W.scene.add(G);
 }
 /** street sellers are out from six in the morning to about half past ten at night */
-const selling = off => { const h = W.clock ?? 12; return h > 5.7 + off && h < 22.3 + off; };
+export const selling = off => { const h = W.clock ?? 12; return h > 5.7 + off && h < 22.3 + off; };
 /** has the seller at this place packed up? */
 export const packed = (x, z) => !selling(0) && (W.carts || []).some(c => Math.hypot(c[0] - x, c[1] - z) < 2.6);
 /** the open stall or the covered cart; the change is made while nobody stands near */
