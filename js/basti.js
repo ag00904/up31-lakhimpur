@@ -28,10 +28,18 @@ export const COAT = { dust: [[.36, .325, .29], 0, .5, .5], bazar: [[.24, .24, .2
 
 const box = (n, f) => (b, ...a) => b.of(n, () => f(b, ...a)), soil = (b, w, d, x, z, c = '#9a7a56', y = .02) => b.of('soil', () => b.box(w, .03, d, x, y, z, c));
 /** standing water: a wet dark rim that fades into the ground, and the sky in the middle */
-export const pool = (b, x, z, r, sx, sz, y = .06, c = '#5b564a') => { const n = 18, Q = (i, m) => { const a = i / n * TAU, k = r * m * (.8 + Math.sin(a * 2 + x * 5) * .12 + Math.sin(a * 3 + z * 3) * .1 + hash(x * 3 + z * 7 + i % n) * .06); return [x + Math.cos(a) * k * sx, z + Math.sin(a) * k * sz]; }; for (const [m, k, d] of [[1.2, '#a19988', 0], [1.08, '#8f8879', .003], [.98, '#7f7a6e', .006], [.86, '#77756d', .009], [.6, '#7f8180', .012]]) for (let i = 0; i < n; i++) { const [u, v] = Q(i, m), [a, q] = Q(i + 1, m); b.tri([x, y + d, z], [a, y + d, q], [u, y + d, v], k); } };
+/** black water that has run over from a drain, and the wet stain round it. The batch only collects it; paniMesh in geela.js draws it */
+export const pool = (b, x, z, r, sx, sz, y = .06) => { const L = b.pani ||= { pos: [], rad: [] }, n = 20, put = (p, k) => { const v = new b.THREE.Vector3(...p).applyMatrix4(b.base); L.pos.push(v.x, v.y + .012, v.z); L.rad.push(k); }, Q = i => { const a = i / n * TAU, k = r * 1.3 * (.82 + Math.sin(a * 2 + x * 5) * .12 + Math.sin(a * 3 + z * 3) * .1); return [x + Math.cos(a) * k * sx, y, z + Math.sin(a) * k * sz]; }; for (let i = 0; i < n; i++) { put([x, y, z], 0); put(Q(i + 1), 1); put(Q(i), 1); } };
 export const RAG = ['#e8e6e0', '#d9d4c4', '#2b2b30', '#cfe0ea', '#c8372f', '#e8b530', '#3f78b0', '#d95a8a', '#8fae5a', '#7a5a3a', '#e07a2a', '#b9c2c6'];
 /** khulenale.js hands over its better drawing of one piece, since it reads this file itself */
 let scrapOf = null; export const useScrap = f => { scrapOf = f; };
+/** waste that has been thrown on a plot for years: a low mound under a closed carpet of bags and wrappers, thinning out at the edge, with loose pieces on top */
+export const carpet = (b, sign, x, z, rx, rz, h, seed, y0 = .06) => {
+  const Y = (u, v) => y0 + h * Math.max(0, 1 - Math.hypot((u - x) / rx, (v - z) / rz) ** 1.6) * (.75 + .25 * Math.sin(u * 1.9 + seed) * Math.sin(v * 2.3)), N = Math.ceil(rx * 2 / .6), M = Math.ceil(rz * 2 / .6), s = rx * 2 / N, t = rz * 2 / M;
+  b.of('soil', () => { for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const u = x - rx + i * s, v = z - rz + j * t, r = Math.hypot((u + s / 2 - x) / rx, (v + t / 2 - z) / rz); if (r > 1.02) continue; const A = (p, q) => [p, Y(p, q) - .012, q]; b.quad(A(u, v + t), A(u + s, v + t), A(u + s, v), A(u, v), hash(i * 7 + j * 3 + seed) < .5 ? '#5f5546' : '#6b604f'); } });
+  let k = 0; for (let u = x - rx + .9; u < x + rx - .3; u += 1.95) for (let v = z - rz + .8; v < z + rz - .3; v += 1.7) { const r = Math.hypot((u - x) / rx, (v - z) / rz), e = hash(++k * 3.3 + seed); if (r > .72 + e * .3) continue; sign.goods.lay(r > .6 || e < .2 ? 'kachra2' : 'kachra', u + e * .4, v + hash(k + seed) * .4, 2.7, 2.5, (p, q) => Math.max(y0, Y(p, q)) + .012 + k % 5 * .005, e * TAU, 4); }
+  for (let i = 0; i < rx * rz * 11; i++) { const a = hash(i * 1.31 + seed) * TAU, r = Math.sqrt(hash(i * 2.17 + seed)) * 1.12, u = x + Math.cos(a) * r * rx, v = z + Math.sin(a) * r * rz; scrapOf(b, u, Math.max(y0, Y(u, v)) + .015, v, i + seed * 7); }
+};
 /** scraps, bags and peelings over an ellipse, higher in the middle */
 export const rubbish = (b, x, z, rx, rz, n, h, s0, y0 = .05) => { b.of('soil', () => { const m = 16; for (let i = 0; i < m; i++) { const p = i / m * TAU, q = (i + 1) / m * TAU; b.tri([x, y0 + h * .8, z], [x + Math.cos(q) * rx, y0, z + Math.sin(q) * rz], [x + Math.cos(p) * rx, y0, z + Math.sin(p) * rz], '#5d5143'); } }); for (let i = 0; i < n; i++) { const a = hash(i * 1.31 + s0) * TAU, r = Math.sqrt(hash(i * 2.17 + s0)), u = x + Math.cos(a) * r * rx, v = z + Math.sin(a) * r * rz, y = y0 + (1 - r) * h * .8 + .02, s = .07 + hash(i * 3.7 + s0) * .16, t = hash(i * 5.1) * TAU, c = Math.cos(t) * s, q = Math.sin(t) * s, e = hash(i * 7.3) * .16, k = RAG[hash(i * 9.7 + s0) * RAG.length | 0]; if (scrapOf) { scrapOf(b, u, y, v, i + (s0 * 97 | 0)); continue; } if (i % 9 === 0) b.geo(new THREE.SphereGeometry(1, 8, 6), k, { x: u, y: y + .06, z: v, sx: s * 1.2, sy: s * .8, sz: s }); else b.quad([u - c, y, v - q], [u + q * .7, y + e, v - c * .7], [u + c, y + e * .4, v + q], [u - q * .7, y + .02, v + c * .7], k); } };
 /** a cloth or plastic sheet on bamboo, sagging between its poles; z runs from the front to the back */
@@ -90,14 +98,14 @@ galla.solids = [[0, -9.6, 21, 4, 8], [0, -7, 21.4, 9.2, .4], ...[-10.35, -3.5, 3
 
 /* ---------- Hidayat Nagar: a lane of bricks that has sunk, black drain water on it ---------- */
 /** a paved lane with a choked drain (news photo of 21 December 2026): black water along the wall under leaning poles, the drain running over on the other side, a rubbish plot and a brick-red house */
-function chauk(b) {
+function chauk(b, sign) {
   const INK = '#25272a'; b.of('paver', () => b.box(3.5, .02, 21, 0, .06, 0, '#a9a49c'));
   b.of('brick', () => b.box(.24, 2.5, 13, -3.05, 0, -3.4, '#b9806a')); b.of('oldwall', () => b.box(.26, 2.9, 7.6, -3.05, 0, 6.9, '#c9bda4')); for (const [z, r] of [[-7, 1.5], [-4, 1.7], [-1, 1.6], [2, 1.3], [5, .9]]) pool(b, -2.05, z, r, .62, 1.25, .085 + (z + 8) * .001, INK);
   for (let i = 0; i < 15; i++) { const z = -5 + i * .42 + hash(i) * .2, t = (hash(i * 3) - .5) * .9; rod(b, [-2.35 + hash(i * 5) * .3, 0, z], [-2.86, 2.9 + hash(i * 7) * .8, z + t], .045, ['#a98a66', '#8f7352', '#b99a74'][i % 3], 6); } b.of('cloth', () => b.cyl(.27, .22, .75, -2.1, .06, -.9, '#e6e2d6', { seg: 10 })); bricks(b, -2.2, .3, 3, 3, 3, .3);
   // the drain: concrete edges, black water standing over the rim
   b.of('cement', () => { b.box(.14, .16, 21, 2.42, 0, 0, '#9a968c'); for (const [z, l] of [[-7.4, 6], [-.6, 5], [6.6, 7]]) b.box(.16, .2, l, 3.06, 0, z, '#8d897f'); }); b.box(.5, .05, 21, 2.74, .05, 0, '#1b1d1c'); for (let i = 0; i < 9; i++) pool(b, 1.62 + hash(i) * .25, -9 + i * 2.2, .9 + hash(i * 3) * .3, .55, 1.7, .088 + i * .0013, '#4a5054');
   // the empty plot with its rubbish
-  b.of('soil', () => b.box(8.4, .05, 17, 7.4, 0, -2, '#8a7a62')); for (let i = 0; i < 150; i++) { const x = 3.4 + hash(i) * 7.6, z = -10 + hash(i * 3) * 15.4, k = .05 + hash(i * 5) * .11; b.quad([x - k, .07, z], [x, .1 + hash(i) * .07, z - k], [x + k, .07, z], [x, .08, z + k], RAG[i * 7 % RAG.length]); } for (let i = 0; i < 5; i++) heap(b, 4.6 + i * 1.35, .02, -7 + (i * 5 % 4) * 2.6, .9 + hash(i) * .5, .32, ['#5a5044', '#6d6152'], i + 60); bricks(b, 9.6, -8.6, 7, 5, 6);
+  b.of('soil', () => b.box(8.4, .05, 17, 7.4, 0, -2, '#8a7a62')); carpet(b, sign, 7.4, -6.4, 3.9, 3.6, .3, 3); for (let i = 0; i < 70; i++) scrapOf(b, 3.4 + hash(i) * 7.6, .06, -3.5 + hash(i * 3) * 8.6, i + 900); for (let i = 0; i < 5; i++) heap(b, 4.6 + i * 1.35, .02, -7 + (i * 5 % 4) * 2.6, .9 + hash(i) * .5, .32, ['#5a5044', '#6d6152'], i + 60); bricks(b, 9.6, -8.6, 7, 5, 6);
   // the house at the corner, plinth, pipe, broken steps
   b.of('oldwall', () => { b.box(5.4, 3.4, 4.6, 6.3, 0, 8.6, '#a4583c'); b.box(5.5, .9, 4.7, 6.3, 0, 8.6, '#8b887f'); }); b.box(5.7, .14, 4.9, 6.3, 3.4, 8.6, '#a9a49a'); b.box(1, 1.1, .06, 6.6, 1.4, 6.27, '#3a2f28'); b.box(.06, 2, .95, 3.57, .5, 8.8, '#4a6a5a'); rod(b, [3.52, .1, 6.6], [3.52, 3.5, 6.6], .06, '#b06a3a', 7); rod(b, [3.6, .4, 7.3], [3.05, .3, 7.3], .06, '#c9c4b8', 7);
   b.of('cement', () => { b.box(1, .22, 1.5, 3, 0, 8.8, '#8f8b80'); b.box(.6, .46, 1.5, 3.2, 0, 8.8, '#99958a'); });
@@ -111,7 +119,7 @@ paani.solids = [[2.5, -7, .7, 4.4, .4], [2.45, -1.6, .8, .8, .5], [2.4, .45, .5,
 
 /* ---------- Shiv Colony: rubbish on an empty plot, a black and white cow, wires on bamboo poles, a trolley of cane ---------- */
 function kachra(b, sign) {
-  b.of('soil', () => b.box(18, .05, 13, 0, 0, -6.5, '#7d6a50')); rubbish(b, -3, -6, 5.4, 4, 420, .8, 1, .06); rubbish(b, 5, -10, 3, 2, 120, .5, 7, .06); b.box(18.4, 1.7, .23, 0, 0, -13, '#9c5038'); for (let y = .2; y < 1.7; y += .22) b.box(18.4, .015, .02, 0, y, -12.88, '#c0a893');
+  b.of('soil', () => b.box(18, .05, 13, 0, 0, -6.5, '#7d6a50')); carpet(b, sign, -3, -6, 5.4, 4, .55, 1); carpet(b, sign, 5.2, -9.8, 3, 2.2, .3, 7); b.box(18.4, 1.7, .23, 0, 0, -13, '#9c5038'); for (let y = .2; y < 1.7; y += .22) b.box(18.4, .015, .02, 0, y, -12.88, '#c0a893');
   cane(b, 5.6, -3.6, Math.PI / 2, 40); for (const [x, z] of [[-8.6, -.6], [0, -.5], [8.6, -.6]]) rod(b, [x, 0, z], [x + .15, 5.2, z + .1], .05, '#b99a5c', 6); for (const [u, v] of [[-8.45, .15], [.15, 8.75]]) for (const k of [0, .25, .4]) for (let i = 0; i < 8; i++) { const f = t => [u + (v - u) * t, 5.1 - k - Math.sin(t * Math.PI) * (.5 + k), -.5 + k * .2]; rod(b, f(i / 8), f((i + 1) / 8), .009, '#1d1d1f', 3); } bricks(b, -7.6, -11, 6, 8, 9, .2);
 }
 kachra.solids = [[0, -13, 18.4, .3, 1.7], [5.6, -3.6, 4.4, 2.2, 2.4], [-7.6, -11, 1.5, 1.1, .8], [-8.6, -.6, .2, .2, 5], [0, -.5, .2, .2, 5], [8.6, -.6, .2, .2, 5]]; kachra.clear = [[0, -6.4, 18.6, 13.4]];

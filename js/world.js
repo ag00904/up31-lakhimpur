@@ -42,6 +42,7 @@ import { stationRoad } from './stationroad.js';
 import { garhiRoad } from './garhi.js';
 import { nighasanRoad } from './nighasan.js';
 import * as GL from './gali.js';
+import { paniMesh } from './geela.js';
 import { golaRoad } from './gola.js';
 import { gates } from './phatak.js';
 import { naurangRoad } from './naurang.js';
@@ -507,8 +508,8 @@ function smalls(c, p, near) {
   }
 }
 const nearGap = (x, z, px, pz) => Math.hypot(Math.max(0, Math.abs(x - px) - CH / 2), Math.max(0, Math.abs(z - pz) - CH / 2)), nearLod = () => (W.low ? 95 : LOD) + 45;
-function buildNear(c) { const near = [0, 1, 2, 3].map(() => new Batch()); smalls(c, NONE, near); c.near = []; near.forEach((q, i) => { if (!q.pos.length) return; const f = new THREE.Mesh(q.build(), M.fx); f.castShadow = f.receiveShadow = true; f.userData = { x: c.x + (i & 1 ? 50 : -50), z: c.z + (i & 2 ? 50 : -50) }; c.near.push(f); c.group.add(f); }); }
-function dropNear(c) { for (const f of c.near || []) { c.group.remove(f); f.geometry.dispose(); } c.near = null; }
+function buildNear(c) { const near = [0, 1, 2, 3].map(() => new Batch()); smalls(c, NONE, near); c.near = []; near.forEach((q, i) => { if (!q.pos.length) return; const f = new THREE.Mesh(q.build(), M.fx); f.castShadow = f.receiveShadow = true; f.userData = { x: c.x + (i & 1 ? 50 : -50), z: c.z + (i & 2 ? 50 : -50) }; if (q.pani) f.add(paniMesh(q.pani)); c.near.push(f); c.group.add(f); }); }
+function dropNear(c) { for (const f of c.near || []) { c.group.remove(f); f.geometry.dispose(); f.children[0]?.geometry.dispose(); } c.near = null; }
 /** shops with a real open front: the body of the house starts behind them */
 const stepBack = b => b.deep ? { ...b, x: b.x - Math.sin(b.th) * b.deep / 2, z: b.z - Math.cos(b.th) * b.deep / 2, d: b.d - b.deep } : b;
 function buildChunk(c) {
@@ -556,7 +557,7 @@ function buildChunk(c) {
   if (sg.pos.length) G.add(new THREE.Mesh(flat(sg), M.sign)); if (nm.pos.length) G.add(new THREE.Mesh(flat(nm), M.names)); if (lo.pos.length) G.add(new THREE.Mesh(flat(lo), M.local)); if (fr.pos.length) { const f = new THREE.Mesh(flat(fr), M.front); f.receiveShadow = true; G.add(f); }
   if (c.n.length) { NH.drawCanal(p, c.n, leafyTree); G.add(NH.waterMesh(c.n)); }
   if (p.pos.length) { const f = new THREE.Mesh(p.build(), M.fx); f.castShadow = f.receiveShadow = true; G.add(f); }
-  if (p.leaf) G.add(leafMesh(p.leaf)); c.near = null;
+  if (p.leaf) G.add(leafMesh(p.leaf)); if (p.pani) G.add(paniMesh(p.pani)); c.near = null;
   if (wires.length) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(wires, 3)); G.add(new THREE.LineSegments(g, M.wire)); }
   if (gl.pos.length) { const f = c.lights = new THREE.Mesh(flat(gl), M.glow); f.renderOrder = 3; G.add(f); }
   c.group = G; W.scene.add(G);
@@ -589,7 +590,7 @@ async function landmarks() {
   const place = (s, draw) => { const b = new Batch(), o = newFlat(), wares = newFlat(), walls = newFlat(), nm = newFlat(); b.floor = 'yard'; b.at(0, 0, 0, 0);
     const sign = (k, x, y, z, w, th = 0, h = w / 4) => b.framed ? patch(o, b, ...boardAt(TX.landmarkIndex[k] ?? TX.useSigns[k.slice(0, -1)][0], x, y, z, w, h, th, TX.SIGN_COLS, TX.SIGN_ROWS)) : signQuad(o, TX.landmarkIndex[k] ?? TX.useSigns[k.slice(0, -1)][0], x, y, z, th, w, h, .06);
     sign.goods = goodsOn(wares, b); sign.brick = brickOn(walls, b); sign.shop = (n, x, y, z, w, h, th = 0, { lean = 0 } = {}) => patch(nm, b, ...boardAt(W.cell[n], x, y, z, w, h, th, TX.NAME_COLS, W.rows, lean));
-    draw(b, sign); (W.models ||= []).push([b, s]); const G = new THREE.Group(), m = new THREE.Mesh(b.build(), M.fx); m.castShadow = m.receiveShadow = true; G.add(m); if (b.leaf) G.add(leafMesh(b.leaf)); if (o.pos.length) G.add(new THREE.Mesh(flat(o), M.sign)); if (nm.pos.length) G.add(new THREE.Mesh(flat(nm), M.names));
+    draw(b, sign); (W.models ||= []).push([b, s]); const G = new THREE.Group(), m = new THREE.Mesh(b.build(), M.fx); m.castShadow = m.receiveShadow = true; G.add(m); if (b.leaf) G.add(leafMesh(b.leaf)); if (b.pani) G.add(paniMesh(b.pani)); if (o.pos.length) G.add(new THREE.Mesh(flat(o), M.sign)); if (nm.pos.length) G.add(new THREE.Mesh(flat(nm), M.names));
     for (const [q, mat] of [[wares, M.goods], [walls, M.brick]]) if (q.pos.length) { const f = new THREE.Mesh(flat(q), mat); f.receiveShadow = true; f.castShadow = mat === M.brick; G.add(f); }
     G.position.set(s.x, .03, s.z); G.rotation.y = s.h; G.userData = { x: s.x, z: s.z, r: 100 + s.r }; W.scene.add(G); W.landmarkMeshes.push(G); return G; };
   W.placeLater = place;

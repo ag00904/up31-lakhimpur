@@ -635,3 +635,12 @@ New: every larger hole has a solid edge and loose stones; Kachehri, Gola, Behjam
 Guesses: where along the road each hole lies, and on which side of the main road the big one is.
 Weak: the bed lies level with the road instead of below it, no water stands in the holes after rain, the small holes are still flat pictures; the hoardings and hedge of the photograph are not built.
 Checks: no crash, no jam (93, 86, 84 and 83 % moving), frame 2.9 ms at the station and 1.9 ms on Kachehri Road (before 2.8 and 2.1). Fare passes. The test driver lost chai and race once each and passed both on the next try; a direct comparison of the chai run took the same time as before (472 and 446 s).
+
+## 43. Drain water on the lanes and waste on empty plots (js/geela.js, js/basti.js, 28 December 2026)
+Looked at: three news photographs of Hidayat Nagar of 21 December 2026 and the report with them: waste on empty plots in Bahadur Nagar, Gotaiyabagh, Hidayat Nagar, Mishrana and Swaroop Nagar; broken drains in Kamalapur, Rajgarh, Shiv Colony, Idgah, Barkherwa, Naurangabad and Gangotri Nagar.
+Before: overflowing drains were pale rings painted on the bricks; most waste plots had single pieces on bare soil.
+From the photographs: nearly black still water that turns bright only far away, with a dark wet stain and an uneven edge; plots closed by a carpet of bags and wrappers.
+New: one water surface for all overflowing drains and puddles in lanes; in rain it mirrors the houses. Carpets on three plots of Hidayat Nagar, the lane plot there and Shiv Colony.
+Guesses: in which lane water stands, where the plots lie. Swaroop Nagar, Kamalapur and Gangotri Nagar are not placed on the map.
+Weak: in dry weather the water mirrors only the sky, not the walls; feet and wheels leave no trace in it.
+Checks: seen by day, at night and in rain; no crash, no jam (91, 89, 77 and 76 % moving), fare, chai and race pass, frame 1.1 ms in Hidayat Nagar (before 1.1).

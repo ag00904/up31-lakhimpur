@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { hash, TAU } from './util.js';
 import { rod } from './chowks.js';
 import { leafyTree } from './trees.js';
-import { rubbish } from './basti.js';
+import { rubbish, carpet } from './basti.js';
 
 /* ---------- Kalam Dawat Chauraha: an inkpot with a tall quill on a tiled plinth. Known from reports only, the shape is a guess ---------- */
 export function kalamdawat(b, sign) {
@@ -39,9 +39,9 @@ export function tyreshop(b, sign) {
 tyreshop.solids = [[0, -2.4, 7, 3.4, 3.2], [-1.4, 1, 3.8, .9, 1], [2.2, 1.1, 2.4, .8, .9]]; tyreshop.clear = [[0, -1.2, 8, 6]];
 
 /* ---------- a plot where the mohalla throws its rubbish, with a handcart and buffaloes, after two photos of Hidayat Nagar ---------- */
-export function kooda(b) {
+export function kooda(b, sign) {
   b.of('soil', () => b.box(15, .06, 11, 0, 0, 0, '#7d6a50')); b.of('brick', () => b.box(15.4, 1.9, .24, 0, 0, -5.7, '#96523d')); for (const x of [-7.6, -2.6, 2.6, 7.6]) b.box(.35, 2.1, .35, x, 0, -5.7, '#a8a093');
-  rubbish(b, -.6, -1.4, 5.8, 3.4, 460, .75, 5, .07); rubbish(b, -5.4, 3.4, 1.8, 1.1, 60, .25, 11, .07);
+  carpet(b, sign, -.8, -1.5, 6, 3.6, .5, 5, .07); carpet(b, sign, -5.2, 3.2, 2, 1.4, .16, 11, .07);
   // the iron skip of the nagar palika, rusty and overfull
   b.at2(5.2, .06, 1.8, .4, () => { const G = '#4d6b52', R = '#7a4a30'; b.of('metal', () => { b.box(2, 1.15, .06, 0, .12, 1.0, G); b.box(2, 1.15, .06, 0, .12, -1.0, G); for (const s of [-1, 1]) { b.box(.06, 1.15, 2, s * 1, .12, 0, G); for (const z of [-.6, 0, .6]) b.box(.07, 1.1, .07, s * 1.05, .14, z, R); b.box(.12, .1, 2.2, s * 1.02, 1.25, 0, R); b.box(2.1, .1, .12, 0, 1.25, s * 1.02, R); b.box(.22, .14, .3, s * .8, 0, .7, '#2b2b2d'); b.box(.22, .14, .3, s * .8, 0, -.7, '#2b2b2d'); } b.box(2, .06, 2, 0, .12, 0, R, { bottom: true }); }); rubbish(b, 0, 0, .95, .95, 90, .5, 17, 1.05); });
 }

@@ -30,6 +30,15 @@ export function floodMaterial(uLev) {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + HEAD + 'varying float vR; uniform float uLev;' + BODY).replace('#include <opaque_fragment>', `vec2 g=vWt.xz; vec3 V=normalize(cameraPosition-vWt); float fr=pow(1.-clamp(V.y,0.,1.),2.4); vec3 none=${FOGC} vec2 b=wWave(g)*.0032+wWave(g*2.7)*.0014; if(uRain>.03) b+=wRing(g*2.)*.014*uRain+wRing(g*3.1+4.)*.01*uRain; float n=.1*sin(g.x*1.7+g.y*.6)*sin(g.y*1.9-g.x*.5); float dp=smoothstep(0.,.32,uLev-vR+n); outgoingLight=mix(outgoingLight,wMir(b,0.,none),.12+.56*fr); diffuseColor.a=dp*(.74+.22*fr);
       #include <opaque_fragment>`); }; return m;
 }
+/** drain water on the lanes: black, still, a film of grease and dust on it. In dry weather it mirrors only the sky */
+let drain;
+export function paniMesh(L) {
+  if (!drain) { drain = new THREE.MeshLambertMaterial({ color: '#ffffff', transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -8 }); drain.onBeforeCompile = s => { Object.assign(s.uniforms, wet); vertex(s); s.vertexShader = s.vertexShader.replace('varying vec3 vWt;', 'varying vec3 vWt; attribute float aR; varying float vR;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvR=aR;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + HEAD + 'varying float vR;' + BODY + `float wN(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(wH(i),wH(i+vec2(1.,0.)),f.x),mix(wH(i+vec2(0.,1.)),wH(i+1.),f.x),f.y); }`).replace('#include <opaque_fragment>', `vec2 g=vWt.xz; float n=wN(g*1.9)*.5+wN(g*5.3)*.3+wN(g*13.)*.2, k=1.-vR+(n-.5)*.62; float w=smoothstep(.3,.34,k), st=smoothstep(.06,.28,k); vec3 lit=outgoingLight, V=normalize(cameraPosition-vWt); float fr=pow(1.-clamp(V.y,0.,1.),4.2); vec3 none=${FOGC} vec2 b=wWave(g)*.0012; if(uRain>.03) b+=wRing(g*2.3)*.012*uRain;
+      vec3 sky=wMir(b,0.,none*(.74+.16*V.y)); float film=smoothstep(.56,.74,wN(g*2.7+9.)*.6+wN(g*9.)*.4), deep=smoothstep(.34,.62,k); vec3 wa=lit*mix(vec3(.07,.062,.05),vec3(.016,.018,.02),deep); wa=mix(wa,lit*vec3(.1,.098,.075),film*.55); wa=mix(wa,sky,(.035+.82*fr)*(1.-film*.45)); outgoingLight=mix(lit*vec3(.06,.05,.04),wa,w); diffuseColor.a=mix(st*.6,.97,w);
+      #include <opaque_fragment>`); }; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(L.pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(L.pos.map((_, i) => i % 3 === 1 ? 1 : 0), 3)); g.setAttribute('aR', new THREE.Float32BufferAttribute(L.rad, 1)); const m = new THREE.Mesh(g, drain); m.receiveShadow = true; m.renderOrder = 2; return m;
+}
 /* ---------- the mirrored view ---------- */
 const S = { rt: null, cam: null }, plane = new THREE.Plane(), v4 = new THREE.Vector4(), q4 = new THREE.Vector4(), v3 = new THREE.Vector3(), t3 = new THREE.Vector3(), rot = new THREE.Matrix4();
 /** draws the street upside down as seen by cam; hide(true) puts away what is not needed in it */
