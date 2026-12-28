@@ -13,7 +13,8 @@ const onStreet = p => W.streets.find(s => s.line.some(([x, z], i) => { if (!i) r
 export function area() { const cr = W.cross.find(c => Math.hypot(c[0] - G.player.x, c[1] - G.player.z) < 32); if (cr) return cr[2]; const st = onStreet(G.player); const mo = ilaka(G.player.x, G.player.z); if (st) return mo && !st.name.includes(mo) ? st.name + ', ' + mo : st.name; if (NH.byCanal(G.player)) return 'Nahar Patri'; let b = null, bd = 1e9; for (const k in LABELS) { const d = dist(W.sites[k], G.player); if (d < bd) { bd = d; b = k; } } return bd < 70 ? LABELS[b] : mo ? mo : bd < 420 ? 'Near ' + LABELS[b] : Math.abs(G.player.x) + Math.abs(G.player.z) > 1900 ? 'Outskirts, Kheri' : 'Lakhimpur city'; }
 export function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); toastT = 3.6; }
 export function bigTitle(t, sub = '', cls = '') { $('big').className = 'on ' + cls; set('bigT', t); set('bigS', sub); titleT = 3.2; }
-export function fade(cb) { const f = $('fade'); f.classList.add('on'); setTimeout(() => { cb(); setTimeout(() => f.classList.remove('on'), 350); }, 420); }
+let fadeT = 0; export const fading = () => performance.now() < fadeT;
+export function fade(cb) { fadeT = performance.now() + 440; const f = $('fade'); f.classList.add('on'); setTimeout(() => { cb(); setTimeout(() => f.classList.remove('on'), 350); }, 420); }
 let dlg = null;
 export function offer(m, yes) { G.paused = true; (G.letGo = true, G.talked = performance.now(), document.exitPointerLock?.()); let i = 0; const draw = () => { set('dWho', m.who); set('dName', m.name); set('dText', m.talk[i]); set('dYes', i < m.talk.length - 1 ? 'Go on' : `Start, earn ₹${m.pay}`); }; dlg = { next() { if (++i < m.talk.length) return draw(); close(); yes(); }, no: () => close() }; const close = () => { dlg = null; show('dialog', false); G.paused = false; G.unpause?.(); }; draw(); show('dialog', true); $('dYes').focus({ preventScroll: true }); }
 /** a question with up to four answers; cb gets the index, or null when it is closed */
@@ -50,6 +51,7 @@ function drawMini() {
 }
 /* ---------- destination picked on the map ---------- */
 let view = null; const onRoad = (x, z, name, y) => { const n = nearestRoad(x, z, 0, 700, y); return n && { y: n.y, x: n.x, z: n.z, h: n.h, w: n.e.w, name }; };
+export const roadBy = onRoad;
 export function setWay(w) { G.way = w; pathT = 0; path = w ? route(G.player, w) : null; $('find').value = ''; showWay(); drawBigMap(); }
 export const place = k => { const s = W.sites[k], r = s.road || s; return onRoad(r.x, r.z, LABELS[k], r.y || 0); };
 /** Snap a tap to a named landmark, else to the nearest street. Tapping the current pin removes it. */

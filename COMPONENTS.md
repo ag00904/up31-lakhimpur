@@ -673,3 +673,16 @@ Sources: a report of 22 February 2026 with two usable photographs (660 m rebuilt
 
 Checks: fare, delivery and race pass; crash test 0; nobody stuck for good; every new spot can be reached; frame at the bridge 1.3 ms (before 1.0).
 Weak: the river lies level with the ground, so there is no real drop beside the road; the older bridge cannot be walked on; that this is the road of the report rests on the gate of Mukti Dham, whose spot beside the river was itself a guess and now fits the photograph.
+
+## 46. The missions after the first two (js/missions.js, js/jobs.js, js/main.js, 28 December 2026)
+
+Method: a test player played all twelve missions, one after the other, without the jump on the map.
+
+- Before: after a mission nothing told you where to go next, and the next person was often more than 2 km away. Now a card says who it is and how far, and offers to take you there at once (your vehicle comes along) or to draw the way. It comes also after a failed mission when the person is far away. It waits until you stand still and no police are after you.
+- Checked for the ten later missions: the jump ends at most 14 m from the person, you look at them, and holding W leads to them.
+- The photo job asked for five places across the whole town and took more than 15 minutes twice. Now any three of the five are enough (7 minutes in the test).
+- The medicine job ran out of time by some 20 seconds with an e-rickshaw. The limit is now 288 seconds instead of 205.
+- The tea delivery failed on time in two of five test runs (four stops, traffic). Each stop now adds 23 seconds more.
+- E does nothing while the screen is dark at a door. When you come out of a shop and your vehicle stands at its door, E gets you on the vehicle and not back into the shop. The same after a fall from a motorcycle beside a door.
+- The standing still seen in earlier tests came from the test (time runs faster there than the fade), not from the game.
+- Weak: no newcomer has played them; the school run and the theft take 11 to 14 minutes in the test; what people say is invented.

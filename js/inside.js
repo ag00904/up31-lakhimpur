@@ -25,7 +25,7 @@ const local = p => { const r = W.room, dx = p.x - r.x, dz = p.z - r.z; return [d
 export const roomName = () => cur && cur.name, roomAt = (u, v) => cur && W.room && { ...world(u, v), y: Y };
 /** undefined lets the outdoor spots decide */
 function near() {
-  if (!cur) { const d = door(); if (d && d === shop && d.name !== G.wantDoor && nearestCar(1.9)) return undefined; return d ? { label: `Enter ${d.name}`, run: () => enter(d) } : undefined; }
+  if (!cur) { const d = door(); if (d && d.name !== G.wantDoor && nearestCar(4)?.fell && !nearestCar(4).driver) return undefined; if (d && d === shop && d.name !== G.wantDoor && nearestCar(d.name === gone.name && G.t - gone.t < 15 ? 3.4 : 1.9)) return undefined; return d ? { label: `Enter ${d.name}`, run: () => enter(d) } : undefined; }
   const R = ROOM[cur.kind], [u, v] = local(P()); if (v > R.d / 2 - 1.3 && Math.abs(u) < 1.2) return { label: 'Go out', run: leave };
   let b = null, bd = 1.7; for (const [x, z, id] of R.spots) { const d = Math.hypot(u - x, v - z), A = DO[id.replace(/\d/, '')], i = +id.slice(-1); if (d < bd && (!A.when || A.when(i))) { bd = d; b = { label: typeof A.label === 'function' ? A.label() : A.label, run: () => A.run(i) }; } } return b;
 }
@@ -40,7 +40,9 @@ export function enter(d) {
   });
 }
 function out() { built[cur.kind][0].visible = false; for (const q of crew) q.gone = true; crew = []; W.room = null; const d = cur; cur = null; return d; }
-export const leave = () => swap(() => { if (!cur) return; const d = out(); Object.assign(P(), { x: d.x, z: d.z, y: 0, vy: 0, h: d.th }); G.cam.yaw = d.th; G.warp = true; });
+/** the shop just left: for some seconds a vehicle at its door goes before the door */
+let gone = { t: -99 };
+export const leave = () => swap(() => { if (!cur) return; const d = out(); gone = { name: d.name, t: G.t }; Object.assign(P(), { x: d.x, z: d.z, y: 0, vy: 0, h: d.th }); G.cam.yaw = d.th; G.warp = true; });
 export function tick() { if (cur && P().y > Y + 10) out(); } // carried off by a jump on the map or an ambulance
 /* ---------- what can be done ---------- */
 const menu = (who, text, items) => ask(cur.name, who, text, items.map(i => i[2] ? `${i[0]}, ₹${i[2]}` : i[0]), a => { if (a === null) return; const i = items[a]; if (!i[2]) return i[1](); if (G.money < i[2]) return say(`You need ₹${i[2]}`); G.money -= i[2]; act(i[3] || 'buy', { face: cur.th + Math.PI, partner: i[3] && i[3] !== 'buy' ? 'give' : 'sell', at: i[3] === 'drink' ? 4.6 : i[3] ? 5.6 : 3.4, run: i[1] }); });
