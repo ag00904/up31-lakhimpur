@@ -801,3 +801,16 @@ Weak: he does not step into the middle of the crossing; walkers do not heed him;
 `takenIn` says which things go; `takeIn(c)` changes a part of town at once, with its solids.
 Checks: 2358 of 3658 solids go and come back; crash test 0; drawing about a sixth less at night; the fare mission passes.
 Weak: the motorcycles of a part of town vanish at the same moment if the player stands there and waits; nobody is seen closing up or riding home.
+
+## 55. Number plates (js/number.js, js/gaadi.js, js/actors.js, 28 December 2026)
+
+| Feature | Before | Now | From |
+|---|---|---|---|
+| Cars, buses, lorries, two-wheelers | "UP31" and nothing else | a full number, the same in front and behind, another for each vehicle (184 numbers) | format from the Indian rules |
+| Colours | white, yellow, green | the same: private white, for hire yellow, battery rickshaws green with yellow letters | general knowledge |
+| Two-wheelers, e-rickshaws | one line | two lines | general knowledge |
+| District | UP 31 | about seven in ten UP 31, some UP 32, 27, 34 and 30 from next door; e-rickshaws always UP 31 | share is a guess |
+
+Every series has an I or an O. India never gives those letters out, so no number belongs to a real person.
+Checks: crash test 0; one more drawing call; speed as before.
+Weak: rows of parked motorcycles along the shops still have blank plates; government and police vehicles have ordinary numbers.

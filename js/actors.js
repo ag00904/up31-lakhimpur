@@ -1,3 +1,4 @@
+import { Plates } from './number.js';
 import { trainArt } from './rail.js';
 import * as THREE from 'three';
 import { Batch, fxMaterial, uniforms, TAU, hash } from './util.js';
@@ -66,7 +67,7 @@ export class People {
 /* ================= vehicles ================= */
 const GL = '#1b2a33', HL = '#fff6da', P = { paint: 1 };
 const mk = f => { const b = new Batch(); f(b); return b.build(); };
-const gd = f => () => { const b = new Shine(); f(b); return b.build(); };
+const gd = f => () => { const b = new Shine(); f(b); const g = b.build(); g.userData.plates = b.plates || []; return g; };
 /* Sizes, weights and top speeds follow the makers' figures; speeds are in m/s. acc: pull from standstill, brake: hardest stop, grip: hold against
    sliding, turn: largest steering angle, soft: how much the body leans and dips, wk: kind of wheel */
 export const TYPES = {
@@ -90,20 +91,20 @@ export class Vehicles {
   constructor(scene, cap = 14) {
     this.mat = gaadiMaterial(); this.sets = {}; this.cap = cap;
     for (const [k, make] of Object.entries(TYPES).flatMap(([k, T]) => T.geo2 ? [[k, T.geo], [k + '#2', T.geo2]] : [[k, T.geo]])) { const g = make(), dn = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4).setUsage(THREE.DynamicDrawUsage); g.setAttribute('aDent', dn); g.setAttribute('aHalf', new THREE.InstancedBufferAttribute(new Float32Array(cap * 2).map((_, i) => { const T = TYPES[k.split('#')[0]]; return i % 2 ? T.wid / 2 : T.bike ? 0 : T.len / 2; }), 2)); const me = new THREE.InstancedMesh(g, this.mat, cap); me.dn = dn; me.setColorAt(0, new THREE.Color('#fff')); me.frustumCulled = false; me.castShadow = true; me.count = 0; me.visible = false; scene.add(me); this.sets[k] = me; }
-    this.wheels = {}; for (const k in WHEELS) { const b = new Shine(); WHEELS[k](b); const w = this.wheels[k] = new THREE.InstancedMesh(b.build(.6), this.mat, 420); w.geometry.setAttribute('aDent', new THREE.InstancedBufferAttribute(new Float32Array(800), 4)); w.geometry.setAttribute('aHalf', new THREE.InstancedBufferAttribute(new Float32Array(400), 2)); w.setColorAt(0, new THREE.Color('#fff')); w.frustumCulled = false; w.castShadow = true; w.count = 0; scene.add(w); }
+    this.plates = new Plates(scene); this.wheels = {}; for (const k in WHEELS) { const b = new Shine(); WHEELS[k](b); const w = this.wheels[k] = new THREE.InstancedMesh(b.build(.6), this.mat, 420); w.geometry.setAttribute('aDent', new THREE.InstancedBufferAttribute(new Float32Array(800), 4)); w.geometry.setAttribute('aHalf', new THREE.InstancedBufferAttribute(new Float32Array(400), 2)); w.setColorAt(0, new THREE.Color('#fff')); w.frustumCulled = false; w.castShadow = true; w.count = 0; scene.add(w); }
     // the dark patch where a vehicle keeps the light off the road, without it everything seems to hover
     const cv = document.createElement('canvas'); cv.width = cv.height = 64; const c2 = cv.getContext('2d'), im = c2.createImageData(64, 64); for (let i = 0; i < 4096; i++) { const f = t => { const u = Math.max(0, (Math.abs(t - 31.5) / 31.5 - .62) / .38); return 1 - u * u * (3 - 2 * u); }; im.data[i * 4 + 3] = 205 * f(i % 64) * f(i >> 6); } c2.putImageData(im, 0, 0);
     this.under = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), color: 0x0b0a09, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), 160); this.under.frustumCulled = false; this.under.renderOrder = 1; this.under.count = 0; scene.add(this.under);
     this.o = new THREE.Object3D(); this.o.rotation.order = 'YXZ'; this.w = new THREE.Object3D(); this.w.rotation.order = 'YXZ'; this.g = new THREE.Object3D(); this.g.rotation.order = 'YXZ'; this.m = new THREE.Matrix4();
   }
-  begin() { this.n = {}; this.wn = {}; this.u = 0; }
+  begin() { this.n = {}; this.wn = {}; this.u = 0; this.plates.n = 0; }
   draw(v) {
-    const T = TYPES[v.type], key = T.geo2 && v.id % 5 < 2 ? v.type + '#2' : v.type, s = this.sets[key], i = this.n[key] || 0; if (i >= this.cap) return; this.n[key] = i + 1; const o = this.o; o.position.set(v.x, (v.gy ?? .06) + (v.y || 0) + (v.fell ? Math.abs(Math.sin(v.roll || 0)) * .2 : 0), v.z); o.rotation.set((v.pitch || 0) + (v.tilt || 0), v.h, v.roll || 0); o.updateMatrix(); s.setMatrixAt(i, o.matrix); s.setColorAt(i, v.color); { const D = v.dent; D ? s.dn.setXYZW(i, D[0], D[1], D[2], D[3]) : s.dn.setXYZW(i, 0, 0, 0, 0); }
+    const T = TYPES[v.type], key = T.geo2 && v.id % 5 < 2 ? v.type + '#2' : v.type, s = this.sets[key], i = this.n[key] || 0; if (i >= this.cap) return; this.n[key] = i + 1; const o = this.o; o.position.set(v.x, (v.gy ?? .06) + (v.y || 0) + (v.fell ? Math.abs(Math.sin(v.roll || 0)) * .2 : 0), v.z); o.rotation.set((v.pitch || 0) + (v.tilt || 0), v.h, v.roll || 0); o.updateMatrix(); s.setMatrixAt(i, o.matrix); s.setColorAt(i, v.color); this.plates.draw(o.matrix, s.geometry.userData.plates, v.id); { const D = v.dent; D ? s.dn.setXYZW(i, D[0], D[1], D[2], D[3]) : s.dn.setXYZW(i, 0, 0, 0, 0); }
     let ax = o.matrix; if (!T.bike) { const g = this.g; g.position.copy(o.position); g.rotation.set(v.tilt || 0, v.h, 0); g.updateMatrix(); ax = g.matrix; } // the body moves on its springs, the wheels stay on the road
     if (this.u < 160) { const g = this.g; g.position.copy(o.position); g.position.y += .025; g.rotation.set(v.tilt || 0, v.h, 0); g.scale.set(T.wid * (T.bike ? .75 : 1.2), 1, T.len * (T.bike ? .95 : 1.12)); g.updateMatrix(); this.under.setMatrixAt(this.u++, g.matrix); g.scale.setScalar(1); g.updateMatrix(); }
     for (let k = 0; k < T.wheels.length; k++) { const [x, z, r, w = .17] = T.wheels[k]; for (const sd of x ? [-1, 1] : [1]) { const W = this.wheels[T.wk], N = this.wn[T.wk] || 0; if (N >= 420) break; const q = this.w; q.position.set(x * sd, r, z); q.rotation.set((v.spin || 0) / r, z > 0 ? (v.steer || 0) : 0, 0); q.scale.set(w, r, r); q.updateMatrix(); this.wn[T.wk] = N + 1; W.setMatrixAt(N, this.m.multiplyMatrices(ax, q.matrix)); } }
   }
-  end() { this.under.count = this.u; this.under.instanceMatrix.needsUpdate = true; for (const k in this.sets) { const s = this.sets[k]; s.count = this.n[k] || 0; s.visible = s.count > 0; if (s.visible) { s.instanceMatrix.needsUpdate = true; s.instanceColor.needsUpdate = true; s.dn.needsUpdate = true; } } for (const k in this.wheels) { const w = this.wheels[k]; w.count = this.wn[k] || 0; w.visible = w.count > 0; w.instanceMatrix.needsUpdate = true; } }
+  end() { this.plates.end(); this.under.count = this.u; this.under.instanceMatrix.needsUpdate = true; for (const k in this.sets) { const s = this.sets[k]; s.count = this.n[k] || 0; s.visible = s.count > 0; if (s.visible) { s.instanceMatrix.needsUpdate = true; s.instanceColor.needsUpdate = true; s.dn.needsUpdate = true; } } for (const k in this.wheels) { const w = this.wheels[k]; w.count = this.wn[k] || 0; w.visible = w.count > 0; w.instanceMatrix.needsUpdate = true; } }
 }
 /* ================= train ================= */
 export const trainGeo = loco => mk(b => trainArt(b, loco));
