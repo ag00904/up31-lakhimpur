@@ -40,6 +40,7 @@ import { melaRoad } from './melaroad.js';
 import { stationRoad } from './stationroad.js';
 import { garhiRoad } from './garhi.js';
 import { nighasanRoad } from './nighasan.js';
+import { naurangRoad } from './naurang.js';
 import { sitapurRoad } from './sitapur.js';
 import { arjunRoad, PLOTS as DRAINS } from './arjun.js';
 import { rajapurRoad, under } from './rajapur.js';
@@ -205,6 +206,7 @@ export async function loadWorld(scene, opt, progress) {
     W.mela = melaRoad({ ...kit, trade: tradeAt, line: W.boards.streets.find(s => s.name === 'Mela Road').line }); W.stand = stationRoad({ ...kit, line: STATION }); W.wait = busRoad({ ...kit, line: BUS, noses: W.noses }); W.garhi = garhiRoad(kit);
     { const line = W.boards.streets.find(s => s.name === 'Nighasan Road').line; W.nighAt = { x: 5, z: -1317 }; W.nigh = nighasanRoad({ ...kit, line, names: W.nameAt }); W.nighEdge = melaRoad({ ...kit, trade: tradeAt, line, red: true }); }
     W.sitapur = sitapurRoad({ ...kit, trade: tradeAt, line: W.boards.streets.find(s => s.name === 'Sitapur Road').line }); (W.keepers ||= []).push(...W.sitapur.keep);
+    W.naurang = naurangRoad({ ...kit, trade: tradeAt, line: W.boards.streets.find(s => s.name.startsWith('Naurangabad Road')).line });
     W.arjun = arjunRoad({ ...kit, line: W.boards.streets.find(s => s.name.startsWith('Seth Ghat Road')).line });
     W.kheri = rajapurRoad({ ...kit, line: RAJAPUR, near: KHERI, trade: tradeAt }); W.kheri.cars.push(...DECKS.flatMap(d => d.waiting || [])); }
   NH.N.pts.forEach((a, i) => { const b = NH.N.pts[i + 1]; if (b) C((a.x + b.x) / 2, (a.z + b.z) / 2).n.push(i); }); for (const b of W.buildings) C(b.x, b.z).b.push(b); for (const q of W.plots) C(q[0], q[1]).w.push(q); for (const e of W.edges) { const m = along(e, e.len / 2); C(m.x, m.z).e.push(e); }

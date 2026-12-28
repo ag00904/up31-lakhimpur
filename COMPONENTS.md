@@ -433,3 +433,16 @@ Traffic was watched for a minute at the culvert: nothing fell in or got stuck. S
 
 The test player won two of four races here (one of one on the version before); a loss came from missing a turn east of LRP. Still missing: the designer lamps planned from the Punjabi Colony gate to the edge of the town
 (report of October 2026, no picture that they stand yet), goats, loaders on three wheels, pink houses with rounded balconies.
+
+## 25. Naurangabad Road
+
+| Feature | Before | Now | From |
+|---|---|---|---|
+| Surface | 7 m, worn tar, potholes, brick strips on the first 700 m | unchanged | report of 24 November 2026: about 700 m very broken, money for widening, footpaths and lamps approved, work not begun |
+| Edges | motorcycles, tyre shop | also blue electric load carriers with a painted box, bicycles, parked cars, bare stall frames with a cloth and blue drum, yellow switch boxes, trees | photographs of October and November 2026 show each at least once; the numbers and places are a guess |
+| Poles | upright | also dark iron ones that lean, with old bills | the same photographs |
+| Walls | none | four yard walls with a gate of round iron ornaments, kept away from shop fronts | the photograph shows one wall with two such gates |
+| Houses | some bare side walls to the street | more shop fronts to the street | the photographs show shops on both sides; which house has one is a guess |
+
+Fare, tea and race jobs passed. The two photographs cover about a hundred metres; the rest of the road is a guess. Still missing: the yellow air hose and tyre stacks right at the edge, the cream house with rounded red and white
+balcony over a cycle showroom, children's cycles for sale, the polytechnic and the offices beyond the first 700 m.
