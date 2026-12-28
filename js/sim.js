@@ -28,7 +28,7 @@ export function settle(v, dt) {
 /* ---------- looks ---------- */
 export function randomLook() { const r = Math.random(), skin = pick(SKINS), size = rand(.93, 1.05); if (r < .36) { const c = pick(SAREES); return { kind: 1, shirt: Math.random() < .5 ? c : pick(SHIRTS), pant: c, skin, size: size * .95, hat: 0 }; } if (r < .62) { const c = pick(['#f3efe2', '#e8e4da', '#d9e2e6', '#e6d3a8', '#b8c9a8', '#c9b7d6']); return { kind: 2, shirt: c, pant: Math.random() < .6 ? c : '#5b5348', skin, size, hat: pick([0, 0, 0, 3]) }; } return { kind: 0, shirt: pick(SHIRTS), pant: pick(PANTS), skin, size, hat: Math.random() < .07 ? 2 : Math.random() < .12 ? 3 : 0 }; }
 export const COP_LOOK = () => ({ kind: 0, shirt: '#b59a63', pant: '#a58a55', skin: pick(SKINS), size: 1.03, hat: 1 });
-export const PLAYER_LOOK = { kind: 0, shirt: '#e4722e', pant: '#2f4a6d', skin: '#a8714a', size: 1.02, hat: 0, av: 'm17' };
+export const PLAYER_LOOK = { kind: 0, shirt: '#e4722e', pant: '#2f4a6d', skin: '#a8714a', size: 1.02, hat: 0, av: 'm17', coat: null };
 
 /* ---------- vehicles ---------- */
 let vid = 0;

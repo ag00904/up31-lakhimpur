@@ -32,6 +32,13 @@ export const LIFE = {
     add(-3.7, 1.9, Math.PI, { look: man({ kind: 0, shirt: '#9aa3ab' }), move: { k: 'talk1', every: 9 } }); add(-3, 1.85, Math.PI + .3, { look: man({ kind: 0 }) }); add(.2, 1.9, Math.PI, { look: lady(), move: { k: 'examine', every: 8 } }); add(.95, 1.95, Math.PI - .3, { look: { ...man({ kind: 0, shirt: '#e0a52a' }), size: .68 } }); add(5.2, 1.95, Math.PI, { look: lady(), move: { k: 'talk1', every: 8 } });
   }) };
 const say = t => G.hooks.toast(t);
-export function spots(spot) {
-  spot({ ...at('jaket', -2.4, 1.95), r: 1.7, label: 'Try on a winter jacket', run() { act('examine', { face: at('jaket', 0, 0).h + Math.PI, at: 3, len: 4.6, run() { say(pick(['"Fifteen hundred, brother, last price." It is warm, light, and one size too big. "It will fit after the washing."', 'You zip it to the chin. "Four thousand in the showroom, eleven hundred here," says the seller. The label is sewn on a little crooked.', '"Keep it on, feel it!" You feel it. In Lakhimpur in December that is a good argument.'])); } }); } });
+const coat = c => G.hooks.coat(c), coated = () => G.player.look.coat;
+const STOCK = [['Quilted jacket, black', 1500, [1, '#1b1c20']], ['Quilted jacket, green', 1400, [1, '#2b3328']], ['Quilted jacket, maroon', 1400, [1, '#6a1a26']], ['Half jacket, navy blue', 1100, [2, '#1a2032']]];
+export function spots(spot, eat, { pay }) {
+  const face = () => at('jaket', 0, 0).h + Math.PI;
+  spot({ ...at('jaket', -2.4, 1.95), r: 1.7, label: () => coated() ? 'Winter jackets: change yours' : 'Buy a winter jacket', run() {
+    G.hooks.ask('Winter market, Company Bagh', 'The jacket seller', '"Four thousand in the showroom, brother. Here, look at the stitching!" You pay on the spot and wear it from now on.', [...STOCK.map(q => `${q[0]}, ₹${q[1]}`), coated() ? 'Take mine off' : 'Only try one on'], a => {
+      if (a === null) return; if (a === STOCK.length) { if (coated()) { coat(null); return say('You fold the jacket over your arm. The cold is there at once.'); } return act('examine', { face: face(), at: 3, len: 4.6, run() { say(pick(['It is warm, light, and one size too big. "It will fit after the washing."', 'You zip it to the chin. The label is sewn on a little crooked.', '"Keep it on, feel it!" You feel it. In Lakhimpur in December that is a good argument.'])); } }); }
+      const [name, price, c] = STOCK[a]; if (G.money < price) return say(`You need ₹${price}. "Come back, I will keep it for you."`); act('buy', { face: face(), partner: 'sell', at: 3.4, run() { if (G.money < price) return; pay(-price); coat(c); say(`${name}, zipped to the chin. "Wear it well, brother!"`); } });
+    }); } });
 }

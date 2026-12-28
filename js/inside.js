@@ -1,6 +1,6 @@
 // Going in and out of rooms, and what can be done in them.
 import { W, roomMesh, shopAt } from './world.js';
-import { G, makePed, nearestCar } from './sim.js';
+import { G, PLAYER_LOOK, makePed, nearestCar } from './sim.js';
 import { ROOM, Y, buildRoom } from './rooms.js';
 import { signText, BY_SIGN, BY_USE } from './textures.js';
 import { act } from './acts.js';
@@ -9,11 +9,13 @@ import { dist, pick, hash } from './util.js';
 const P = () => G.player, say = t => G.hooks.toast(t), ask = (...a) => G.hooks.ask(...a), sfx = n => G.hooks.sfx(n), heal = n => { G.hp = Math.min(100, G.hp + n); };
 const me = { bank: 0, gold: 0, paid: 0, look: null }, KEY = 'up31.me', keep = () => { try { localStorage.setItem(KEY, JSON.stringify(me)); } catch { } };
 const wear = l => { P().look = { ...P().look, cast: undefined, lin: undefined, hat: 0, ...l }; };
+/** over whatever is worn: [kind, colour], kept in the browser; null takes it off */
+export const coat = c => { me.coat = c; const l = P().look, plain = { m17: 'm08', m10: 'm08' }[l.av]; P().look = { ...l, lin: undefined, coat: c, av: c ? plain || l.av : me.look?.av || (l.kind ? l.av : PLAYER_LOOK.av) }; keep(); };
 const DOORS = [['hospital', 0, 2.6, 'ward', 'District hospital'], ['tulsi', .6, 3.4, 'ward', 'Tulsi Hospital'], ['kotwali', 0, 2.2, 'thana', 'Kotwali'], ['police', -13.4, -13.4, 'thana', 'Police line office'], ['church', 2.45, 7.2, 'nave', 'Christ Church'], ['church', -2.45, 7.2, 'nave', 'Christ Church'], ['gurudwara', 0, 2.6, 'darbar', 'Gurudwara Shri Guru Tegh Bahadur Sahib'], ['court', 0, 3.6, 'adalat', 'Civil Court'], ['hall', 0, 5.2, 'sabha', 'Memorial Hall'], ['hiralal', 0, 0.3, 'hotel', 'Hiralal Dharamshala'], ['mainbank', 0, 0.7, 'bank', 'Bank'], ['citycenter', 4.2, 7.8, 'mart', 'City Center'], ['citycenter', -4.2, 7.8, 'cafe', 'City Center food court'], ['melamart', -3.2, 13.8, 'mart', 'V-Mart, Mela Road'], ['melamart', 5.4, 13.8, 'klass', 'Coaching class, upstairs']];
 let scene = null, doors = [], cur = null, crew = [], tray = false, given = 0, shop = null, shopT = 0; const built = {};
 export function init(sc) {
-  scene = sc; doors = DOORS.map(([k, x, z, kind, name]) => { const q = L(k, x, z); return { x: q.x, z: q.z, th: q.h, kind, name, r: 2 }; });
-  try { Object.assign(me, JSON.parse(localStorage.getItem(KEY)) || {}); } catch { } if (me.look) wear(me.look); extra.spots = near;
+  scene = sc; G.hooks.coat = coat; doors = DOORS.map(([k, x, z, kind, name]) => { const q = L(k, x, z); return { x: q.x, z: q.z, th: q.h, kind, name, r: 2 }; });
+  try { Object.assign(me, JSON.parse(localStorage.getItem(KEY)) || {}); } catch { } if (me.look) wear(me.look); if (me.coat) coat(me.coat); extra.spots = near;
 }
 /** the landmark door or shop front within reach */
 function door() {
@@ -65,7 +67,7 @@ const DO = {
   eat: { label: 'Order food', run: () => menu('Halwai', 'Everything is hot and fresh.', [['Samosa plate', () => { heal(30); say('Two samosas with green chutney.'); }, 20, 'eat'], ['Lassi', () => { heal(40); say('Thick malai lassi. Health up.'); }, 40, 'drink'], ['Full thali', () => { heal(100); say('Dal, sabzi, roti, rice. Completely full.'); }, 80, 'eat'], ['Laddus', () => { heal(50); P().fit = G.t + 60; say('Sugar rush! You run faster for a minute.'); }, 60, 'eat']]) },
   cook: work('Fry samosas, earn money', 'Lift them out', 5, 2.4, 12, h => `${h} good batches.`),
   medicine: { label: 'Buy medicine', run: () => menu('Chemist', 'What do you need?', [['ORS and rest', () => { heal(50); say('You feel better.'); }, 25, 'drink'], ['First aid kit', () => { heal(100); say('All patched up.'); }, 50]]) },
-  clothes: { label: 'Buy new clothes', run: () => ask(cur.name, 'New clothes', 'Pick a style. You put it on right away.', OUTFIT.map(o => `${o[0]}, ₹${o[1]}`), a => { if (a === null) return; const o = OUTFIT[a]; setTimeout(() => ask(cur.name, o[0], 'Which colour?', DYE.map(d => d[0]), c => { if (c === null || !buy(o[1])) return; me.look = { ...o[2], shirt: DYE[c][1] }; wear(me.look); keep(); say('Ekdum hero lag rahe ho!'); }), 60); }) },
+  clothes: { label: 'Buy new clothes', run: () => ask(cur.name, 'New clothes', 'Pick a style. You put it on right away.', OUTFIT.map(o => `${o[0]}, ₹${o[1]}`), a => { if (a === null) return; const o = OUTFIT[a]; setTimeout(() => ask(cur.name, o[0], 'Which colour?', DYE.map(d => d[0]), c => { if (c === null || !buy(o[1])) return; me.look = { ...o[2], shirt: DYE[c][1] }; wear(me.look); if (me.coat) coat(me.coat); keep(); say('Ekdum hero lag rahe ho!'); }), 60); }) },
   repairphone: work('Repair phones, earn money', 'Solder the joint', 4, 3, 15, h => `${h} of 4 phones work again.`),
   puncture: work('Fix punctures, earn money', 'Press the patch', 4, 2.6, 14, h => `${h} good patches.`),
   type: work('Typing job, earn money', 'Press Enter', 5, 3.4, 10, h => `${h} forms typed without a mistake.`),

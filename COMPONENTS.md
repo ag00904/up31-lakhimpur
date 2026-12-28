@@ -923,4 +923,18 @@ Fourteen kinds of open shops looked at from the pavement: the rooms were right, 
 
 Guesses: the side of the road on which the stalls stand, their length, who sells there; which shop sells what.
 Checks: crash test 0; the fare mission passes; drawing speed and logic the same as before.
-Weak: the shopkeeper stands in the dark at night though his shop is lit; the player cannot buy the jacket and wear it; fruit and vegetable stalls were not looked at.
+Weak: the shopkeeper stands in the dark at night though his shop is lit; fruit and vegetable stalls were not looked at.
+
+## 64. Winter clothes (js/people.js, js/inside.js, js/jaket.js, 28 December 2026)
+Fires, quilts and jacket stalls stood in the town while everybody walked about in summer shirts.
+
+| Feature | Before | Now | From |
+|---|---|---|---|
+| Men in shirts | shirt | four in ten in a quilted jacket, two in ten in a half jacket; one in four with a woollen cap | photograph of 12 December 2026; the shares are a guess |
+| Men in kurta | always the same old man with a beard and cap | six in ten a younger man without a cap; four in ten with a half jacket over the kurta | own knowledge |
+| Women in saree or suit | thin | half of them in an open cardigan | the report names women's woollens |
+| The player | four outfits in the shops | buys one of four jackets at Company Bagh, wears it over his clothes from then on, also on the motorcycle and after a restart; can take it off there | prices from the report |
+
+The jacket is drawn on the body itself: seams across chest and sleeves, a zip, a little thicker than the shirt. The hooded and the track suit figures, policemen, children and people with a role keep their clothes.
+Checks: bought, paid and kept; crash test 0; the fare mission passes; drawing speed the same.
+Weak: no shawls or blankets round the shoulders, which old men wear here; the weather does not change what people wear.
