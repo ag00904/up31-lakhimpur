@@ -497,3 +497,16 @@ Fare, tea and race jobs passed. When the town pours the concrete, the surface ha
 
 The tea job gave too little time (one of two tries failed in three streets running): 14 seconds more for each door.
 Missing: Dukhharan Nath Mandir at the end of the road (no photograph found), white lines (announced in November 2026).
+
+## 30. Buses that stop, load and leave (js/bus.js)
+
+| Feature | Before | Now | From |
+|---|---|---|---|
+| Roadside buses | stood for ever, painted scenery | a bus comes down the road, pulls in, people get off, others walk to the door and get on, it sounds its horn and leaves; the next one follows | reports of 7 and 20 September 2026: since the depot yard is shut for building, buses load on the road, three or four at a time |
+| Where | Guru Gobind Singh Chowk and Bus Station Road | the same, and Saujanya Chowk and Rajapur Chauraha | the same reports name these places; the exact spot at each is a guess |
+| How long | - | one to two minutes | the reports say about 15 minutes; shortened for the game |
+| Conductor | none | stands at the door in khaki, calls out two towns | a guess; which towns are called at which stop too, except Lucknow and Delhi near the depot |
+| The player | sat down in a standing bus | "Get in the bus" at the door of any waiting bus | |
+| Room | parked motorcycles blocked the places | nothing parks in a stop, people before the bus step aside, stops keep 21 m apart | |
+
+Fare, tea and race jobs passed, no vehicles stuck, no crashes, frame time as before. Still weak: the queue is small (up to about seven people), nobody carries luggage onto the roof, passengers are not seen inside, and after 95 seconds a bus held up in traffic gives up its stop and drives on.
