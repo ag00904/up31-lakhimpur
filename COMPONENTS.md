@@ -881,3 +881,19 @@ From Amar Ujala: 12 December 2023, 5 January 2025, 5, 10, 14 and 19 December 202
 
 Checks: crash test 0; the fare mission passes; walked in through the door on foot, slept from ten at night to half past six, walked out.
 Weak: only one man fits at the fire by the medical college; you lie on top of the quilt rather than under it; nobody burns rubbish in front of the shops, as the photographs show.
+
+## 61. Daily life in the lanes (js/din.js, js/motion.js, js/acts.js, 28 December 2026)
+Sixteen ordinary spots in twelve mohallas looked at again: the houses hold up, the lanes were nearly empty. Reports (23 December 2026, January 2025) say that on sunny winter days people sit in the sun and children play; no photograph shows a lane at such an hour, so who sits where is a guess.
+
+| Hour | Before | Now |
+|---|---|---|
+| 6 to 9 | passers-by only | women sweep before the gate, bent over, with a grass broom |
+| 9 to half past 4, when it is dry | the same | women on a mat or a doorstep shelling peas and knitting; men on a cot or plastic chairs with the newspaper |
+| 8 to half past 7 | empty handcarts | many of them carry vegetables, with a seller, scales and two or three buyers; guavas can be bought |
+| 11 to half past 5 | nothing | children with marbles in a chalk ring |
+| half past 2 to 6 | cricket only on the GIC ground | cricket in a straight quiet lane with bricks for a wicket; the children step aside for vehicles, run when somebody is hurt, and let you bat for four balls |
+| 5 to 10 at night | fires in some lanes | men standing together, somebody at the gate |
+
+Up to seven scenes at a time, three on weak computers. A place keeps its scene for the whole day.
+Checks: 50 seconds of play without a stop; batting works from the first ball to the last; a motorcycle ridden down the middle passed every child by 2.7 m; crash test 0; the fare mission passes.
+Weak: nobody opens a door yet; the roofs, where the report puts people in the sun, stay empty; you can walk through the chairs.

@@ -10,7 +10,7 @@ const P = () => G.player, turn = (p, h, dt, k = 7) => { p.h += angDiff(p.h, h) *
 export const flow = h => h < 5 ? .2 : h < 7 ? .55 : h < 10 ? 1 : h < 16 ? .85 : h < 20.5 ? 1.25 : h < 22.5 ? .6 : .25;
 
 /* ---------- who they are ---------- */
-const KID = (i = Math.random()) => ({ kind: i < .5 ? 0 : 1, av: i < .5 ? 'boy' : i < .8 ? 'grl' : 'gir', shirt: pick(['#e8e4da', '#7fb0b8', '#d95a8a', '#5b8a4a', '#8a2f3a', '#2f74b8', '#e0a63a']), pant: pick(['#2b3442', '#33405a', '#4a4038']), skin: pick(['#a8714a', '#8d5a38', '#c08a60']), size: rand(.72, .92), hat: 0 });
+export const KID = (i = Math.random()) => ({ kind: i < .5 ? 0 : 1, av: i < .5 ? 'boy' : i < .8 ? 'grl' : 'gir', shirt: pick(['#e8e4da', '#7fb0b8', '#d95a8a', '#5b8a4a', '#8a2f3a', '#2f74b8', '#e0a63a']), pant: pick(['#2b3442', '#33405a', '#4a4038']), skin: pick(['#a8714a', '#8d5a38', '#c08a60']), size: rand(.72, .92), hat: 0 });
 const woman = l => l.kind === 1;
 /** temper, pace, and what somebody has in their hands */
 export function person(p) {
