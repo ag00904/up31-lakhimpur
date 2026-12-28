@@ -592,3 +592,12 @@ Left out: names and faces on the posters.
 To do there: clear leaves, look into the hole, read the posters, have passport photos taken, sort plastic, ask the neighbours.
 Weak: water does not mirror, moss is drawn in patches, all posters are the same sheet, open drains of Hospital Road itself are missing.
 Checks: all places reachable, fare and chai pass, no crash, no jam, frame 2.7, 1.7 and 1.8 ms (before 3.0, 1.3 and 1.7).
+
+## 38. What stands and hangs before the shops (js/saaman.js, 28 December 2026)
+Looked at: three news photographs of Main Road and Hospital Road of 15 November 2026. Their special houses already stood (js/sadak.js), so this is about the ordinary shops on all market streets.
+Before: awnings and motorcycles, but bare thresholds, no boards that stick out, nothing on the upper floors.
+From the photographs: boards across the footpath, second boards above, suits and dupattas under the awning, stacked cartons, plastic stools, blue drums, tall printed standees, slack bundles of black cable with meter boxes; the edge of the road is greyer.
+Guesses: which shop has what (by its trade), all texts. No real shop name is used on the new boards.
+About 2,700 things on the ground, all solid; they keep clear of motorcycles, stalls and doors.
+Weak: every standee is one of two drawings, boards of one trade carry the same word, the dust strip between tar and pavement is still wider than on the photographs.
+Checks: no crash, no jam, fare and chai pass, race lost once and won once by the test driver; frame 2.7, 2.4 and 1.6 ms (before 2.6, 2.3 and 1.6).
