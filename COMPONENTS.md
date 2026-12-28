@@ -552,3 +552,16 @@ Still weak: no photograph of this road could be opened. The other dealers on the
 
 Fare, tea and race passed, no crash, no stuck traffic, every room reached on foot. Frame time 1.8/2.2/2.1 ms against 1.4/1.7/2.1 before.
 Still missing: immunisation office, TB hospital and electricity department, which the report also names on this road, and Lohia Bhawan itself. The Government Inter College (yellow walls, red bands, brick arches; photographs of 9 June 2026) still has only its ground and gate.
+
+## 34. Government Inter College (js/gicol.js)
+
+| Feature | Before | Now | From |
+|---|---|---|---|
+| Building | missing, only the ground and its gate | long yellow front with an arcade, red bands on the piers and under the parapet, brick red stones round the middle arch, blue name board with a curved top | photographs of 9 June and 3 July 2026 |
+| Yard | open sand | paved way, trees with stems painted white and brick red, green iron posts with loose wire, handkerchiefs left on it before an exam | the same photographs |
+| Outer wall | closed | an opening with two posts and an iron gate; cream board on posts behind the wall | the board and the yellow wall with its red top: 3 July 2026; the gate is a guess |
+| Class room | none | pale yellow walls with patches of damp, red window bars, brown tables on steel frames, black board, pupils and teachers | photograph of 19 March 2026 (marking of the board papers) |
+| To do there | - | write the exam, ring the bell, read the notices, carry answer papers | |
+
+Fare and tea passed, race one of two, no crash, only waiting buses stand still. Frame time 3.0/2.3 ms at the gate and in the yard against 2.4/2.2 before.
+Guesses: where on the land north of the ground it stands (the open map does not draw it), its length, the number of arches, passage and rooms.
