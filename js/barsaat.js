@@ -40,7 +40,7 @@ export function tick(dt) {
 let turn = 0; const put = [];
 /** after the picture is drawn: the mirrored one for the next, every second time */
 export function reflect(R, scene, cam, low, sky) {
-  if (!streaks) return; streaks.material.uniforms.uC.value.copy(cam.position); streaks.material.uniforms.uK.value.copy(scene.fog.color).lerp(new THREE.Color('#ffffff'), .6); wet.uClk.value = G.t % 1000;
+  wet.uClk.value = G.t % 1000; if (!streaks) return; streaks.material.uniforms.uC.value.copy(cam.position); streaks.material.uniforms.uK.value.copy(scene.fog.color).lerp(new THREE.Color('#ffffff'), .6); wet.uClk.value = G.t % 1000;
   if (low || W.room || G.wet < .03 && G.flood < .02) { wet.uMir.value = 0; return; } if (turn++ % 2) return;
   mirror(R, scene, cam, on => { if (on) { put.length = 0; const off = o => { if (o && o.visible) { o.visible = false; put.push(o); } }; for (const o of [streaks, rings, pondMesh]) off(o); for (const c of W.chunks.values()) { if (!c.group || !c.group.visible) continue; const d = Math.hypot(c.x - cam.position.x, c.z - cam.position.z); if (d > 190) off(c.group); } for (const l of W.landmarkMeshes) if (Math.hypot(l.userData.x - cam.position.x, l.userData.z - cam.position.z) > 150) off(l); } else for (const o of put) o.visible = true; });
 }

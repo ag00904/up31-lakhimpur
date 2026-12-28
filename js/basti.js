@@ -13,7 +13,7 @@ import { leafyTree } from './trees.js';
 import { qibla } from './namaz.js';
 import { namazi } from './masjid.js';
 import { hash, pick, rand, TAU } from './util.js';
-import { GARHI_OUT } from './chaurai.js';
+import { GARHI_OUT, MUKTI } from './chaurai.js';
 const P = () => G.player, say = t => G.hooks.toast(t);
 
 /** [key, drawing, a point near the plot, metres between the road edge and z = 0]; the plot faces the road from the side the point is on */
@@ -22,7 +22,7 @@ export const PLOTS = [['garhi1', stalls, -147, -1446, .5], ['garhi2', stalls, -2
 export const WET = [['hidayat1', paani, 1500, -872], ['hidayat2', paani, 1541, -917], ['hidayat3', chauk, 1533, -964, 16]];
 /** Imli Chauraha to Mela Maidan and the road past GGIC were tarred in October 2026, Garhi Road at the end of November (Amar Ujala, 1 and 27 November).
     What the streets are covered with: freshly laid asphalt, new concrete, or bare sand where the paving is gone */
-export const SURF = [['new', 14, [[703, -827], [575, -929], [413, -995], [244, -1096], [137, -1207], [9, -1316], [-166, -1455], [-485, -1712], [-600, -1808]]], ['new', 9, [[768, -539], [713, -583], [706, -589], [664, -626], [650, -640], [641, -652], [612, -695]], 1], ['cc', 9, [[857, 798], [868, 766], [884, 722], [894, 698], [923, 622]]], ['cc', 14, GARHI_OUT], ['sand', 14, [[473, -534], [377, -624], [351, -665], [303, -668], [264, -694], [211, -705], [179, -715], [152, -749], [140, -790], [92, -925], [25, -992], [-14, -1034]]]];
+export const SURF = [['new', 14, [[703, -827], [575, -929], [413, -995], [244, -1096], [137, -1207], [9, -1316], [-166, -1455], [-485, -1712], [-600, -1808]]], ['new', 9, [[768, -539], [713, -583], [706, -589], [664, -626], [650, -640], [641, -652], [612, -695]], 1], ['cc', 9, [[857, 798], [868, 766], [884, 722], [894, 698], [923, 622]]], ['cc', 14, GARHI_OUT], ['cc', 14, MUKTI], ['sand', 14, [[473, -534], [377, -624], [351, -665], [303, -668], [264, -694], [211, -705], [179, -715], [152, -749], [140, -790], [92, -925], [25, -992], [-14, -1034]]]];
 /** colour, strip of the road picture, wear (gaddha.js) */
 export const COAT = { dust: [[.36, .325, .29], 0, .5, .5], bazar: [[.24, .24, .25], 0, .5, .5], lined: [[.27, .27, .28], .5, 1, .5], four: [[.2, .2, .215], 0, .5, .5], new: [[.17, .17, .185], 0, .5, 0], cc: [[.86, .84, .8], 1.5, 2, .5], sand: [[.98, .8, .56], 0, .5, 3], kach: [[.62, .5, .355], 0, .5, 3] };
 

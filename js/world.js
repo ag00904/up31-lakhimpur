@@ -42,7 +42,7 @@ import { stationRoad } from './stationroad.js';
 import { garhiRoad } from './garhi.js';
 import { nighasanRoad } from './nighasan.js';
 import * as GL from './gali.js';
-import { paniMesh } from './geela.js';
+import { paniMesh, riverMaterial, wetBank } from './geela.js';
 import { chaiStall, CHAI_SOLIDS } from './aangan.js';
 import { golaRoad } from './gola.js';
 import { gates } from './phatak.js';
@@ -360,7 +360,7 @@ function ground(map, trees) {
       vec3 q0=texture2D(uN,vW/23.).rgb, q1=texture2D(uN,vW/137.).rgb; diffuseColor.rgb*=.72+q0.r*.3+q1.b*.26; // broad patches, then blades and clods: grass where the picture below is green, bare earth where it is not
       float green=smoothstep(-.02,.05,diffuseColor.g-diffuseColor.r+(q0.b-.5)*.16); vec3 ea=grainAt(mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.25,1.02,.8),green*.4),vW,${MAT.soil - 2},1.), nE=gN; vec3 gr=grainAt(diffuseColor.rgb,vW,${MAT.grass - 2},1.); diffuseColor.rgb=mix(ea,gr,green); if(green<.5){ gN=nE; gUv=vW*uGi[${MAT.soil - 2}].x; }`).replace('#include <normal_fragment_maps>', GRAIN_N); };
   const g = NH.openings().length ? openGround(x0 - pad, z0 - pad, w, d) : new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2).translate((x0 + x1) / 2, 0, (z0 + z1) / 2), me = new THREE.Mesh(g, m); M.ground = m; me.receiveShadow = true; W.scene.add(me); { const w = NH.ditchWater(); if (w) W.scene.add(w); }
-  const wm = new THREE.MeshPhongMaterial({ color: 0x5f7a6c, shininess: 90, specular: 0xaaa088 });
+  const wm = riverMaterial(); W.scene.add(wetBank(map.water.map(q => q.slice(0, -1))));
   for (const q of map.water) { const s = new THREE.Shape(q.map(p => new THREE.Vector2(p[0], -p[1]))), a = new THREE.Mesh(new THREE.ShapeGeometry(s).rotateX(-Math.PI / 2).translate(0, .025, 0), wm); a.receiveShadow = true; W.scene.add(a); }
   // railway
   const bal = canvas(64, 64, g => { const r = rng(2); g.fillStyle = '#8b8178'; g.fillRect(0, 0, 64, 64); for (let i = 0; i < 700; i++) { g.fillStyle = `hsl(25,8%,${30 + r() * 40}%)`; g.fillRect(r() * 64, r() * 64, 2, 2); } g.fillStyle = '#6a625a'; g.fillRect(10, 20, 44, 22); }), bt = new THREE.CanvasTexture(bal); bt.wrapT = THREE.RepeatWrapping; bt.colorSpace = THREE.SRGBColorSpace; bt.anisotropy = 4;

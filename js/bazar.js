@@ -16,6 +16,7 @@ import { PLOTS as AT_JAILROAD, LIFE as JAILROAD_LIFE, PARKED as JAILROAD_PARKED,
 import { FIXED as COLLEGE, LIFE as GICOL_LIFE, PARKED as GICOL_PARKED, spots as gicolSpots } from './gicol.js';
 import { PLOTS as AT_DRAINS, LIFE as DRAIN_LIFE, PARKED as DRAIN_PARKED, spots as drainSpots } from './khulenale.js';
 import { PLOTS as AT_NEW, LIFE as NEW_LIFE, PARKED as NEW_PARKED, spots as newSpots } from './kachcha.js';
+import { FIXED as GHAT, PLOTS as AT_GHAT, LIFE as GHAT_LIFE, PARKED as GHAT_PARKED, spots as ghatSpots } from './ghatroad.js';
 import { FIXED as YARD, LIFE as YARD_LIFE, PARKED as YARD_PARKED, spots as yardSpots } from './aangan.js';
 import { FIXED as AT_STATION, LIFE as STATION_LIFE, PARKED as STATION_PARKED, spots as stationSpots } from './steshan.js';
 import { PLOTS as AT_LRP, FIXED as MALL, LIFE as LRP_LIFE, PARKED as LRP_PARKED, spots as lrpSpots } from './lrproad.js';
@@ -79,19 +80,19 @@ export function lampPost(b, x, z, th) {
 }
 /** the two roads as points of the open map */
 export const LAMPED = [[[251, -312], [343, -393], [439, -485], [481, -528]], [[-77, -547], [-63, -534], [-10, -495], [2, -487], [61, -446], [104, -416], [130, -397], [134, -395], [166, -372], [171, -369], [200, -348], [228, -329], [251, -312]]];
-export const PLOTS = [['aryak', aryak, 447, -551, .7], ['sandook', sandook, 224, -697, 1.3], ...AT_GGIC, ...AT_BEHJAM, ...AT_LRP, ...AT_JAILROAD, ...AT_DRAINS, ...AT_NEW];
-export const FIXED = [['phal', phal, 70.5, -131.8, 1.5, 9], ['rodi', rodi, 444.2, -566, 2.39, 14], ...MALL, ...COLLEGE, ...AT_STATION, ...YARD];
+export const PLOTS = [['aryak', aryak, 447, -551, .7], ['sandook', sandook, 224, -697, 1.3], ...AT_GGIC, ...AT_BEHJAM, ...AT_LRP, ...AT_JAILROAD, ...AT_DRAINS, ...AT_NEW, ...AT_GHAT];
+export const FIXED = [['phal', phal, 70.5, -131.8, 1.5, 9], ['rodi', rodi, 444.2, -566, 2.39, 14], ...MALL, ...COLLEGE, ...AT_STATION, ...YARD, ...GHAT];
 
 export const LIFE = {
-  ...GGIC_LIFE, ...BEHJAM_LIFE, ...LRP_LIFE, ...JAILROAD_LIFE, ...GICOL_LIFE, ...STATION_LIFE, ...YARD_LIFE, ...DRAIN_LIFE, ...NEW_LIFE,
+  ...GGIC_LIFE, ...BEHJAM_LIFE, ...LRP_LIFE, ...JAILROAD_LIFE, ...GICOL_LIFE, ...STATION_LIFE, ...YARD_LIFE, ...GHAT_LIFE, ...DRAIN_LIFE, ...NEW_LIFE,
   sandook: () => crew('sandook', add => { add(1.6, -1.25, 0, { look: man({ kind: 0, shirt: '#7a8a9a' }), move: { k: 'trim', every: 4 } }); add(3.6, -2.6, 0, { look: man({ hat: 0, shirt: '#e2ddd0' }), move: { k: 'talk1', every: 9 } }); add(3.3, -.2, Math.PI, { look: lady(), move: { k: 'examine', every: 10 } }); add(4.4, 0, Math.PI, { look: man() }); }),
   phal: () => crew('phal', add => { for (const [x, i] of [[-4.4, 0], [.6, 1], [4.2, 2]]) add(x, -1.15, 0, { look: man({ hat: 0, shirt: ['#b59d7b', '#5f7f92', '#8a5a4a'][i] }), move: { k: i === 1 ? 'talk1' : 'give', every: 9, o: i * 2 } }); add(-4.9, 1.9, Math.PI, { look: lady(), move: { k: 'examine', every: 10 } }); add(.3, 1.8, Math.PI, { look: man(), move: { k: 'give', every: 12 } }); add(4.9, 1.9, Math.PI, { look: lady() }); }),
   rodi: () => crew('rodi', add => { add(6, 1.6, 1.2, { look: man({ kind: 0, hat: 0, shirt: '#4a2f38' }), move: { k: 'dig' } }); add(9.2, 1.3, -1.4, { look: man({ kind: 0, shirt: '#b3504a' }) }); add(9.9, 1.5, -1.6, { look: man({ kind: 0, shirt: '#4a6f8a' }) }); add(-4, 1.5, 2.8, { look: man({ kind: 0, hat: 3 }), move: { k: 'lift', every: 8 } }); }),
   aryak: () => crew('aryak', add => { const girl = i => lady({ shirt: i % 2 ? '#c98a3a' : '#d9c9a4', pant: '#b3702a', size: .94, role: 'studentf' }); for (const [x, z, h, i] of [[1.8, -10.8, 3.1, 0], [2.6, -9.8, -2.2, 1], [-3, -10.4, 2.8, 2], [4.2, -11.6, -1.2, 3], [-.6, .7, .6, 4], [.4, 1, -1.8, 5]]) add(x, z, h, { look: girl(i), move: i % 2 ? { k: 'talk1', every: 7, o: i } : undefined }); add(1, -6.6, 0, { ...walker('aryak', .6, 1, .5, -9.6), look: girl(1) }); add(1.4, .2, .3, { look: man({ shirt: '#8f7a4a', pant: '#8f7a4a', kind: 0 }) }); }),
 };
-export const PARKED = [['scooter', 'aryak', 4.4, .3, 1.3], ['bike', 'aryak', -4.8, .2, 1.8], ...GGIC_PARKED, ...BEHJAM_PARKED, ...LRP_PARKED, ...JAILROAD_PARKED, ...GICOL_PARKED, ...STATION_PARKED, ...YARD_PARKED, ...DRAIN_PARKED, ...NEW_PARKED];
+export const PARKED = [['scooter', 'aryak', 4.4, .3, 1.3], ['bike', 'aryak', -4.8, .2, 1.8], ...GGIC_PARKED, ...BEHJAM_PARKED, ...LRP_PARKED, ...JAILROAD_PARKED, ...GICOL_PARKED, ...STATION_PARKED, ...YARD_PARKED, ...GHAT_PARKED, ...DRAIN_PARKED, ...NEW_PARKED];
 export function spots(spot, eat, { heal, facing, pay, once, loaded }) {
-  drainSpots(spot, eat, { pay, once, loaded }); newSpots(spot, eat, { pay, once, loaded }); stationSpots(spot, eat, { heal, pay, once, loaded }); yardSpots(spot, eat, { heal, pay, once, loaded }); gicolSpots(spot, eat, { heal, pay, once, loaded }); jailroadSpots(spot, eat, { heal, pay, once, loaded }); behjamSpots(spot, eat, { heal, pay, once, loaded }); lrpSpots(spot, eat, { heal, pay, once, loaded });
+  drainSpots(spot, eat, { pay, once, loaded }); newSpots(spot, eat, { pay, once, loaded }); stationSpots(spot, eat, { heal, pay, once, loaded }); yardSpots(spot, eat, { heal, pay, once, loaded }); ghatSpots(spot, eat, { pay, once, loaded }); gicolSpots(spot, eat, { heal, pay, once, loaded }); jailroadSpots(spot, eat, { heal, pay, once, loaded }); behjamSpots(spot, eat, { heal, pay, once, loaded }); lrpSpots(spot, eat, { heal, pay, once, loaded });
   const back = k => at(k, 0, 0).h + Math.PI; eat({ ...at('phal', -3.6, 1.9), r: 1.6, look: back('phal') }, 'Eat two bananas', 10, 18, 'Two for ten, straight from the hand. Health up.'); eat({ ...at('phal', 5.9, 2), r: 1.5, look: back('phal') }, 'Eat sliced papaya', 20, 32, 'Papaya with black salt on a leaf. Health up.');
   spot({ ...at('phal', .4, 1.9), r: 1.5, label: 'Bargain for a kilo of oranges, ₹60', run() { if (G.money < 60) return say('You need ₹60'); act('buy', { face: back('phal'), partner: 'sell', at: 3.2, run() { G.money -= 60; heal(40); say(pick(['"Seventy." "Fifty." "Sixty, and I add one." Health up.', '"The municipality van came at ten. We came back at eleven." Health up.'])); } }); } });
   spot({ ...at('sandook', 5.5, -.2), r: 1.8, label: 'Look at the tin trunks', run() { act('examine', { face: back('sandook'), at: 3, len: 4.6, say: pick(['Blue with yellow roses, green with a white border. Every wedding in the district leaves with one of these.', '"Twenty-two gauge, not that thin rubbish. You can stand on it. Please do not stand on it."', 'You lift a lid. It smells of new paint and naphthalene.']) }); } });

@@ -657,3 +657,19 @@ Reports: February 2025 (paved yard and parking at the station finished), July 20
 - Fault found on the way: the queue closed the only gate for cars. It now stands beside the gate.
 - Checks: fare, delivery (three of three after the change; before it two of three failed because the scooter broke) and race pass; every place in the yard can be reached; frame in the yard 2.9 ms (before 2.5).
 - Guesses: everything that stands in the yard and where. No newcomer has tried it. A test player stood still for some seconds twice during the delivery, in the old version too; cause not found.
+
+## 45. The road from Ghosiyana to Mukti Dham, roadside transformers, river water (js/ghatroad.js, js/geela.js, 28 December 2026)
+
+Sources: a report of 22 February 2026 with two usable photographs (660 m rebuilt in concrete, 3.5 m before, 8.5 m now with interlocking bricks at both sides, inaugurated in February; no railing beside the river culvert), and a report of 7 September 2026 with three photographs (transformers right at the road; named in the city: the crossing in Hidayat Nagar, Shahpura Kothi, Ghosiyana Road; the photographs show another crossing of the district).
+
+| Feature | Before | Now | From |
+|---|---|---|---|
+| Surface and width | 7 m of worn tar | 5.5 m of concrete and 1.5 m of brick on each side for the last 660 m | report, photo; how the 8.5 m divide is taken from Garhi Road |
+| River crossing | road over a flat sheet of water | brick walls with cement tops, an older concrete bridge on piers beside it, parked motorcycles and cars | photo |
+| Start of the road | nothing | arch with a yellow board, zebra crossing, edge lines, truck, board of a medical store, sand and bricks | photo; its wording and place are guesses |
+| At the gate | nothing | stone of the opening on orange cloth without names of persons, a wood seller with scales | photo; the wood seller is a guess |
+| Transformers | only at Mela Road, Arya Kanya, a school | between two iron posts with green cables at the three named places, a spare one on a trailer at Shahpura Kothi | photo; exact spots are guesses |
+| River Ul and ponds | one flat green colour | ripples, sky at a flat angle, dark patches, sun on the waves, wet mud at the bank | common knowledge |
+
+Checks: fare, delivery and race pass; crash test 0; nobody stuck for good; every new spot can be reached; frame at the bridge 1.3 ms (before 1.0).
+Weak: the river lies level with the ground, so there is no real drop beside the road; the older bridge cannot be walked on; that this is the road of the report rests on the gate of Mukti Dham, whose spot beside the river was itself a guess and now fits the photograph.

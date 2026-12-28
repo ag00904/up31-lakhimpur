@@ -39,6 +39,21 @@ export function paniMesh(L) {
       #include <opaque_fragment>`); }; }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(L.pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(L.pos.map((_, i) => i % 3 === 1 ? 1 : 0), 3)); g.setAttribute('aR', new THREE.Float32BufferAttribute(L.rad, 1)); const m = new THREE.Mesh(g, drain); m.receiveShadow = true; m.renderOrder = 2; return m;
 }
+/** the Ul and the ponds: olive brown water with slow ripples, the sky at a flat angle, darker where trees stand in it, sun on the waves */
+export const toSun = new THREE.Vector3(.4, .6, .3);
+export function riverMaterial() {
+  const m = new THREE.MeshLambertMaterial({ color: '#ffffff' }); m.onBeforeCompile = s => { Object.assign(s.uniforms, wet, { uSun: { value: toSun } }); vertex(s);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + HEAD + 'uniform vec3 uSun;' + BODY + `float rN(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(wH(i),wH(i+vec2(1.,0.)),f.x),mix(wH(i+vec2(0.,1.)),wH(i+1.),f.x),f.y); }`).replace('#include <opaque_fragment>', `vec2 g=vWt.xz; vec3 T=cameraPosition-vWt; float d=length(T); vec3 V=T/d; vec2 q=g+vec2(rN(g*.21),rN(g*.21+9.))*3.2+vec2(rN(g*.9+3.),rN(g*.9+5.))*1.1; vec2 b=(wWave(q*1.3)*.5+wWave(q.yx*3.1+2.)*.34)*.05/(1.+d*.03)+(wWave(g*6.3+uClk*.4)+wWave(g.yx*9.7-uClk*.3))*.0065/(1.+d*.12); b+=(vec2(rN(g*.7+uClk*.2),rN(g*.7+7.-uClk*.17))-.5)*.05;
+      vec3 N=normalize(vec3(b.x,1.,b.y)); float fr=pow(1.-clamp(dot(V,N),0.,1.),4.4); vec3 none=${FOGC} vec3 lit=outgoingLight; float mud=rN(g*.09)*.6+rN(g*.31)*.4; vec3 wa=lit*mix(vec3(.045,.052,.028),vec3(.078,.074,.042),mud); float tr=smoothstep(.42,.66,rN(vec2(g.x*.11,g.y*.11)+b*6.)); vec3 sky=none*mix(vec3(.4,.43,.43),vec3(.12,.15,.1),tr);
+      wa=mix(wa,sky,.05+.78*fr); wa*=1.+clamp((b.x+b.y)*9.,-.3,.45); vec3 H=normalize(V+normalize(uSun)); float gl=pow(max(dot(N,H),0.),420.); wa+=lit*gl*1.6; outgoingLight=wa;
+      #include <opaque_fragment>`); }; return m;
+}
+/** the wet edge of a bank: L is a closed line of points, dark mud that fades to both sides */
+export function wetBank(lines) {
+  const pos = [], col = [], idx = []; for (const L of lines) { let ar = 0; for (let i = 0; i < L.length; i++) { const a = L[i], c = L[(i + 1) % L.length]; ar += a[0] * c[1] - c[0] * a[1]; } const o = Math.sign(ar) || 1, n = L.length, base = pos.length / 3;
+    for (let i = 0; i <= n; i++) { const p = L[i % n], a = L[(i + n - 1) % n], c = L[(i + 1) % n], tx = c[0] - a[0], tz = c[1] - a[1], l = Math.hypot(tx, tz) || 1, nx = tz / l * o, nz = -tx / l * o; for (const [d, al] of [[2.4, 0], [.5, .42], [-.3, .66], [-1.7, 0]]) { pos.push(p[0] + nx * d, .034, p[1] + nz * d); col.push(.2, .165, .11, al); } if (i < n) for (let k = 0; k < 3; k++) { const q = base + i * 4 + k; o > 0 ? idx.push(q, q + 4, q + 1, q + 1, q + 4, q + 5) : idx.push(q, q + 1, q + 4, q + 1, q + 5, q + 4); } } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((_, i) => i % 3 === 1 ? 1 : 0), 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 4)); g.setIndex(idx); const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 })); m.receiveShadow = true; m.renderOrder = 1; return m;
+}
 /* ---------- the mirrored view ---------- */
 const S = { rt: null, cam: null }, plane = new THREE.Plane(), v4 = new THREE.Vector4(), q4 = new THREE.Vector4(), v3 = new THREE.Vector3(), t3 = new THREE.Vector3(), rot = new THREE.Matrix4();
 /** draws the street upside down as seen by cam; hide(true) puts away what is not needed in it */
