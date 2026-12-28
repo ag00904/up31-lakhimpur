@@ -174,10 +174,9 @@ repair: Maruti Suzuki Arena; Mahindra First|Choice Wheels
 @ LRP Road | -524,1148 -97,1510 324,1913 617,2092 1347,2176
 repair: Singh Honda; Mosaram Hero; Mosaram Ford; Lakhimpur Suzuki; Sharma Car Sales; AVR Group
 food: Buns N Fries; The Harsh Restaurant
-general: Puneet General Store; Kisan Sewa Kendra; Ursa Commercial; Jeevan & Company; M/s Aradhya Enterprises
+general: Puneet General Store; Ursa Commercial; Jeevan & Company; M/s Aradhya Enterprises
 mobile: New India Electrical
 general: Narendra General Merchant; Hari Om Traders
-food: Garam Masala|Fun Mall
 @ Sitapur Road | -3,65 -207,462 -236,553 -343,796 -524,1148
 general: Pets World; Maa Gayatri General Store; Verma Sanitary & Hardware; Shreya Departmental Store; Shakti General Store; Hariom Traders|& Enterprise
 mobile: Samraat Computers; Haier India; Akash Mobile; Ambika Electricals; Epson Service Center; Om Shanti Electricals; Triveni Computers; Shubh Mobile

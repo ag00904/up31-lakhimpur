@@ -524,3 +524,17 @@ Fare, tea and race jobs passed, no vehicles stuck, no crashes, frame time as bef
 
 Fare and tea jobs passed, the race one of two: once a rival was faster. No crash, no stuck traffic, frame time as before.
 Not shown because not known to be done: 200 lights along the canal road (approved in March 2026). Missing: photographs of Behjam Road itself, its overbridge (a report of February 2026 names one) as a separate thing from the flyover at Chhauchh.
+
+## 32. LRP Road between LRP Chauraha and Rajapur (js/lrproad.js)
+
+| Feature | Before | Now | From |
+|---|---|---|---|
+| Funn Mall | a name on an ordinary house | gate, car park, lobby with ticket counter and food counter, cinema hall with a running screen and seats; a film can be watched | name, place and footprint (34 x 21 m) from the open map; front, colours and inside are guesses |
+| Hotel Landmark Royale | a name on a house | five floors beside the mall, a room until morning | name and place from the map, "beside the mall" from hotel listings; the look and the price are guesses |
+| US Bajaj, Goyal Autocars / Renault | names on houses | two showrooms with vehicles inside and out, prices can be asked | names and places from the map; the look is a guess |
+| Ajmani's | a name on a house | open restaurant with counter, tables, cots outside | name and place from the map; the look is a guess |
+| Kisan Sewa Kendra | a name on a house | filling station with canopy, petrol, air and glass wiping | the name is real, the plot and the look are guesses |
+| Lane beside the mall | passed through the car park as a row of houses | runs through the gate, with hotel on the left and mall on the right | the lane is on the map; the gate over it is a guess |
+
+Fare, tea and race passed, no crash, no stuck traffic, every room reached on foot. Frame time 1.4/1.2/1.1 ms against 1.1/1.1/0.9 before, because about 30 more vehicles stand there.
+Still weak: no photograph of this road could be opened. The other dealers on the road (Mahindra, Hyundai, TVS), Mahipal Dhaba and Hotel Elite Inn are still only names on houses.
