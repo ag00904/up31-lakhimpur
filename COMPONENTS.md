@@ -538,3 +538,17 @@ Not shown because not known to be done: 200 lights along the canal road (approve
 
 Fare, tea and race passed, no crash, no stuck traffic, every room reached on foot. Frame time 1.4/1.2/1.1 ms against 1.1/1.1/0.9 before, because about 30 more vehicles stand there.
 Still weak: no photograph of this road could be opened. The other dealers on the road (Mahindra, Hyundai, TVS), Mahipal Dhaba and Hotel Elite Inn are still only names on houses.
+
+## 33. Jail Road, from the crossing at Lohia Bhawan to the Medical College (js/jailroad.js)
+
+| Feature | Before | Now | From |
+|---|---|---|---|
+| Trees | a few before the jail | 53 old shade trees on both sides, forked trunks, crowns that meet over the road, spotted shade | two photographs of 28 April 2025 |
+| Walls | open sand | 48 pieces of four metres: a white wall with green corrugated sheets, or a bare plastered wall with stems and creepers behind it; six gates | the same photographs; which wall stands where is a guess |
+| Edge of the road | bare sand | footpath with a worn black and yellow kerb, pale line on the tar, dry leaves, new round sewer covers, the yellow police barrier pushed aside | the same photographs; the sewer works of April 2025 are over |
+| Health office (CMO) | missing | white, two floors, broad red bands, barred windows; before it the health officers in white coats sitting under umbrellas; hall with counter inside | photograph of 7 September 2026. That it is on this road: report of April 2025. The plot and the hall are guesses |
+| Malaria office | missing | one low building, blood check, fogging gun | the report names it on this road; the look is a guess |
+| To do there | - | medical certificate, sit with the health workers, blood check, fog the drain | |
+
+Fare, tea and race passed, no crash, no stuck traffic, every room reached on foot. Frame time 1.8/2.2/2.1 ms against 1.4/1.7/2.1 before.
+Still missing: immunisation office, TB hospital and electricity department, which the report also names on this road, and Lohia Bhawan itself. The Government Inter College (yellow walls, red bands, brick arches; photographs of 9 June 2026) still has only its ground and gate.
