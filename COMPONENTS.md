@@ -814,3 +814,14 @@ Weak: the motorcycles of a part of town vanish at the same moment if the player 
 Every series has an I or an O. India never gives those letters out, so no number belongs to a real person.
 Checks: crash test 0; one more drawing call; speed as before.
 Weak: rows of parked motorcycles along the shops still have blank plates; government and police vehicles have ordinary numbers.
+
+## 56. Main Road and Hospital Road, second look at the photographs (js/core.js, js/gaddha.js, js/number.js, js/world.js, 28 December 2026)
+
+| Feature | Before | Now | From |
+|---|---|---|---|
+| Small mazar on Hospital Road | a big tree stood in front of it | open to the street | photo, November 2026 |
+| Road before stalls and in the bazaar | dry everywhere | dark patches of thrown water with arms running off | photo; which stall is a guess |
+| Two-wheelers in rows along the shops | blank plates, all facing the road | numbers on the rear plates; six in ten stand nose to the shop | photo; the share is a guess |
+
+Checks: crash test 0; the fare mission passes; about 15 more drawing calls.
+Weak: the motorcycles before the red showroom still all face the road.

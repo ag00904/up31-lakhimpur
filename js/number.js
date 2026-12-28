@@ -14,9 +14,16 @@ function atlas() {
     if (r() < .45) { g.globalAlpha = .16 + r() * .2; g.fillStyle = '#6b5636'; for (let j = 0; j < 9; j++) { const q = 4 + r() * 16; g.beginPath(); g.ellipse(x + r() * w, y + 64 - r() * 18, Math.min(q, 18), q * .4, 0, 0, 7); g.save(); g.clip(); g.fillRect(x, y, w, 64); g.restore(); } g.globalAlpha = 1; } } } // dust from the road
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
+let tex = null; const picture = () => tex ||= atlas(), NIGHT = s => { s.uniforms.uNight = uniforms.uNight; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNight;').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += diffuseColor.rgb * uNight * .06;'); };
+/** plates that stand still: the rows of two-wheelers along the shops. quad(o, kind, x, z, th) adds the rear plate of one to a flat mesh */
+let still = null; export const stillPlates = () => { if (!still) { still = new THREE.MeshLambertMaterial({ map: picture() }); still.onBeforeCompile = NIGHT; } return still; };
+export function quad(o, kind, x, z, th) {
+  const [y, back] = kind === 'moto' ? [.53, .945] : [.4, .85], [row, n] = KIND.white2, i = (Math.abs(Math.round(x * 31 + z * 17)) * 7) % n, u = i % 16 / 16, v = 1 - (row + (i >> 4) + 1) / 16, c = Math.cos(th), s = Math.sin(th), b0 = o.pos.length / 3;
+  for (const [a, e] of [[1, 0], [-1, 0], [-1, 1], [1, 1]]) { const X = a * .1, Y = y - .05 + e * .1; o.pos.push(x + X * c - back * s, Y, z - X * s - back * c); o.nor.push(-s, 0, -c); o.uv.push(u + (a < 0 ? 1 / 16 : 0), v + e / 16); o.col.push(1, 1, 1); } o.idx.push(b0, b0 + 1, b0 + 2, b0, b0 + 2, b0 + 3);
+}
 export class Plates {
   constructor(scene, cap = 520) {
-    const m = new THREE.MeshLambertMaterial({ map: atlas() }), g = new THREE.PlaneGeometry(1, 1); this.cell = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4).setUsage(THREE.DynamicDrawUsage); g.setAttribute('aCell', this.cell);
+    const m = new THREE.MeshLambertMaterial({ map: picture() }), g = new THREE.PlaneGeometry(1, 1); this.cell = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4).setUsage(THREE.DynamicDrawUsage); g.setAttribute('aCell', this.cell);
     m.onBeforeCompile = s => { s.uniforms.uNight = uniforms.uNight; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aCell;').replace('#include <uv_vertex>', '#include <uv_vertex>\nvMapUv = aCell.xy + uv * aCell.zw;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNight;').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += diffuseColor.rgb * uNight * .2;'); }; // the plate lamp
     this.cap = cap; this.n = 0; this.me = new THREE.InstancedMesh(g, m, cap); this.me.frustumCulled = false; this.me.count = 0; scene.add(this.me); this.l = new THREE.Matrix4(); this.m = new THREE.Matrix4(); this.q = [new THREE.Quaternion(), new THREE.Quaternion(0, 1, 0, 0)]; this.p = new THREE.Vector3(); this.s = new THREE.Vector3();
   }
