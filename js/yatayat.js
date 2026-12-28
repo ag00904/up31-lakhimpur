@@ -8,7 +8,7 @@ import { holesNear } from './gaddha.js';
 import { clamp, angDiff, hash, dist } from './util.js';
 const TOWN = { x: 250, z: -500, r: 1150 }, inTown = p => Math.hypot(p.x - TOWN.x, p.z - TOWN.z) < TOWN.r, built = p => inTown(p) || p.x > -20 && p.x < 260 && p.z < -1300 /* Nighasan Road: rows of shops to the edge of the map */ || p.x > 580 && p.x < 1400 && p.z > 200 && p.z < 2200 /* Kheri Road */, between = (h, a, b) => a < b ? h >= a && h < b : h >= a || h < b;
 /* ---------- who is on the road ---------- */
-const BASE = { bike: 22, bullet: 5, scooter: 12, erick: 17, auto: 7, hatch: 5, wagonr: 4, sedan: 3.5, suv: 4, tractor: 1.6, truck: 1.4, bus: 1, bus2: .8 };
+const BASE = { bike: 22, bullet: 5, scooter: 12, erick: 24, auto: 2.5, hatch: 5, wagonr: 4, sedan: 3.5, suv: 4, tractor: 1.6, truck: 1.4, bus: 1, bus2: .8 };
 /** a kind of vehicle for this road at this hour. Heavy ones stay out of the town from half past eight in the morning to nine in the evening */
 export function kind(e, at) {
   const h = G.clock, town = inTown(at), day = between(h, 8.5, 21), night = between(h, 21.5, 5.5), school = between(h, 7, 8.2) || between(h, 12.4, 13.6), m = { ...BASE }; if (town && day) { m.truck = 0; m.tractor = .25; } if (!town) { m.truck = 3; m.tractor = 4; m.erick = 8; } if (night) { m.truck *= town ? 3 : 2.4; m.erick = 2.5; m.auto = 2; m.scooter = 4; } if (school) { m.erick *= 1.4; m.scooter *= 1.5; m.bus2 = 2.6; }
@@ -54,7 +54,7 @@ const STANDS = [['Sankata Devi', -81, -545, 7], ['the station', -22, -361, 6], [
 function build() {
   slots = []; STANDS.forEach(([name, x, z, n], i) => { const n0 = nearestRoad(x, z, 1, 40, 0); if (!n0) return; const nodes = [n0.e.u, n0.e.v].sort((a, b) => Math.hypot(W.nodes[a].x - x, W.nodes[a].z - z) - Math.hypot(W.nodes[b].x - x, W.nodes[b].z - z)), node = nodes[0], S = { name, x, z, L: [] }; const E = W.adj[node].filter(e => !e.deck && e.rank >= 2 && e.w >= 6 && !W.dual.has(e));
     for (let s = 11; s < 46 && S.L.length < n; s += 1.75) for (const e of E) for (const sd of e.w < 9 ? [hash(e.id) < .5 ? 1 : -1] : [1, -1]) { if (S.L.length >= n || s > e.len - 9 || hash(e.id * 3 + sd + i) < .35) continue; const a = along(e, e.u === node ? s : e.len - s), o = (e.w / 2 - .55) * sd, X = a.x + Math.cos(a.h) * o, Z = a.z - Math.sin(a.h) * o, way = sd > 0 ? a.h : a.h + Math.PI, h = way - (.55 + hash(s + i) * .35); // left of the road: nose turned in towards the middle
-      if (solidAt(X, Z, .5, .75) || solidAt(X + Math.sin(h) * 1.1, Z + Math.cos(h) * 1.1, .5, .5) || solidAt(X - Math.sin(h) * 1.1, Z - Math.cos(h) * 1.1, .5, .5) || S.L.some(q => Math.hypot(q.x - X, q.z - Z) < 1.65)) continue; const near = nearestRoad(X, Z, 0, 20, 0); if (near && near.e !== e && near.d < near.e.w / 2 + .5) continue; S.L.push({ x: X, z: Z, h, e, dir: sd > 0 ? 1 : -1, s: e.u === node ? s : e.len - s, t: hash(s * 7 + i) < .78 ? 'erick' : 'auto' }); }
+      if (solidAt(X, Z, .5, .75) || solidAt(X + Math.sin(h) * 1.1, Z + Math.cos(h) * 1.1, .5, .5) || solidAt(X - Math.sin(h) * 1.1, Z - Math.cos(h) * 1.1, .5, .5) || S.L.some(q => Math.hypot(q.x - X, q.z - Z) < 1.65)) continue; const near = nearestRoad(X, Z, 0, 20, 0); if (near && near.e !== e && near.d < near.e.w / 2 + .5) continue; S.L.push({ x: X, z: Z, h, e, dir: sd > 0 ? 1 : -1, s: e.u === node ? s : e.len - s, t: hash(s * 7 + i) < .92 ? 'erick' : 'auto' }); }
     slots.push(S); }); return slots;
 }
 export const stands = () => slots || build();
@@ -64,6 +64,10 @@ export function wait(P, make, seen, warp) {
 }
 /** one that waits at a stand: goes when somebody has got in, or now and then because somebody further on waved */
 export function standing(v, dt) { if (v.pax || Math.random() < dt * .006) { if ((v.goT = (v.goT ?? 1.2) - dt) <= 0) { v.lat = v.e.w / 2 - .6; v.stand = null; v.stopT = 0; v.goT = undefined; } } v.f = v.vx = v.vz = 0; return !!v.stand; }
+/** the others in a shared rickshaw. It leaves when it is full or nearly, so most that are under way have somebody on the middle bench */
+export function company(v, look) {
+  if (!v.co) { const n = v.stand ? Math.random() * 1.7 | 0 : between(G.clock, 6, 21.5) ? Math.random() * 3.7 | 0 : Math.random() * 1.6 | 0; v.co = Array.from({ length: n }, look); } return v.co;
+}
 /** two turned boxes, a palm's width apart: does v at x, z with heading h stand inside o? */
 function inside(v, x, z, h, o) {
   const s = Math.sin(h), c = Math.cos(h), L = v.T.len / 2, B = v.T.wid / 2, dx = o.x - x, dz = o.z - z, l = o.T.len / 2 + .04, b = o.T.wid / 2 + .04, S = Math.sin(o.h), C = Math.cos(o.h), q = Math.abs(s * S + c * C), r = Math.abs(s * C - c * S);

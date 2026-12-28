@@ -565,3 +565,11 @@ Still missing: immunisation office, TB hospital and electricity department, whic
 
 Fare and tea passed, race one of two, no crash, only waiting buses stand still. Frame time 3.0/2.3 ms at the gate and in the yard against 2.4/2.2 before.
 Guesses: where on the land north of the ground it stands (the open map does not draw it), its length, the number of arches, passage and rooms.
+
+## 35. E-rickshaws (28 December 2026)
+Looked at: news photographs taken in Lakhimpur in August 2026 (Gandhi Vidyalaya, Hospital Road) and reports of 2026: 14,780 registered, about 7,000 in the town, no stands of their own, they wait at the roadside near Sankata Devi, the station and the Dharamshala crossing.
+What was wrong: a flat box with a fringe of flags, red benches, one passenger at most, the driver with his hands on his knees, and too many yellow and green autos, which none of the photographs show.
+Now: exposed fork between two pressed leg shields, name band, raked screen with red and white tape, rack, black benches face to face, bars and the spare wheel at the back, green number plate. Two versions (painted roof with steel pipes, black roof with painted pipes), mostly red. Up to four passengers. A driver at a stand waits until the benches fill. Whoever takes one by force sees the passengers jump out. Hands on the handlebar in rickshaws and autos. Autos are now rare.
+Guesses: how many ride at which hour, the share of colours, how rare autos are.
+Weak: every vehicle of a version has the same name on it, the screen has no glass, the plates carry no numbers.
+Checks: fare, chai and race pass, traffic moves as before (82, 89, 86, 69 % against 89, 79, 78, 65 %), frame time unchanged (2.6, 1.7, 1.7 ms against 2.6, 1.8, 1.8).

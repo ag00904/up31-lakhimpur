@@ -9,6 +9,7 @@ const BELL = [HD, -.1, .3, .27, .05, .92, .35, .2, -.2, .95], BELL2 = [HD, -.09,
 const FL = [FLOOR, -.17, .045, .66, .1, 0, 1, 0, -1, 0], GRAB = [FLOOR, -.27, .16, .4, .5, -.4, .75, 1, 0, 0], HOLD = [CH, -.2, -.1, .34, .55, .1, .8, 1, .2, 0], HEAD = [HD, -.2, .13, .06, .45, .75, .3, .9, .3, 0], BOOK = [CH, -.1, -.14, .3, .25, .35, .9, .1, .9, -.3], LEAF = [CH, .06, -.08, .3, .3, .2, .9, -.3, -.9, 0];
 const WARM = [CH, -.13, -.26, .4, .05, -.1, 1, .05, -1, .1], WARM2 = [CH, -.15, -.2, .43, .05, .1, 1, .05, -1, .2], NAMR = [CH, -.03, .05, .27, .12, .93, .34, 1, 0, 0];
 const FOLD = [CH, -.12, -.12, .22, .95, 0, .3, 0, 0, -1];
+const GRIP = [HIP, -.37, .2, .33, .35, -.25, .9, .1, -.9, -.35];
 const DUA = [CH, -.075, -.03, .27, .1, .6, .78, .1, .62, -.78], SHIN = [HIP, -.15, -.4, .17, .05, -.8, .6, .2, -.2, -1];
 const REACH = [HD, -.1, .36, .06, .1, 1, .05, 1, 0, 0], GUN = [HD, -.08, -.14, .2, .5, -.2, .8, 1, .1, 0], GUN2 = [HD, .02, -.13, .52, .3, .3, .9, .2, .9, 0], UP1 = [HD, -.2, .24, .16, .1, .95, .3, .3, 0, 1], UP2 = [HD, -.1, .34, .2, .4, .8, .4, -.3, 0, 1], SIDE = [CH, -.42, .02, .22, -.7, .35, .5, 0, .7, .6];
 /** k: length, loop, keys [time, state]; state: b bend, n nod (down is +), y turn, kn kneel, low sit back on the heels, cr crouch, x legs crossed on the floor, L and R arms, h what the right hand holds, g the left */
@@ -27,6 +28,8 @@ export const MOVES = {
   // bending down to somebody on the ground, and walking off with a hand on the sore hip
   tend: { k: 2.4, loop: 1, f: [[0, { cr: 1, b: .55, n: .3, L: KNEE, R: [CH, -.05, -.3, .42, .1, -.5, .85, .3, -.9, 0] }], [1.2, { cr: 1, b: .62, n: .35, y: .1, L: KNEE, R: [CH, .02, -.34, .46, .1, -.6, .8, .3, -.9, 0] }], [2.4, { cr: 1, b: .55, n: .3, L: KNEE, R: [CH, -.05, -.3, .42, .1, -.5, .85, .3, -.9, 0] }]] },
   sore: { k: 1.3, loop: 1, f: [[0, { b: .2, n: .15, y: .05, R: [HIP, -.17, .1, -.02, .3, -.8, .2, 1, 0, 0] }], [.65, { b: .3, n: .2, y: -.05, R: [HIP, -.17, .1, -.02, .3, -.8, .2, 1, 0, 0] }], [1.3, { b: .2, n: .15, y: .05, R: [HIP, -.17, .1, -.02, .3, -.8, .2, 1, 0, 0] }]] },
+  // both hands on the handlebar of a rickshaw
+  steer: { k: 4, loop: 1, f: [[0, { L: GRIP, R: GRIP, b: .1 }], [4, { L: GRIP, R: GRIP, b: .1 }]] },
   namaste: { k: 2.6, f: [[0, {}], [.5, { L: NAM, R: NAM, b: .05 }], [1.1, { L: NAM, R: NAM, b: .28, n: .3 }], [1.7, { L: NAM, R: NAM, b: .1 }], [2.6, {}]] },
   // bell with the right hand, folded hands, down on the knees, forehead to the floor, up again
   pray: { k: 13, bell: [.75, 1.35], f: [[0, {}], [.6, { R: BELL, n: -.25 }], [.8, { R: BELL2, n: -.25 }], [1.05, { R: BELL, n: -.25 }], [1.4, { R: BELL2, n: -.25 }], [1.7, { R: BELL, n: -.1 }], [2.4, { L: NAM, R: NAM }], [3, { L: NAM, R: NAM, b: .12, n: .35 }], [4.6, { L: NAM, R: NAM, b: .14, n: .4 }], [5.6, { L: NAM, R: NAM, kn: 1, b: .15 }], [6.2, { L: NAM, R: NAM, kn: 1, low: 1, n: .2 }], [7.1, { L: FL, R: FL, kn: 1, low: 1, b: 1.3, n: .35 }], [8.7, { L: FL, R: FL, kn: 1, low: 1, b: 1.34, n: .4 }], [9.7, { L: NAMH, R: NAMH, kn: 1, low: 1, n: .3 }], [11, { L: NAMH, R: NAMH, kn: 1, low: 1, n: .3 }], [11.7, { L: KNEE, R: KNEE, kn: 1, b: .3 }], [12.4, { b: .15 }], [13, {}]] },
