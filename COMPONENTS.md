@@ -419,3 +419,17 @@ The bank buildings, coloured houses and buses were already built after this phot
 | Houses | many side walls to the street | more shop fronts to the street | the photograph shows shops on both sides; which house has one is a guess |
 
 Traffic was watched for a minute at the culvert: nothing fell in or got stuck. Still missing: the cinema that gives the crossing its other name (no picture found), covers over other drains, falling accidents of others.
+
+## 24. Sitapur Road and LRP Chauraha
+
+| Feature | Before | Now | From |
+|---|---|---|---|
+| Width, lines | 10 m, edge lines, dashes | unchanged | photograph of October 2026 agrees |
+| Poles | grey concrete ones | also rust-red iron ones, banded red and white at the foot, with diamond boards | photographs of July and October 2026 |
+| Edge | bare sand | sand, drain, trees, parked cars, barrows of vegetables with sellers, cartons and panes of glass before shops, two school boards on posts | photograph of October 2026 shows each once; the places are a guess |
+| Cabin | none | six-sided, red foot, pointed blue and white roof | the same photograph; its use is not known, its place is a guess |
+| LRP Chauraha | service roads empty | trucks and buses standing beside service roads and highway, some under repair with tyres and tools around | report of June 2026; the number and places are a guess |
+| Lamps of the LRP flyover | lit | dark | report of September 2026: cable failed, new one ordered. Whether it has been repaired since is not known |
+
+The test player won two of four races here (one of one on the version before); a loss came from missing a turn east of LRP. Still missing: the designer lamps planned from the Punjabi Colony gate to the edge of the town
+(report of October 2026, no picture that they stand yet), goats, loaders on three wheels, pink houses with rounded balconies.

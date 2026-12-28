@@ -38,7 +38,7 @@ export function bridgePiece(b, sign, { at, open, piers, stalls, len, ground }, s
 
 /** The stretch s0..s1 of a highway flyover, after news photos of the one at Rajapur (June 2026): pale blue concrete, wide pier caps with
  *  upright ends, deep girders, a drain pipe, a wind screen on the parapet and black and white barriers along the service roads. */
-export function flyoverPiece(b, sign, { at, open, piers, len, gap, half: H }, s0, s1, o) {
+export function flyoverPiece(b, sign, { at, open, piers, len, gap, half: H, dark }, s0, s1, o) {
   const P = (q, l, y) => [q.x + Math.cos(q.h) * l - o.x, y, q.z - Math.sin(q.h) * l - o.z], step = 2.5, n = Math.round((s1 - s0) / step), C = '#b9c2cc', S = '#98a5b6', D = '#7f8da0', G = '#a9b5c4', W = '#dfe2e2';
   const strip = (a, c, l0, y0, l1, y1, col, g) => b.quad(P(a, l0, a.y + y0), P(c, l0, c.y + y0), P(c, l1, c.y + y1), P(a, l1, a.y + y1), col, 0, g), flat = (a, c, l0, y0, l1, y1, col) => b.quad(P(a, l0, y0), P(c, l0, y0), P(c, l1, y1), P(a, l1, y1), col);
   const put = (q, l, fn) => { const keep = b.base.clone(), p = P(q, l, 0); b.at(p[0], 0, p[2], q.h); fn(); b.base = keep; };
@@ -65,7 +65,7 @@ export function flyoverPiece(b, sign, { at, open, piers, len, gap, half: H }, s0
     for (const e of [-1, 1]) { b.quad([e * 3.6, y0, -1], [e * 3.6, y0, 1], [e * w, y1 - .55, 1], [e * w, y1 - .55, -1], S); b.quad([e * w, y1 - .55, -1], [e * w, y1 - .55, 1], [e * w, y1, 1], [e * w, y1, -1], C); b.box(.5, 1.15, 2, e * (w - .25), y1, 0, C); } b.quad([-3.6, y0, -1], [3.6, y0, -1], [3.6, y0, 1], [-3.6, y0, 1], S); b.quad([-w, y1, -1], [w, y1, -1], [w, y1, 1], [-w, y1, 1], S);
     for (const g of [-4.9, -2.45, 0, 2.45, 4.9]) b.box(.7, .14, 1.4, g, y1, 0, D);
     const r = hash(s); for (const e of [-1, 1]) if (hash(s * 1.3 + e) < .6) { b.box(.05, .75, .55, e * 3.58, 1.3 + r, -.2, r < .5 ? '#c23b2e' : '#e3bf2a'); b.box(.06, .3, .4, e * 3.58, 1.5 + r, -.2, '#f0ece0'); } if (r < .5) b.box(1.3, .8, .05, 2.6, 1.6, .77, '#d6b52a'); }); }
-  for (let s = Math.ceil(s0 / 30) * 30; s < s1; s += 30) { const q = at(s); if (q.y < .3) continue; for (const d of [-1, 1]) put(q, d * (H + .02), () => { const y = q.y; b.cyl(.09, .06, 7.4, 0, y + .5, 0, '#8f999e', { seg: 6 }); b.box(1.9, .07, .07, -d * .9, y + 7.8, 0, '#8f999e'); b.box(.75, .09, .26, -d * 1.9, y + 7.72, 0, '#fff0c0', { glow: 1, bottom: true }); }); }
+  for (let s = Math.ceil(s0 / 30) * 30; s < s1; s += 30) { const q = at(s); if (q.y < .3) continue; for (const d of [-1, 1]) put(q, d * (H + .02), () => { const y = q.y; b.cyl(.09, .06, 7.4, 0, y + .5, 0, '#8f999e', { seg: 6 }); b.box(1.9, .07, .07, -d * .9, y + 7.8, 0, '#8f999e'); b.box(.75, .09, .26, -d * 1.9, y + 7.72, 0, dark ? '#a9adac' : '#fff0c0', { glow: dark ? 0 : 1, bottom: true }); }); }
   // striped noses where the ramps begin
   for (const [s, f] of [[30, Math.PI], [len - 30, 0]]) if (s >= s0 && s < s1) for (const d of [-1, 1]) put(at(s), d * (H + .4), () => { for (let i = 0; i < 4; i++) b.box(.9, .3, .1, 0, .5 + i * .3, Math.cos(f) * .4, i % 2 ? '#f0c22a' : '#1d1e20'); b.cyl(.05, .05, 1.8, 0, 0, 0, '#777', { seg: 5 }); });
 }
