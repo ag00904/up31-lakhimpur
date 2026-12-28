@@ -11,7 +11,7 @@ export const rand = (a = 1, b) => b === undefined ? Math.random() * a : a + Math
 export const pick = a => a[Math.random() * a.length | 0];
 export function rng(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
-const _c = new THREE.Color(), _m = new THREE.Matrix4(), _n = new THREE.Matrix3(), _v = new THREE.Vector3();
+const _c = new THREE.Color(), _m = new THREE.Matrix4(), _m2 = new THREE.Matrix4(), _n = new THREE.Matrix3(), _v = new THREE.Vector3();
 
 /** Collects coloured primitives into one flat-shaded mesh. Extra attribute aFx = (paint mask, glow at night). */
 export class Batch {
@@ -25,11 +25,19 @@ export class Batch {
     this.mt.push(this.mat);
   }
   /** everything drawn inside f is made of the named surface: see MAT in grain.js */
-  of(name, f) { const k = this.mat; this.mat = MAT[name]; f(); this.mat = k; return this; }
+  of(name, f) { const k = this.mat, n = this.pos.length; this.mat = MAT[name]; f(); this.mat = k; if ((name === 'sheet' || name === 'cloth') && this.pos.length > n) this.awning(n); return this; }
+  /** a bulb hanging on its wire; the ground below it is lit in the evening */
+  bulb(x, y, z) { this.box(.012, .22, .012, x, y + .12, z, '#17181a'); this.box(.085, .12, .085, x, y, z, '#f4f7ff', { glow: 1, bottom: true }); }
+  /** whoever sells under a sheet or an awning hangs up a bulb: one every four metres, except where one hangs already */
+  awning(n) {
+    const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9], P = this.pos; for (let i = n; i < P.length; i++) { const k = i % 3; if (P[i] < lo[k]) lo[k] = P[i]; if (P[i] > hi[k]) hi[k] = P[i]; }
+    const w = hi[0] - lo[0], d = hi[2] - lo[2], L = Math.max(w, d); if (L < 1.7 || Math.min(w, d) < .8 || lo[1] < 1.75 || hi[1] > 4.2 || hi[1] - lo[1] > 1.3) return;
+    const keep = this.base, m = Math.max(1, Math.round(L / 4)), y = lo[1] - .16; this.base = new THREE.Matrix4(); for (let i = 0; i < m; i++) { const t = (i + .5) / m, x = w > d ? lo[0] + w * t : (lo[0] + hi[0]) / 2, z = w > d ? (lo[2] + hi[2]) / 2 : lo[2] + d * t; if (!(this.lamps || []).some(l => Math.hypot(l[0] - x, l[2] - z) < 2.5)) this.bulb(x, y, z); } this.base = keep;
+  }
   quad(a, b, c, d, col, p, g) { this.tri(a, b, c, col, p, g); this.tri(a, c, d, col, p, g); }
   /** box centred on x,z standing on y; top can be narrowed by tx,tz and shifted by sz */
   box(w, h, d, x, y, z, col, o = {}) {
-    const { paint = 0, glow = 0, tx = 1, tz = 1, sz = 0, bottom = false, ry = 0 } = o; const a = w / 2, b = d / 2, A = a * tx, B = b * tz;
+    const { paint = 0, glow = 0, tx = 1, tz = 1, sz = 0, bottom = false, ry = 0 } = o; if (glow >= .9 && bottom && Math.max(w, h, d) < 1) this.lamp(x, y, z, Math.max(w, d), col); const a = w / 2, b = d / 2, A = a * tx, B = b * tz;
     const p = [[x - a, y, z - b], [x + a, y, z - b], [x + a, y, z + b], [x - a, y, z + b], [x - A, y + h, z - B + sz], [x + A, y + h, z - B + sz], [x + A, y + h, z + B + sz], [x - A, y + h, z + B + sz]];
     if (ry) { const c = Math.cos(ry), s = Math.sin(ry); for (const q of p) { const u = q[0] - x, v = q[2] - z; q[0] = x + u * c + v * s; q[2] = z - u * s + v * c; } }
     this.quad(p[7], p[6], p[5], p[4], col, paint, glow); this.quad(p[3], p[2], p[6], p[7], col, paint, glow); this.quad(p[1], p[0], p[4], p[5], col, paint, glow);
@@ -50,8 +58,13 @@ export class Batch {
     this.base = keep.clone().multiply(_m); const f = typeof col === 'function' ? col : () => col;
     for (let i = 0; i < a.length; i += 9) this.tri([a[i], a[i + 1], a[i + 2]], [a[i + 3], a[i + 4], a[i + 5]], [a[i + 6], a[i + 7], a[i + 8]], f((a[i + 1] + a[i + 4] + a[i + 7]) / 3), paint, glow);
     if (smooth && q.attributes.normal) { const N = q.attributes.normal.array, k = this.nor.length - a.length; _n.getNormalMatrix(this.base); for (let i = 0; i < a.length; i += 3) { _v.set(N[i], N[i + 1], N[i + 2]).applyMatrix3(_n).normalize(); this.nor[k + i] = _v.x; this.nor[k + i + 1] = _v.y; this.nor[k + i + 2] = _v.z; } }
+    if (glow >= .9 && y > 1.5 && (G?.height || G?.radius * 2 * sx) < .5) this.lamp(0, 0, 0, .3, f(0));
     this.base = keep; this.mat = was;
+    // a seller's umbrella has a bulb under it in the evening
+    if (g.type === 'ConeGeometry' && G.radius * sx > .9 && G.height * sy < G.radius * sx && y > 1.4 && y < 4) { const Y = y - G.height * sy / 2 - .16; this.box(.09, .13, .09, x + .16, Y, z, '#f4f7ff', { glow: 1, bottom: true }); }
   }
+  /** remembers where something shines, so that the night can put light on the ground around it */
+  lamp(x, y, z, size, col) { const e = _m2.copy(this.base).elements, q = new THREE.Color(col); (this.lamps ||= []).push([e[0] * x + e[4] * y + e[8] * z + e[12], e[1] * x + e[5] * y + e[9] * z + e[13], e[2] * x + e[6] * y + e[10] * z + e[14], size, q.r, q.g, q.b]); }
   cyl(r0, r1, h, x, y, z, col, o = {}) { this.geo(new THREE.CylinderGeometry(r1, r0, h, o.seg || 7), col, { x, y: y + h / 2, z, ...o }); }
   /** draw something in a frame moved and turned against the present one */
   at2(x, y, z, ry, f) { const keep = this.base; this.base = keep.clone().multiply(new THREE.Matrix4().makeRotationY(ry).setPosition(x, y, z)); f(); this.base = keep; }
@@ -63,9 +76,10 @@ export class Batch {
       const X = t.pos[i] * sx, Z = t.pos[i + 2] * sx; this.pos.push(x + X * c + Z * s, y + t.pos[i + 1] * sy, z - X * s + Z * c);
       this.nor.push(t.nor[i] * c + t.nor[i + 2] * s, t.nor[i + 1], -t.nor[i] * s + t.nor[i + 2] * c); this.col.push(t.col[i] * tint, t.col[i + 1] * tint, t.col[i + 2] * tint);
     }
+    for (const l of t.lamps || []) { const q = l.slice(); q[0] = x + (l[0] * c + l[2] * s) * sx; q[1] = y + l[1] * sy; q[2] = z + (l[2] * c - l[0] * s) * sx; (this.lamps ||= []).push(q); }
     for (let i = 0; i < t.fx.length; i++) this.fx.push(t.fx[i]); for (let i = 0; i < t.mt.length; i++) this.mt.push(t.mt[i]);
   }
-  pack() { return { pos: new Float32Array(this.pos), nor: new Float32Array(this.nor), col: new Float32Array(this.col), fx: new Float32Array(this.fx), mt: Uint8Array.from(this.mt) }; }
+  pack() { return { lamps: this.lamps, pos: new Float32Array(this.pos), nor: new Float32Array(this.nor), col: new Float32Array(this.col), fx: new Float32Array(this.fx), mt: Uint8Array.from(this.mt) }; }
   build() {
     const g = new THREE.BufferGeometry(), f = (n, a, k) => g.setAttribute(n, new THREE.BufferAttribute(new Float32Array(a), k));
     f('position', this.pos, 3); f('color', this.col, 3);

@@ -715,3 +715,19 @@ Read: reports of 7 April (e-rickshaws full of school children), 31 May (police c
 
 Checks: crash test 0; frame 2.5 to 3.2 ms (before 2.2 to 2.6); traffic moving 82 to 85 % at that hour (before 75 to 86).
 Weak: pupils carry no bags, all schools wear the same white shirt, the fountains planned for four crossings are not there (the report does not say that they are finished).
+
+## 49. The town at night (js/main.js, js/world.js, js/util.js, js/doing.js, 28 December 2026)
+
+Read: nine reports of March to November 2026 about the street lights. Looked at: two night photographs (DC Road, Ramapur highway), one of the road from Sadar to Sankata Devi.
+
+| Feature | Before | Now | From |
+|---|---|---|---|
+| Dusk | one purple sky, stars and full darkness at sunset | the sky darkens over about an hour, glow where the sun went down, a pink band opposite, stars last | general knowledge |
+| Designer lamps | shone, but lit nothing | light on the road under every lamp and a haze around it | reports: poles every 20 m; up on Sankata Devi road in November, only pits on Main Road then, so lamps on Main Road may be ahead of the real town |
+| Stalls | black at night | a bulb under every umbrella, awning and sheet | general knowledge, no night photograph of the bazaar found |
+| People, walls, vehicles | same dark everywhere | the four lamps nearest to the player really light them (not in the low setting) | |
+| Shops | open all night | shutters come down between about 21.15 and 22.25 and go up from about 8 to 9.20; one medicine shop in two stays open | the hours are a guess |
+| Street sellers and groups | all night | away from 22.35 to 5.20, except hospital, station, buses, police | guess |
+
+Checks: crash test 0; a frame of the program 1.3 to 2.9 ms (before 1.4 to 3.4); drawing on the test computer within 5 % by day, up to 10 % slower at 20.00 and 25 % at 23.30 on Main Road; tea mission passes.
+Weak: carts and their bulbs stay on the road all night; boards stay lit after closing; the hi-mast lamps, 87 fancy lamps on Tehsil Road and towards Rajapur, and which lamps are dead, are not placed one by one; the drawing speed on a MacBook is not measured.

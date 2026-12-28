@@ -30,7 +30,7 @@ function pump(b, broken, seed) {
 }
 /** the wooden cart left behind the pump: blue boards with a yellow edge on four cycle wheels */
 function thela(b, x, z, ry) {
-  b.at2(x, 0, z, ry, () => { b.of('wood', () => { b.box(1.8, .09, 1, 0, .72, 0, '#24405c', { bottom: true }); b.box(1.82, .035, 1.02, 0, .69, 0, '#d8b02a', { bottom: true }); for (const s of [-1, 1]) for (const t of [-1, 1]) b.box(.06, 1.35, .06, s * .84, .8, t * .44, t > 0 ? '#d8b02a' : '#24405c'); b.box(1.84, .05, 1.06, 0, 2.12, 0, '#2f4f6a', { bottom: true }); });
+  b.at2(x, 0, z, ry, () => { b.of('wood', () => { b.box(1.8, .09, 1, 0, .72, 0, '#24405c', { bottom: true }); b.box(1.82, .035, 1.02, 0, .69, 0, '#d8b02a', { bottom: true }); for (const s of [-1, 1]) for (const t of [-1, 1]) b.box(.06, 1.35, .06, s * .84, .8, t * .44, t > 0 ? '#d8b02a' : '#24405c'); b.box(1.84, .05, 1.06, 0, 2.12, 0, '#2f4f6a', { bottom: true }); }); b.bulb(0, 1.85, 0);
     for (const s of [-.52, .52]) for (const t of [-.44, .44]) { b.geo(new THREE.TorusGeometry(.32, .022, 5, 22), '#232527', { x: s, y: .34, z: t }); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; rod(b, [s, .34, t], [s + Math.cos(a) * .31, .34 + Math.sin(a) * .31, t], .005, '#8d9498', 3); } } for (const t of [-.44, .44]) { rod(b, [-.52, .34, t], [.52, .34, t], .018, '#2f5f7a', 5); for (const s of [-.52, .52]) rod(b, [s, .34, t], [s, .7, t], .018, '#2f5f7a', 5); } });
 }
 
