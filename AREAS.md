@@ -8,7 +8,7 @@ What stands where in the game compared with the real city. For every place: firs
 
 | Area | State | Done | Still to do |
 |---|---|---|---|
-| Railway station, Station Road | Matched | Station front and forecourt (photo of September 2025), overbridge; the paved lane beside the ramp after a photo of October 2026 (section 36), the main road by reports only (section 17) | Shops along Station Road one by one |
+| Railway station, Station Road | Matched | Station front and forecourt (photo of September 2025), overbridge; the paved lane beside the ramp after a photo of October 2026 (section 36), the yard with carts, stand and rickshaw queue since 28 December (section 44, mostly guesses), the main road by reports only (section 17) | Shops along Station Road one by one |
 | Raniganj gali, Station Road | Good | The gate stands where a public listing puts it and faces Station Road, so it is straight ahead when coming from the overbridge; houses mixed with shops after photographs of Lakhimpur lanes; paving after a news photo; the banyan the addresses mention | Which house stands where; the course of the lane behind the gate (taken as the lane of the open map that runs on from it) |
 | Khaprail Bazar | Good | Umbrella stalls, blue sheets and hangings after street photographs | Single houses; where each stall stands is a guess |
 | Main Road at the Tehsil, Hiralal Dharamshala | Good | The curved dharamshala in the bend of the overbridge, Hotel Ashirwad, the bank building with red fins, the long row before the tehsil, all from photographs | Exact plot of the bank (only the address and one photo) |

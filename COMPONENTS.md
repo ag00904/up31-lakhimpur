@@ -644,3 +644,16 @@ New: one water surface for all overflowing drains and puddles in lanes; in rain 
 Guesses: in which lane water stands, where the plots lie. Swaroop Nagar, Kamalapur and Gangotri Nagar are not placed on the map.
 Weak: in dry weather the water mirrors only the sky, not the walls; feet and wheels leave no trace in it.
 Checks: seen by day, at night and in rain; no crash, no jam (91, 89, 77 and 76 % moving), fare, chai and race pass, frame 1.1 ms in Hidayat Nagar (before 1.1).
+
+## 44. The first five minutes for a new player (js/aangan.js, js/main.js, js/missions.js, 28 December 2026)
+
+Method: the beginning was played with real keys. Two guides for web games (Poki, Roblox) were read: go straight into play, do not let a newcomer fail at the start, teach by what is seen.
+Reports: February 2025 (paved yard and parking at the station finished), July 2026 (station handed over soon, circulating area), August 2026 (e-rickshaws wait up to the station gate). No photograph shows the whole yard.
+
+- Before: after the film you stood in an empty yard facing a wall, and the tea stall turned its back to you. A tree stood on the straight way to it.
+- Now: a paved yard with a queue of e-rickshaws, a stand for two-wheelers, five carts, seats round the trees, a family with trunk and sacks, porters and passengers. When you get control the view points at the tea stall, and holding W leads there.
+- Tea stall new: tin roof, clay stove, pan of milk, kettle, clay cups, benches with guests. The light column gets low when you are near, so that it does not cover the person who talks.
+- Chachi's delivery is kinder: the scooter stands more knocks, thirty seconds more at the start.
+- Fault found on the way: the queue closed the only gate for cars. It now stands beside the gate.
+- Checks: fare, delivery (three of three after the change; before it two of three failed because the scooter broke) and race pass; every place in the yard can be reached; frame in the yard 2.9 ms (before 2.5).
+- Guesses: everything that stands in the yard and where. No newcomer has tried it. A test player stood still for some seconds twice during the delivery, in the old version too; cause not found.
