@@ -485,3 +485,15 @@ Still missing: the Krishna Talkies cinema (no photograph found), the petrol pump
 | Baksa Market | ordinary houses | low council shops with a white parapet, yellow walls, shutter, blue sheet, shut barrow, covered motorcycle; tin trunks for sale | photograph of July 2026. The trunks are a guess from the name (baksa means trunk) and from the board of a steel works in the photograph; the exact place too |
 
 Fare, tea and race jobs passed. When the town pours the concrete, the surface has to change (SURF in js/basti.js).
+
+## 29. The road at GGIC (js/ggic.js)
+
+| Feature | Before | Now | From |
+|---|---|---|---|
+| Course | new black tar, 230 m from Kachehri Road to the Dukhharan Nath crossing | the same, confirmed by the reports | reports of July, October and November 2026 |
+| South side | empty ground, walled houses | hedge as high as a wall with cars on gravel before it, black timber workshops with racks of laths, bricks | photographs of July, October and November 2026 |
+| North side | empty ground, walled houses | low mossy wall full of plants, leaning iron post, green pole, bundle of yellow laths, fence of old boards, car repairer, pink wall, creeper on a concrete ring | the same photographs |
+| College | missing | gate with the name, yard with tree and flagstaff, bicycles, two storeys with a verandah | a guess: no photograph of the college was found; only that the road passes before it |
+
+The tea job gave too little time (one of two tries failed in three streets running): 14 seconds more for each door.
+Missing: Dukhharan Nath Mandir at the end of the road (no photograph found), white lines (announced in November 2026).

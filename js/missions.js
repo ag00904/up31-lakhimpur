@@ -13,7 +13,7 @@ const parkAt = (t, s, o, opt) => { const k = kerb(s, o); return makeVehicle(t, k
 const stopAt = (at, r = 9) => near(at, r) && (!P().car || Math.abs(P().car.f) < 2.5);
 const goon = (x, z, o = {}) => makePed(x, z, rand(6), { role: 'goon', keep: true, st: 'act', hp: 40, look: { ...randomLook(), kind: 0, shirt: '#2d8a3e', pant: '#23262b', hat: 3 }, ...o });
 /** seconds a careful rider needs to get there through traffic, by the real length of the streets */
-const fairTime = (a, b, spare = 18) => { const r = route(a, b) || [a, b]; let L = 0; for (let i = 1; i < r.length; i++) L += dist(r[i], r[i - 1]); return Math.round(Math.max(L, dist(a, b)) / 6 + spare); };
+const fairTime = (a, b, spare = 32) => { const r = route(a, b) || [a, b]; let L = 0; for (let i = 1; i < r.length; i++) L += dist(r[i], r[i - 1]); return Math.round(Math.max(L, dist(a, b)) / 6 + spare); };
 let D = {}; // things the running mission owns
 const own = o => { (D.own ||= []).push(o); return o; };
 export const MISSIONS = [

@@ -10,6 +10,7 @@ import { at, crew, walker, man, lady } from './jagah.js';
 import { leafyTree } from './trees.js';
 import { hash, pick, TAU } from './util.js';
 import { sandook, strip } from './guru.js';
+import { PLOTS as AT_GGIC, LIFE as GGIC_LIFE, PARKED as GGIC_PARKED } from './ggic.js';
 const say = t => G.hooks.toast(t);
 const ball = (b, r, x, y, z, c, o = {}) => b.geo(new THREE.SphereGeometry(r, 7, 5), c, { x, y, z, smooth: true, ...o });
 /** fruit in rows, one row behind and above the other */
@@ -70,20 +71,23 @@ export function lampPost(b, x, z, th) {
 }
 /** the two roads as points of the open map */
 export const LAMPED = [[[251, -312], [343, -393], [439, -485], [481, -528]], [[-77, -547], [-63, -534], [-10, -495], [2, -487], [61, -446], [104, -416], [130, -397], [134, -395], [166, -372], [171, -369], [200, -348], [228, -329], [251, -312]]];
-export const PLOTS = [['aryak', aryak, 447, -551, .7], ['sandook', sandook, 224, -697, 1.3]];
+export const PLOTS = [['aryak', aryak, 447, -551, .7], ['sandook', sandook, 224, -697, 1.3], ...AT_GGIC];
 export const FIXED = [['phal', phal, 70.5, -131.8, 1.5, 9], ['rodi', rodi, 444.2, -566, 2.39, 14]];
 
 export const LIFE = {
+  ...GGIC_LIFE,
   sandook: () => crew('sandook', add => { add(1.6, -1.25, 0, { look: man({ kind: 0, shirt: '#7a8a9a' }), move: { k: 'trim', every: 4 } }); add(3.6, -2.6, 0, { look: man({ hat: 0, shirt: '#e2ddd0' }), move: { k: 'talk1', every: 9 } }); add(3.3, -.2, Math.PI, { look: lady(), move: { k: 'examine', every: 10 } }); add(4.4, 0, Math.PI, { look: man() }); }),
   phal: () => crew('phal', add => { for (const [x, i] of [[-4.4, 0], [.6, 1], [4.2, 2]]) add(x, -1.15, 0, { look: man({ hat: 0, shirt: ['#b59d7b', '#5f7f92', '#8a5a4a'][i] }), move: { k: i === 1 ? 'talk1' : 'give', every: 9, o: i * 2 } }); add(-4.9, 1.9, Math.PI, { look: lady(), move: { k: 'examine', every: 10 } }); add(.3, 1.8, Math.PI, { look: man(), move: { k: 'give', every: 12 } }); add(4.9, 1.9, Math.PI, { look: lady() }); }),
   rodi: () => crew('rodi', add => { add(6, 1.6, 1.2, { look: man({ kind: 0, hat: 0, shirt: '#4a2f38' }), move: { k: 'dig' } }); add(9.2, 1.3, -1.4, { look: man({ kind: 0, shirt: '#b3504a' }) }); add(9.9, 1.5, -1.6, { look: man({ kind: 0, shirt: '#4a6f8a' }) }); add(-4, 1.5, 2.8, { look: man({ kind: 0, hat: 3 }), move: { k: 'lift', every: 8 } }); }),
   aryak: () => crew('aryak', add => { const girl = i => lady({ shirt: i % 2 ? '#c98a3a' : '#d9c9a4', pant: '#b3702a', size: .94, role: 'studentf' }); for (const [x, z, h, i] of [[1.8, -10.8, 3.1, 0], [2.6, -9.8, -2.2, 1], [-3, -10.4, 2.8, 2], [4.2, -11.6, -1.2, 3], [-.6, .7, .6, 4], [.4, 1, -1.8, 5]]) add(x, z, h, { look: girl(i), move: i % 2 ? { k: 'talk1', every: 7, o: i } : undefined }); add(1, -6.6, 0, { ...walker('aryak', .6, 1, .5, -9.6), look: girl(1) }); add(1.4, .2, .3, { look: man({ shirt: '#8f7a4a', pant: '#8f7a4a', kind: 0 }) }); }),
 };
-export const PARKED = [['scooter', 'aryak', 4.4, .3, 1.3], ['bike', 'aryak', -4.8, .2, 1.8]];
+export const PARKED = [['scooter', 'aryak', 4.4, .3, 1.3], ['bike', 'aryak', -4.8, .2, 1.8], ...GGIC_PARKED];
 export function spots(spot, eat, { heal, facing, pay, once, loaded }) {
   const back = k => at(k, 0, 0).h + Math.PI; eat({ ...at('phal', -3.6, 1.9), r: 1.6, look: back('phal') }, 'Eat two bananas', 10, 18, 'Two for ten, straight from the hand. Health up.'); eat({ ...at('phal', 5.9, 2), r: 1.5, look: back('phal') }, 'Eat sliced papaya', 20, 32, 'Papaya with black salt on a leaf. Health up.');
   spot({ ...at('phal', .4, 1.9), r: 1.5, label: 'Bargain for a kilo of oranges, ₹60', run() { if (G.money < 60) return say('You need ₹60'); act('buy', { face: back('phal'), partner: 'sell', at: 3.2, run() { G.money -= 60; heal(40); say(pick(['"Seventy." "Fifty." "Sixty, and I add one." Health up.', '"The municipality van came at ten. We came back at eleven." Health up.'])); } }); } });
   spot({ ...at('sandook', 5.5, -.2), r: 1.8, label: 'Look at the tin trunks', run() { act('examine', { face: back('sandook'), at: 3, len: 4.6, say: pick(['Blue with yellow roses, green with a white border. Every wedding in the district leaves with one of these.', '"Twenty-two gauge, not that thin rubbish. You can stand on it. Please do not stand on it."', 'You lift a lid. It smells of new paint and naphthalene.']) }); } });
+  spot({ ...at('lakdi', -.9, .3), r: 1.8, label: 'Carry planks for the carpenter, ₹40', when: () => !loaded(), run() { act('lift', { face: back('lakdi'), at: 2.4, run() { if (!once('lakdi', 80)) return say('"Enough for now. The glue has to dry."'); pay(40); say('Shisham is heavier than it looks. The carpenter counts out ₹40 with sawdust on it.'); } }); } });
+  spot({ ...at('ggic', -10.2, .1), r: 1.9, label: 'Read the notice at the college gate', run() { act('examine', { face: back('ggic'), at: 3, len: 4.4, say: pick(['Half-yearly examination from the tenth. No mobile phones. Two plaits, blue ribbon.', 'Visitors sign the register. The register is with the peon. The peon is at tea.']) }); } });
   spot({ ...at('rodi', -5.4, 1.5), r: 1.9, label: 'Stack paving blocks, ₹40', when: () => !loaded(), run() { act('lift', { face: back('rodi'), at: 2.4, run() { if (!once('rodi', 80)) return say('"The gas pipe people are coming first. Again."'); pay(40); say('Eighty blocks in a square. Tomorrow they lay concrete, they say. ₹40.'); } }); } });
   spot({ ...at('aryak', -5, .5), r: 1.8, label: 'Read the bills on the college wall', run() { act('examine', { face: back('aryak'), at: 3, len: 4.6, say: pick(['Admissions, tuition, a lost brown calf, and a Ram Katha from two till six.', 'Sewing classes, computer classes, spoken English in ninety days.']) }); } });
 }
