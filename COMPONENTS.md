@@ -573,3 +573,12 @@ Now: exposed fork between two pressed leg shields, name band, raked screen with 
 Guesses: how many ride at which hour, the share of colours, how rare autos are.
 Weak: every vehicle of a version has the same name on it, the screen has no glass, the plates carry no numbers.
 Checks: fare, chai and race pass, traffic moves as before (82, 89, 86, 69 % against 89, 79, 78, 65 %), frame time unchanged (2.6, 1.7, 1.7 ms against 2.6, 1.8, 1.8).
+
+## 36. In front of the railway station (js/steshan.js, 28 December 2026)
+Looked at: a news photograph of October 2026 taken in front of the station.
+Before: beside the ramp of the overbridge a wide empty yard.
+From the photograph: grey zigzag pavers up to the tar, its edge broken away in a long hole with stones and wrappers, rusty iron posts, tall thin lamps, blue waste containers on small wheels along a low cream wall, hoardings on iron frames, a lost sandal.
+Guesses: on which side of the ramp the lane runs, its length, the opening in the wall, the stalls, the people, what the hoardings say.
+To do there: help the sweepers, eat fruit, sit with the people waiting.
+Also corrected: seven passengers who should be away in the train stood inside one another in the middle of the station hall. Now they get out when it halts.
+Checks: all places reachable, fare and chai pass, no crash, no jam, frame 2.6 and 2.5 ms as before.
