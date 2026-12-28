@@ -7,6 +7,7 @@ import { SHEDS, mandiAt, mandiFront, pumps, cot } from './mandi.js';
 import { dist, pick, rand, clamp, angDiff, hash } from './util.js';
 import * as JG from './jagah.js';
 import * as DIN from './din.js';
+import * as CHH from './chhat.js';
 import * as BS from './basti.js';
 import * as PT from './patri.js';
 import * as GL from './galiyan.js';
@@ -153,7 +154,7 @@ export function init(scene) {
 }
 const AWAKE = /basera|hosp|aspatal|trauma|emerg|station|steshan|platform|adda|bus|police|kotwali|thana|chowki|jail|nurs/i;
 export function tick(dt) {
-  DIN.tick(dt); JG.tick(dt, crews.gic); PT.tick(dt); ML.tick(dt, crews.mela); PK.tick(dt, crews.gandhi); const p = P(); for (const k in CREW) { if (!S()[k]) continue; const d = dist(S()[k], p), R = k === 'mandi' ? 190 : 125; const off = CREW[k].when ? !CREW[k].when() : (G.clock > 22.6 || G.clock < 5.3) && !AWAKE.test(k); /* late at night only the hospital, the station, the buses and the police are awake */ if (d < R && !crews[k] && !G.title && !off) crews[k] = CREW[k]().map(o => makePed(o.x, o.z, o.h, { keep: true, safe: true, crowd: true, ...o })); else if (crews[k] && (d > R + 40 || off && !crews[k].some(q => dist(q, p) < 45))) { for (const q of crews[k]) q.gone = true; crews[k] = null; } }
+  DIN.tick(dt); CHH.tick(dt); JG.tick(dt, crews.gic); PT.tick(dt); ML.tick(dt, crews.mela); PK.tick(dt, crews.gandhi); const p = P(); for (const k in CREW) { if (!S()[k]) continue; const d = dist(S()[k], p), R = k === 'mandi' ? 190 : 125; const off = CREW[k].when ? !CREW[k].when() : (G.clock > 22.6 || G.clock < 5.3) && !AWAKE.test(k); /* late at night only the hospital, the station, the buses and the police are awake */ if (d < R && !crews[k] && !G.title && !off) crews[k] = CREW[k]().map(o => makePed(o.x, o.z, o.h, { keep: true, safe: true, crowd: true, ...o })); else if (crews[k] && (d > R + 40 || off && !crews[k].some(q => dist(q, p) < 45))) { for (const q of crews[k]) q.gone = true; crews[k] = null; } }
   G.calm = p.y < -10 ? 'Not in here' : inside('bosco', -40, 33, -111, 48) && Math.abs(p.y) < 20 ? 'Not inside the school' : null; if (state.assembly > 0) state.assembly -= dt; if (game) { if (G.over || p.car) { game = null; G.freeze = false; G.meter = null; ball.visible = false; } else game.tick(dt); }
   if (load && (p.car || G.over || p.down > 0 || p.y < -10)) { load = null; p.carry = 0; p.move = null; say('You dropped the sack'); }
 }

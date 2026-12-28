@@ -897,3 +897,15 @@ Sixteen ordinary spots in twelve mohallas looked at again: the houses hold up, t
 Up to seven scenes at a time, three on weak computers. A place keeps its scene for the whole day.
 Checks: 50 seconds of play without a stop; batting works from the first ball to the last; a motorcycle ridden down the middle passed every child by 2.7 m; crash test 0; the fare mission passes.
 Weak: nobody opens a door yet; the roofs, where the report puts people in the sun, stay empty; you can walk through the chairs.
+
+## 62. People on the roofs and in the doors (js/chhat.js, js/makaan.js, 28 December 2026)
+
+| Feature | Before | Now | From |
+|---|---|---|---|
+| Roofs | empty | on dry days women air quilts over the roof wall, people stand in the sun; in the evening somebody on the phone | people on roofs: report of 23 December 2026; the quilts are my own knowledge of such towns |
+| Kites | none | from half past one until dusk boys fly paper kites on a long line, which sway in the wind | reports of kite string over the town in February and November 2026 |
+| House doors | nobody ever used them | a door or gate opens, somebody comes out, walks down the steps and off along the lane; passers-by go home the same way | own idea; which house is chance |
+
+At most five roofs and one door at a time near the player (two roofs on weak computers).
+Checks: people seen going in and coming out with the feet on the steps; crash test 0; the fare mission passes.
+Weak: behind a door there is only darkness, and the player cannot go in; monkeys, named in a report as fighting on roofs, do not climb up there.

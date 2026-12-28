@@ -60,7 +60,7 @@ function railing(far, near, xa, za, xb, zb, y, kind, c, wallCol) {
 
 /** the front of one building; b as it stands on the map, before the body steps back */
 export function facade(far, near, b, age) {
-  far.at(b.x, 0, b.z, b.th); near.at(b.x, 0, b.z, b.th); const F = b.d / 2, B = F - b.deep, top = b.fl * b.fh, k = b.w > 8.6 ? Math.round(b.w / 6.2) : 1, u = b.w / k, HH = b.h;
+  far.at(b.x, 0, b.z, b.th); near.at(b.x, 0, b.z, b.th); const F = b.d / 2, B = F - b.deep, top = b.fl * b.fh, k = b.w > 8.6 ? Math.round(b.w / 6.2) : 1, u = b.w / k, HH = b.h; b.fronts = []; // who lives there comes out of these, see chhat.js
   for (let a = 0; a < k; a++) unit(far, near, b, age, -b.w / 2 + a * u, -b.w / 2 + (a + 1) * u, F, B, top, a, k);
   // the two outer cheeks and the strip of roof between the body and the front
   const raw = b.kind === 2; for (const s of [-1, 1]) { const x = s * b.w / 2, h = top + .72, c = raw ? BRICK : WALL[hash(b.i * 1.7 + (s > 0 ? k - 1 : 0) * 31) * WALL.length | 0]; far.of(raw || hash(b.i * 3.3 + s) < .5 ? 'brick' : 'plaster', () => far.quad([x, 0, s > 0 ? F : B], [x, 0, s > 0 ? B : F], [x, h, s > 0 ? B : F], [x, h, s > 0 ? F : B], raw || hash(b.i * 3.3 + s) < .5 ? BRICK : c, .5)); }
@@ -102,6 +102,7 @@ function unit(far, near, b, age0, x0, x1, F, B, top, a, k) {
   const T = b.fl > 1 && up === 2 ? Z : F, rt = raw || rawUp ? (H(40) < .55 ? 4 : 0) : neat ? 1 : [0, 0, 2, 3][H(40) * 4 | 0];
   far.of('cement', () => far.box(w, .18, T - F + .24, m, top - .1, (T + F) / 2 + .1, rawUp ? '#9b958a' : edge, { bottom: true })); if (T > F) far.of('cement', () => far.quad([x0, top + .05, T], [x1, top + .05, T], [x1, top + .05, F], [x0, top + .05, F], '#b5ae9f'));
   if (rt === 4) { for (const X of [x0 + .2, x1 - .2]) { far.box(.25, .9 + H(41) * .5, .25, X, top, T - .16, CEM); for (const q of [-.07, .07]) far.quad([X + q - .012, top + .8, T - .1], [X + q + .012, top + .8, T - .1], [X + q + .05, top + 2.1, T - .1], [X + q + .03, top + 2.1, T - .1], '#6b3a24'); } } else if (rt === 1) railing(far, near, x0 + .05, T - .08, x1 - .05, T - .08, top + .06, 1, rc, uc); else if (rt === 0) { far.of(wm(rawUp), () => far.box(w - .01, .72, .14, m, top, T - .07, uc, { paint: rawUp ? 0 : age })); far.box(w + .04, .07, .24, m, top + .72, T - .07, rawUp ? CEM : edge, { bottom: true }); } else railing(far, near, x0 + .02, T - .08, x1 - .02, T - .08, top + .05, rt === 2 ? 2 : 3, rc, uc);
+  { const W1 = Math.min(1, dw), dr = type === 'door' || type === 'gate' && !deep; b.fronts.push({ x0, x1, T, top, rt, door: dr && { x: type === 'door' ? dx : dx - side * (dw / 2 - W1 / 2 - .03), y: y0, w: W1, h: dh2, wood: type === 'door', col: type === 'door' ? leaf : gc, col2: gc2, gk } }); }
   if (rt !== 4) for (const X of T > F ? [x0 + .06, x1 - .06] : []) far.of(wm(rawUp), () => far.box(.12, .6, T - F, X, top + .04, (T + F) / 2, uc));
   if (near.none) return;
 
